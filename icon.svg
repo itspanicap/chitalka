@@ -4,15 +4,11 @@
       <stop offset="0%" stop-color="#C6FF00" stop-opacity="0.28"/>
       <stop offset="100%" stop-color="#050507" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="beam" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#E4FF6B"/>
-      <stop offset="100%" stop-color="#B8FF00"/>
-    </linearGradient>
   </defs>
   <rect width="512" height="512" rx="124" fill="#070709"/>
   <rect width="512" height="512" rx="124" fill="url(#g)"/>
-  <!-- Stylized minimalist open-page / light-beam mark -->
-  <path d="M138 148C138 134.745 148.745 124 162 124H202C232 124 256 148 256 178V384C256 362 238 344 216 344H162C148.745 344 138 333.255 138 320V148Z" fill="url(#beam)"/>
-  <path d="M374 148C374 134.745 363.255 124 350 124H310C280 124 256 148 256 178V384C256 362 274 344 296 344H350C363.255 344 374 333.255 374 320V148Z" fill="#FFFFFF" fill-opacity="0.16"/>
-  <circle cx="332" cy="196" r="22" fill="#C6FF00"/>
+  <!-- Two shifted minimalist pages for СДВИГ -->
+  <rect x="118" y="138" width="176" height="236" rx="34" fill="#FFFFFF" fill-opacity="0.16"/>
+  <rect x="218" y="108" width="176" height="236" rx="34" fill="#C6FF00"/>
+  <circle cx="306" cy="226" r="24" fill="#070709"/>
 </svg>
