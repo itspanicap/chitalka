@@ -404,9 +404,51 @@
       text-shadow: 0 0 14px rgba(255, 255, 255, 0.35);
       animation: wordLampFlicker 3.8s ease-in-out infinite;
     }
-    body.no-fx .word-flicker {
+    body.no-fx .word-flicker,
+    body.no-fx .word-glow-green,
+    body.no-fx .word-glow-purple,
+    body.no-fx .word-fog-blur {
       animation: none;
       text-shadow: none;
+      filter: none;
+    }
+
+    /* Semantic Inline Text Effects */
+    .word-glow-green {
+      display: inline;
+      color: #C6FF00;
+      animation: glowGreenPulse 2.6s ease-in-out infinite;
+    }
+    @keyframes glowGreenPulse {
+      0%, 100% { color: #b6f000; text-shadow: 0 0 6px rgba(198, 255, 0, 0.25); }
+      50% { color: #e2ff66; text-shadow: 0 0 18px rgba(198, 255, 0, 0.8), 0 0 32px rgba(198, 255, 0, 0.35); }
+    }
+
+    .word-glow-purple {
+      display: inline;
+      color: #c084fc;
+      animation: glowPurplePulse 2.8s ease-in-out infinite;
+    }
+    @keyframes glowPurplePulse {
+      0%, 100% { color: #a855f7; text-shadow: 0 0 6px rgba(168, 85, 247, 0.28); }
+      50% { color: #e9d5ff; text-shadow: 0 0 18px rgba(192, 132, 252, 0.85), 0 0 32px rgba(168, 85, 247, 0.4); }
+    }
+
+    .word-fog-blur {
+      display: inline-block;
+      color: #dbeafe;
+      cursor: pointer;
+      animation: glassFogBreath 4.2s ease-in-out infinite;
+      transition: filter 0.45s ease, opacity 0.45s ease;
+    }
+    .word-fog-blur.wiped {
+      animation: none;
+      filter: blur(0px);
+      opacity: 1;
+    }
+    @keyframes glassFogBreath {
+      0%, 100% { filter: blur(0.4px); opacity: 0.92; text-shadow: 0 0 4px rgba(219, 234, 254, 0.2); }
+      50% { filter: blur(2.1px); opacity: 0.62; text-shadow: 0 0 12px rgba(219, 234, 254, 0.55); }
     }
     @keyframes wordLampFlicker {
       0%, 100% { opacity: 1; text-shadow: 0 0 12px rgba(255, 255, 255, 0.28); }
@@ -1697,7 +1739,7 @@
               },
               {
                 type: 'p',
-                text: 'Прямо напротив Канцлера, яростно раздувая бока и [[flicker:мигая кислотно-зелёным]] взглядом, стоял хромированный Чайник. Он уже трижды пережил короткое замыкание и не собирался подчиняться какой-то плоской шайбе с вайфаем.'
+                text: 'Прямо напротив Канцлера, яростно раздувая бока и [[glow-green:мерцая зелёным]] индикатором, стоял хромированный Чайник. Он уже трижды пережил короткое замыкание и не собирался подчиняться какой-то плоской шайбе с вайфаем.'
               },
               {
                 type: 'image',
@@ -1741,7 +1783,7 @@
               },
               {
                 type: 'p',
-                text: 'Все затихли, когда из тени выступил Холодильник. Он скрестил массивные металлические руки и окинул стол таким ледяным взглядом, что у блендера сразу [[flicker:запотело стекло]].'
+                text: 'Все затихли, когда из тени выступил Холодильник. Он скрестил массивные металлические руки и окинул стол таким ледяным взглядом, что у блендера сразу [[fog-blur:запотело стекло]].'
               },
               {
                 type: 'speech',
@@ -1810,7 +1852,7 @@
               },
               {
                 type: 'p',
-                text: 'На кухне повисла мёртвая тишина. А в тёмном коридоре в ту же секунду [[flicker:тихо вспыхнуло]] фиолетовое кольцо ожидания.'
+                text: 'На кухне повисла мёртвая тишина. А в тёмном коридоре в ту же секунду [[glow-purple:тихо вспыхнуло фиолетовое кольцо]] ожидания.'
               },
               {
                 type: 'cinematic',
@@ -2260,9 +2302,12 @@
         .replace(/'/g, '&#39;');
     }
 
-    // Parse inline rich story tokens: [[flicker:...]] and [[egg:word|message]]
+    // Parse semantic inline text tokens: glow-green, glow-purple, fog-blur, flicker, egg
     function formatStoryText(raw) {
       let html = escapeHtml(raw);
+      html = html.replace(/\[\[glow-green:([^\]]+)\]\]/g, '<span class="word-glow-green">$1</span>');
+      html = html.replace(/\[\[glow-purple:([^\]]+)\]\]/g, '<span class="word-glow-purple">$1</span>');
+      html = html.replace(/\[\[fog-blur:([^\]]+)\]\]/g, '<span class="word-fog-blur" title="Нажмите, чтобы протереть">$1</span>');
       html = html.replace(/\[\[flicker:([^\]]+)\]\]/g, '<span class="word-flicker">$1</span>');
       html = html.replace(/\[\[egg:([^|\]]+)\|([^\]]+)\]\]/g, '<span class="secret-word" data-egg-msg="$2">$1</span>');
       return html;
@@ -3251,6 +3296,15 @@
             if (navigator.vibrate) try { navigator.vibrate([15, 25, 15]); } catch (err) {}
             showToast('Билет прокомпостирован · Счастливого пути');
           }
+        });
+      });
+
+      // Tap fogged text to wipe condensation clear
+      appEl.querySelectorAll('.word-fog-blur').forEach((el) => {
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          el.classList.add('wiped');
+          setTimeout(() => el.classList.remove('wiped'), 2600);
         });
       });
 
