@@ -9,6 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Чтиво — истории</title>
   <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='124' fill='%23070709'/%3E%3Crect x='118' y='138' width='176' height='236' rx='34' fill='%23fff' fill-opacity='.18'/%3E%3Crect x='218' y='108' width='176' height='236' rx='34' fill='%23C6FF00'/%3E%3Ccircle cx='306' cy='226' r='24' fill='%23070709'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1004,13 +1005,14 @@
     .story-speech {
       display: flex;
       align-items: flex-end;
-      gap: 11px;
-      margin: 1.25em 0;
-      max-width: 96%;
+      gap: 10px;
+      margin: 1.25em -8px 1.25em -2px;
+      width: calc(100% + 10px);
+      max-width: none;
     }
     .speech-avatar {
-      width: 44px;
-      height: 44px;
+      width: 40px;
+      height: 40px;
       border-radius: 50%;
       flex-shrink: 0;
       overflow: hidden;
@@ -4256,6 +4258,13 @@
 
     document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
     document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
+
+    // Register PWA Service Worker (only on https/http origins, skipped in sandbox preview)
+    if ('serviceWorker' in navigator && /^https?:/.test(window.location.protocol)) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
 
     // =========================================================================
     // INIT
