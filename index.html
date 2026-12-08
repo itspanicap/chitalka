@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#000000" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="ЛУЧ" />
@@ -53,8 +53,9 @@
       background: var(--bg);
       color: var(--text-primary);
       font-family: var(--font-ui);
-      scroll-behavior: smooth;
-      overscroll-behavior-y: none;
+      overscroll-behavior-y: auto;
+      touch-action: pan-y;
+      -webkit-text-size-adjust: 100%;
     }
 
     body {
@@ -63,6 +64,8 @@
       min-height: 100vh;
       min-height: 100dvh;
       overflow-x: hidden;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
     }
@@ -97,7 +100,7 @@
       user-select: none;
     }
 
-    /* Route Transition & Staggered Spring Reveal */
+    /* Directional Native Slide Route Transitions */
     #app {
       position: relative;
       z-index: 2;
@@ -105,13 +108,46 @@
       margin: 0 auto;
       min-height: 100vh;
       min-height: 100dvh;
-      transition: opacity 0.22s ease, transform 0.22s var(--ease-spring), filter 0.22s ease;
+      will-change: transform, opacity;
+      transition: transform 0.22s cubic-bezier(0.4, 0, 1, 1), opacity 0.2s ease;
     }
 
-    #app.route-leaving {
+    #app.route-leave-forward {
       opacity: 0;
-      transform: scale(0.985);
-      filter: blur(4px);
+      transform: translate3d(-28px, 0, 0);
+    }
+
+    #app.route-leave-back {
+      opacity: 0;
+      transform: translate3d(34px, 0, 0);
+    }
+
+    #app.route-enter-forward {
+      animation: slideInFromRight 0.38s var(--ease-spring) both;
+    }
+
+    #app.route-enter-back {
+      animation: slideInFromLeft 0.38s var(--ease-spring) both;
+    }
+
+    @keyframes slideInFromRight {
+      from { opacity: 0; transform: translate3d(38px, 0, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    @keyframes slideInFromLeft {
+      from { opacity: 0; transform: translate3d(-32px, 0, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    .tile-swap-in {
+      animation: tileSwap 0.32s var(--ease-spring) both;
+      animation-delay: calc(var(--i, 0) * 40ms);
+    }
+
+    @keyframes tileSwap {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .stagger {
@@ -1114,14 +1150,49 @@
     .artifact-cell-val { font-family: var(--font-mono); font-size: 14.5px; font-weight: 500; color: #ffffff; }
     .artifact-cell-val.warn { color: var(--accent); }
 
-    /* Interactive Touch Moment Block */
+    /* Interactive Touch Moment Block — Smooth Grid Expansion */
     .story-interact {
       margin: 2.2em 0;
-      padding: 26px 20px;
+      padding: 24px 20px;
       background: var(--surface-1);
       text-align: center;
       position: relative;
       overflow: hidden;
+      transition: background 0.5s ease, padding 0.5s var(--ease-spring);
+    }
+    .story-interact::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 50%, rgba(198, 255, 0, 0.16), transparent 70%);
+      opacity: 0;
+      transform: scale(0.5);
+      transition: opacity 0.65s ease, transform 0.75s var(--ease-spring);
+      pointer-events: none;
+    }
+    .story-interact.activated {
+      background: var(--surface-2);
+      padding: 26px 22px;
+    }
+    .story-interact.activated::before {
+      opacity: 1;
+      transform: scale(1.2);
+    }
+    .interact-btn-wrap {
+      display: grid;
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transition: grid-template-rows 0.42s var(--ease-spring), opacity 0.25s ease, transform 0.32s var(--ease-spring);
+    }
+    .interact-btn-wrap > div {
+      overflow: hidden;
+      padding: 4px 0;
+    }
+    .story-interact.activated .interact-btn-wrap {
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transform: scale(0.92);
+      pointer-events: none;
     }
     .interact-btn {
       display: inline-flex;
@@ -1143,15 +1214,28 @@
       background: var(--accent-ink);
       animation: orbBreath 1.8s infinite;
     }
+    .interact-reveal-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: grid-template-rows 0.56s var(--ease-spring), opacity 0.5s ease 0.08s, transform 0.56s var(--ease-spring) 0.06s;
+    }
+    .interact-reveal-wrap > div {
+      overflow: hidden;
+    }
+    .story-interact.activated .interact-reveal-wrap {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transform: translateY(0);
+    }
     .interact-reveal {
       font-size: 15.5px;
-      line-height: 1.62;
+      line-height: 1.65;
       color: #ffffff;
-      display: none;
-      animation: springRise 0.65s var(--ease-spring) both;
+      position: relative;
+      z-index: 1;
     }
-    .story-interact.activated .interact-btn { display: none; }
-    .story-interact.activated .interact-reveal { display: block; }
 
     .story-divider { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 20px 0; margin: 1.2em 0; }
     .story-divider span { width: 4px; height: 4px; border-radius: 50%; background: var(--text-muted); }
@@ -2143,16 +2227,34 @@
     }
 
     let isFirstRender = true;
+    let prevRouteMeta = { depth: 0, chNum: 0 };
+
+    function parseRouteMeta(hashStr) {
+      const raw = (hashStr || '#/').replace(/^#/, '');
+      const parts = raw.split('/').filter(Boolean);
+      if (parts[0] === 'book' && parts[1]) return { depth: 1, chNum: 0, parts };
+      if (parts[0] === 'read' && parts[1] && parts[2]) {
+        const b = getBook(parts[1]);
+        const c = getChapter(b, parts[2]);
+        return { depth: 2, chNum: c ? c.number : 0, parts };
+      }
+      return { depth: 0, chNum: 0, parts };
+    }
+
     function navigate(hash) {
       if (window.location.hash === hash) renderRoute();
       else window.location.hash = hash;
     }
 
     function renderRoute() {
-      const mount = () => {
+      const nextMeta = parseRouteMeta(window.location.hash);
+      const isBack =
+        nextMeta.depth < prevRouteMeta.depth ||
+        (nextMeta.depth === 2 && prevRouteMeta.depth === 2 && nextMeta.chNum < prevRouteMeta.chNum);
+
+      const mount = (animateDir) => {
         cleanupCurrentView();
-        const raw = (window.location.hash || '#/').replace(/^#/, '');
-        const parts = raw.split('/').filter(Boolean);
+        const parts = nextMeta.parts;
 
         if (parts[0] === 'book' && parts[1]) {
           const book = getBook(parts[1]);
@@ -2166,15 +2268,22 @@
         } else {
           renderHomeView();
         }
-        requestAnimationFrame(() => appEl.classList.remove('route-leaving'));
+
+        prevRouteMeta = { depth: nextMeta.depth, chNum: nextMeta.chNum };
+        appEl.classList.remove('route-leave-forward', 'route-leave-back', 'route-enter-forward', 'route-enter-back');
+        if (animateDir) {
+          void appEl.offsetWidth;
+          appEl.classList.add(animateDir === 'back' ? 'route-enter-back' : 'route-enter-forward');
+        }
       };
 
       if (isFirstRender || !state.settings.fx) {
         isFirstRender = false;
-        mount();
+        mount(null);
       } else {
-        appEl.classList.add('route-leaving');
-        setTimeout(mount, 170);
+        appEl.classList.remove('route-enter-forward', 'route-enter-back');
+        appEl.classList.add(isBack ? 'route-leave-back' : 'route-leave-forward');
+        setTimeout(() => mount(isBack ? 'back' : 'forward'), 175);
       }
     }
 
@@ -2296,40 +2405,42 @@
         )
         .join('');
 
-      const tilesHtml = filteredBooks
-        .map((book, idx) => {
-          const prog = getBookProgress(book);
-          const hasNewBook = newlyAddedBooks.has(book.id);
-          const hasNewCh = book.chapters.some((c) => newlyAddedChapters.has(`${book.id}::${c.id}`));
-          const totalMin = book.chapters.reduce((acc, c) => acc + (parseInt(c.readTime, 10) || 3), 0);
+      function buildTilesHtml(books, animClass, baseIdx) {
+        return books
+          .map((book, idx) => {
+            const prog = getBookProgress(book);
+            const hasNewBook = newlyAddedBooks.has(book.id);
+            const hasNewCh = book.chapters.some((c) => newlyAddedChapters.has(`${book.id}::${c.id}`));
+            const totalMin = book.chapters.reduce((acc, c) => acc + (parseInt(c.readTime, 10) || 3), 0);
 
-          return `
-            <button class="book-tile squircle-lg stagger" style="--i:${filterStagger + 1 + idx}" data-nav="#/book/${escapeHtml(book.id)}">
-              <div class="book-tile-cover">
-                <img src="${escapeHtml(book.cover)}" alt="${escapeHtml(book.title)}" loading="lazy" />
-                <div class="book-tile-fade"></div>
-                <div class="book-tile-badges">
-                  ${hasNewBook ? `<span class="glass-pill accent">Новое</span>` : ''}
-                  ${!hasNewBook && hasNewCh ? `<span class="glass-pill accent">Новая глава</span>` : ''}
+            return `
+              <button class="book-tile squircle-lg ${animClass}" style="--i:${baseIdx + idx}" data-nav="#/book/${escapeHtml(book.id)}">
+                <div class="book-tile-cover">
+                  <img src="${escapeHtml(book.cover)}" alt="${escapeHtml(book.title)}" loading="lazy" />
+                  <div class="book-tile-fade"></div>
+                  <div class="book-tile-badges">
+                    ${hasNewBook ? `<span class="glass-pill accent">Новое</span>` : ''}
+                    ${!hasNewBook && hasNewCh ? `<span class="glass-pill accent">Новая глава</span>` : ''}
+                  </div>
                 </div>
-              </div>
-              <div class="book-tile-body">
-                <div class="book-tile-genre">${escapeHtml(book.genre)}</div>
-                <h3 class="book-tile-title">${escapeHtml(book.title)}</h3>
-                <p class="book-tile-syn">${escapeHtml(book.synopsis)}</p>
-                <div class="book-tile-foot">
-                  <span class="meta-inline">${ICONS.layers} ${book.chapters.length} гл. · ${ICONS.clock} ${totalMin} м</span>
-                  ${
-                    prog > 0
-                      ? `<span class="tile-prog"><span>${prog}%</span><span class="tile-bar"><span style="width:${prog}%"></span></span></span>`
-                      : `<span style="color:var(--accent);font-weight:500">Открыть →</span>`
-                  }
+                <div class="book-tile-body">
+                  <div class="book-tile-genre">${escapeHtml(book.genre)}</div>
+                  <h3 class="book-tile-title">${escapeHtml(book.title)}</h3>
+                  <p class="book-tile-syn">${escapeHtml(book.synopsis)}</p>
+                  <div class="book-tile-foot">
+                    <span class="meta-inline">${ICONS.layers} ${book.chapters.length} гл. · ${ICONS.clock} ${totalMin} м</span>
+                    ${
+                      prog > 0
+                        ? `<span class="tile-prog"><span>${prog}%</span><span class="tile-bar"><span style="width:${prog}%"></span></span></span>`
+                        : `<span style="color:var(--accent);font-weight:500">Открыть →</span>`
+                    }
+                  </div>
                 </div>
-              </div>
-            </button>
-          `;
-        })
-        .join('');
+              </button>
+            `;
+          })
+          .join('');
+      }
 
       appEl.innerHTML = `
         <section class="home-wrap">
@@ -2360,18 +2471,32 @@
           <div class="filter-row stagger" style="--i:${filterStagger}">
             <div class="filter-pills">${filtersHtml}</div>
           </div>
-          <div class="story-grid">${tilesHtml}</div>
+          <div class="story-grid" id="story-grid">${buildTilesHtml(filteredBooks, 'stagger', filterStagger + 1)}</div>
         </section>
       `;
 
-      appEl.querySelectorAll('[data-nav]').forEach((el) => {
-        el.addEventListener('click', () => navigate(el.dataset.nav));
-      });
+      function bindNavInside(root) {
+        root.querySelectorAll('[data-nav]').forEach((el) => {
+          el.addEventListener('click', () => navigate(el.dataset.nav));
+        });
+      }
+      bindNavInside(appEl);
+
+      const gridEl = document.getElementById('story-grid');
       appEl.querySelectorAll('[data-filter]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          state.activeFilter = btn.dataset.filter;
+          const nextCat = btn.dataset.filter;
+          if (state.activeFilter === nextCat) return;
+          state.activeFilter = nextCat;
           saveState();
-          renderHomeView();
+
+          appEl.querySelectorAll('[data-filter]').forEach((b) => {
+            b.classList.toggle('active', b.dataset.filter === nextCat);
+          });
+
+          const nextBooks = nextCat === 'Все' ? STORIES : STORIES.filter((b) => b.category === nextCat);
+          gridEl.innerHTML = buildTilesHtml(nextBooks, 'tile-swap-in', 0);
+          bindNavInside(gridEl);
         });
       });
     }
@@ -2532,11 +2657,15 @@
       if (block.type === 'interact') {
         return `
           <div class="story-block story-interact squircle-md" ${attrs} data-interact-fx="${escapeHtml(block.fx || '')}" data-interact-fog="${escapeHtml(block.fog || '')}">
-            <button class="interact-btn" type="button">
-              <span class="interact-dot"></span>
-              <span>${escapeHtml(block.btnText || 'Коснуться')}</span>
-            </button>
-            <div class="interact-reveal">${escapeHtml(block.revealText || '')}</div>
+            <div class="interact-btn-wrap"><div>
+              <button class="interact-btn" type="button">
+                <span class="interact-dot"></span>
+                <span>${escapeHtml(block.btnText || 'Коснуться')}</span>
+              </button>
+            </div></div>
+            <div class="interact-reveal-wrap"><div>
+              <div class="interact-reveal">${escapeHtml(block.revealText || '')}</div>
+            </div></div>
           </div>
         `;
       }
@@ -3108,6 +3237,10 @@
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') { closeLightbox(); closeAllSheets(); }
     });
+
+    // Prevent iOS Safari pinch-zoom gestures
+    document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+    document.addEventListener('gesturechange', (e) => e.preventDefault(), { passive: false });
 
     // =========================================================================
     // INIT
