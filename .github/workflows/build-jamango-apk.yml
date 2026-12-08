@@ -1,0 +1,51 @@
+name: Build Jamango APK
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'android-jamango/**'
+      - '.github/workflows/build-jamango-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        working-directory: android-jamango
+        run: gradle assembleDebug --no-daemon
+
+      - name: Rename APK
+        run: cp android-jamango/app/build/outputs/apk/debug/app-debug.apk jamango.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: jamango-apk
+          path: jamango.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: jamango-v1.0
+          name: Jamango! Android APK
+          body: Android-обёртка для https://jamango.io/ с автоповоротом в горизонталь на /game/, загрузкой с 3 точками и круговым раскрытием из центра.
+          files: jamango.apk
