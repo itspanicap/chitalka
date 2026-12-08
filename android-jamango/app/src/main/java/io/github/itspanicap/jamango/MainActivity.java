@@ -47,9 +47,9 @@ public class MainActivity extends Activity {
         startTimeMs = System.currentTimeMillis();
 
         root = new FrameLayout(this);
-        root.setBackgroundColor(Color.parseColor("#0D1428"));
+        root.setBackgroundColor(Color.BLACK);
 
-        // Splash behind WebView (WebView starts INVISIBLE, then circular-reveals OVER splash!)
+        // Pure OLED black splash behind WebView
         splashOverlay = buildSplashOverlay();
         root.addView(splashOverlay, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -57,8 +57,12 @@ public class MainActivity extends Activity {
         ));
 
         webView = new WebView(this);
-        webView.setBackgroundColor(Color.parseColor("#0D1428"));
+        webView.setBackgroundColor(Color.BLACK);
         webView.setVisibility(View.INVISIBLE);
+        // Start slightly scaled down so it smoothly scales up into full size during circular reveal
+        webView.setScaleX(0.90f);
+        webView.setScaleY(0.90f);
+        webView.setAlpha(0.85f);
         root.addView(webView, new FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.MATCH_PARENT
@@ -110,9 +114,7 @@ public class MainActivity extends Activity {
             }
         });
 
-        // Safety fallback so splash never gets stuck
         root.postDelayed(this::revealWebViewCircular, 8000);
-
         webView.loadUrl(APP_URL);
     }
 
@@ -197,12 +199,12 @@ public class MainActivity extends Activity {
     private FrameLayout buildSplashOverlay() {
         float d = getResources().getDisplayMetrics().density;
         FrameLayout overlay = new FrameLayout(this);
-        overlay.setBackgroundColor(Color.parseColor("#0D1428"));
+        overlay.setBackgroundColor(Color.BLACK);
 
         dotsView = new ThreeDotsView(this);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-            Math.round(110 * d),
-            Math.round(48 * d),
+            Math.round(136 * d),
+            Math.round(56 * d),
             Gravity.CENTER
         );
         overlay.addView(dotsView, lp);
@@ -217,15 +219,26 @@ public class MainActivity extends Activity {
 
         root.postDelayed(() -> {
             if (webView == null) return;
+            if (dotsView != null) {
+                dotsView.animate().alpha(0f).scaleX(0.6f).scaleY(0.6f).setDuration(220).start();
+            }
             webView.setVisibility(View.VISIBLE);
+            webView.animate()
+                .scaleX(1f)
+                .scaleY(1f)
+                .alpha(1f)
+                .setDuration(640)
+                .setInterpolator(new DecelerateInterpolator(2.0f))
+                .start();
+
             try {
                 int cx = root.getWidth() / 2;
                 int cy = root.getHeight() / 2;
                 float finalRadius = (float) Math.hypot(cx, cy);
                 if (finalRadius > 0f && webView.isAttachedToWindow()) {
                     Animator anim = ViewAnimationUtils.createCircularReveal(webView, cx, cy, 0f, finalRadius);
-                    anim.setDuration(560);
-                    anim.setInterpolator(new DecelerateInterpolator(1.6f));
+                    anim.setDuration(620);
+                    anim.setInterpolator(new DecelerateInterpolator(1.8f));
                     anim.addListener(new AnimatorListenerAdapter() {
                         @Override
                         public void onAnimationEnd(Animator animation) {
@@ -258,7 +271,7 @@ public class MainActivity extends Activity {
     }
 
     /**
-     * Minimalist three bouncing & scaling dots with zero text.
+     * Pure OLED black splash with three large pure-white dots pulsing purely by size.
      */
     private static class ThreeDotsView extends View {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -267,9 +280,9 @@ public class MainActivity extends Activity {
 
         ThreeDotsView(Context ctx) {
             super(ctx);
-            paint.setColor(Color.parseColor("#FFB800"));
+            paint.setColor(Color.WHITE);
             animator = ValueAnimator.ofFloat(0f, 1f);
-            animator.setDuration(1050);
+            animator.setDuration(1150);
             animator.setRepeatCount(ValueAnimator.INFINITE);
             animator.setInterpolator(new LinearInterpolator());
             animator.addUpdateListener(a -> {
@@ -291,19 +304,17 @@ public class MainActivity extends Activity {
             super.onDraw(canvas);
             float w = getWidth();
             float h = getHeight();
-            float spacing = w * 0.27f;
+            float spacing = w * 0.29f;
             float cx = w * 0.5f;
-            float cy = h * 0.52f;
-            float baseR = Math.min(w, h) * 0.145f;
+            float cy = h * 0.5f;
+            float maxR = Math.min(w, h) * 0.22f;
 
             for (int i = -1; i <= 1; i++) {
-                float offset = (i + 1) * 0.18f;
-                double wave = Math.sin((phase - offset) * Math.PI * 2.0);
-                float lift = (float) Math.max(0.0, wave);
-                float r = baseR * (0.72f + 0.42f * lift);
-                float y = cy - lift * (h * 0.18f);
-                paint.setAlpha(Math.round((0.45f + 0.55f * lift) * 255));
-                canvas.drawCircle(cx + i * spacing, y, r, paint);
+                float offset = (i + 1) * 0.19f;
+                double wave = 0.5 + 0.5 * Math.sin((phase - offset) * Math.PI * 2.0);
+                float scale = 0.42f + 0.58f * (float) Math.pow(wave, 1.5);
+                paint.setAlpha(Math.round((0.35f + 0.65f * scale) * 255));
+                canvas.drawCircle(cx + i * spacing, cy, maxR * scale, paint);
             }
         }
     }
