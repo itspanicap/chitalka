@@ -1564,11 +1564,12 @@
     }
     .quick-send-btn:disabled { opacity: 0.24; cursor: not-allowed; }
 
-    /* Chapter 0-10 Rating Card */
+    /* Chapter 1-5 Soft Rounded Stars Rating Card */
     .chapter-rating-card {
       background: var(--surface-1);
       padding: 18px 18px 16px;
       margin-bottom: 22px;
+      text-align: center;
     }
     .rating-head {
       display: flex;
@@ -1576,6 +1577,7 @@
       justify-content: space-between;
       gap: 10px;
       margin-bottom: 14px;
+      text-align: left;
     }
     .rating-title {
       font-size: 15px;
@@ -1585,7 +1587,7 @@
     .rating-summary {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       padding: 5px 11px;
       border-radius: 99px;
       background: var(--surface-2);
@@ -1598,30 +1600,42 @@
       color: var(--accent);
       font-weight: 600;
     }
-    .rating-scale {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-    }
-    .rating-num-btn {
-      flex: 1 0 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: var(--surface-2);
-      color: var(--text-secondary);
-      font-family: var(--font-mono);
-      font-size: 13.5px;
-      font-weight: 600;
+    .rating-stars {
       display: flex;
       align-items: center;
       justify-content: center;
+      gap: 10px;
+      padding: 4px 0 2px;
     }
-    .rating-num-btn:hover { background: var(--surface-3); color: #ffffff; }
-    .rating-num-btn.active {
-      background: var(--accent);
-      color: var(--accent-ink);
-      box-shadow: 0 6px 20px rgba(198, 255, 0, 0.28);
-      animation: reactionPop 0.34s var(--ease-bounce);
+    .star-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #2c2d38;
+      background: transparent;
+      transition: transform 0.25s var(--ease-bounce), color 0.22s ease, filter 0.24s ease;
+    }
+    .star-btn svg {
+      width: 34px;
+      height: 34px;
+      display: block;
+    }
+    .star-btn:hover { transform: scale(1.12); color: rgba(198, 255, 0, 0.55); }
+    .star-btn.filled {
+      color: var(--accent);
+      filter: drop-shadow(0 0 10px rgba(198, 255, 0, 0.32));
+    }
+    .star-btn.pop {
+      animation: starPop 0.42s var(--ease-bounce) both;
+      animation-delay: calc(var(--si, 0) * 35ms);
+    }
+    @keyframes starPop {
+      0% { transform: scale(0.85); }
+      55% { transform: scale(1.24); }
+      100% { transform: scale(1); }
     }
 
     /* Reply Preview Banner above comment input */
@@ -1636,7 +1650,7 @@
       background: var(--surface-1);
       border-left: 3px solid var(--accent);
     }
-    .reply-banner.open { display: flex; animation: springRise 0.25s var(--ease-out-expo) both; }
+    .reply-banner.open { display: flex; animation: springRise 0.24s var(--ease-out-expo) both; }
     .reply-banner-body { min-width: 0; flex: 1; }
     .reply-banner-author { font-size: 12px; font-weight: 600; color: var(--accent); }
     .reply-banner-text {
@@ -1661,18 +1675,20 @@
     }
     .reply-banner-close:hover { color: #ffffff; background: var(--surface-3); }
 
-    /* Messenger-style Comments List */
+    /* Messenger-style Comments List + Swipe-to-Reply + Floating Telegram Action Menu */
     .comments-list { display: flex; flex-direction: column; gap: 12px; }
 
     .comment-card {
+      position: relative;
       display: flex;
       align-items: flex-end;
       gap: 10px;
       opacity: 0;
       transform: translate3d(0, 12px, 0);
-      animation: commentPopIn 0.42s var(--ease-out-expo) forwards;
-      animation-delay: calc(var(--ci, 0) * 40ms);
-      transition: transform 0.26s var(--ease-out-expo), opacity 0.22s ease;
+      animation: commentPopIn 0.4s var(--ease-out-expo) forwards;
+      animation-delay: calc(var(--ci, 0) * 35ms);
+      transition: transform 0.24s var(--ease-out-expo), opacity 0.22s ease;
+      touch-action: pan-y;
     }
     .comment-card.removing {
       opacity: 0 !important;
@@ -1680,6 +1696,24 @@
     }
     @keyframes commentPopIn {
       to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    .comment-swipe-hint {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%) scale(0.7);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
     }
 
     .comment-avatar {
@@ -1701,38 +1735,35 @@
     }
 
     .comment-bubble {
+      position: relative;
       flex: 1;
       min-width: 0;
       background: linear-gradient(155deg, #14141b 0%, #0e0e13 100%);
       border-radius: 20px 20px 20px 6px;
-      padding: 12px 15px 12px;
+      padding: 11px 14px 11px;
       box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
-      transition: box-shadow 0.4s ease;
+      cursor: pointer;
+      transition: transform 0.2s var(--ease-out-expo), background 0.18s ease, box-shadow 0.35s ease;
+    }
+    .comment-bubble:active { background: #191922; }
+    .comment-card.menu-open .comment-bubble {
+      box-shadow: 0 0 0 1.5px rgba(198, 255, 0, 0.45), 0 12px 30px rgba(0, 0, 0, 0.65);
     }
     .comment-card.flash-highlight .comment-bubble {
-      box-shadow: 0 0 0 2px var(--accent), 0 10px 28px rgba(198, 255, 0, 0.18);
+      box-shadow: 0 0 0 2px var(--accent), 0 10px 28px rgba(198, 255, 0, 0.2);
     }
 
-    .comment-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+    .comment-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
     .comment-author { font-size: 13px; font-weight: 600; color: #ffffff; }
     .comment-card.is-own .comment-author { color: var(--accent); }
-    .comment-meta-right { display: flex; align-items: center; gap: 8px; }
-    .comment-time { font-size: 11.5px; color: var(--text-muted); }
-    .comment-action-btn {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      padding: 2px 7px;
-      border-radius: 8px;
-    }
-    .comment-action-btn:hover { color: #ffffff; background: var(--surface-2); }
-    .comment-delete:hover { color: #f87171; background: rgba(248, 113, 113, 0.12); }
+    .comment-time { font-size: 11px; color: var(--text-muted); flex-shrink: 0; }
 
     .comment-reply-quote {
       border-left: 2.5px solid var(--accent);
       background: rgba(198, 255, 0, 0.06);
       border-radius: 8px;
       padding: 6px 10px;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
       cursor: pointer;
     }
     .comment-reply-quote:hover { background: rgba(198, 255, 0, 0.11); }
@@ -1748,12 +1779,12 @@
 
     .comment-text { font-size: 14.5px; line-height: 1.5; color: var(--text-reading); white-space: pre-wrap; word-break: break-word; }
 
-    /* Per-comment Twemoji reactions + compact emoji picker */
+    /* Existing active reaction pills under message */
     .comment-reactions {
       display: flex;
       align-items: center;
       gap: 6px;
-      margin-top: 10px;
+      margin-top: 8px;
       flex-wrap: wrap;
     }
     .c-react-btn {
@@ -1772,43 +1803,87 @@
     .c-react-btn.active { background: var(--accent-soft); color: var(--accent); }
     .c-react-btn.pop { animation: reactionPop 0.34s var(--ease-bounce); }
 
-    .c-react-add {
-      width: 28px;
-      height: 26px;
-      border-radius: 99px;
-      background: var(--surface-2);
-      color: var(--text-secondary);
-      font-size: 15px;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+    /* Floating Telegram-style Action Sheet / Popover for a tapped comment */
+    .comment-menu-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 84;
+      background: rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
     }
-    .c-react-add:hover, .c-react-add.open { background: var(--surface-3); color: var(--accent); }
+    .comment-menu-backdrop.open { opacity: 1; pointer-events: auto; }
 
-    .c-react-picker {
-      display: none;
-      align-items: center;
-      gap: 4px;
-      flex-wrap: wrap;
-      width: 100%;
-      margin-top: 4px;
-      padding: 6px 8px;
-      border-radius: 14px;
-      background: #1a1a23;
+    .comment-menu-popover {
+      position: fixed;
+      left: 50%;
+      bottom: calc(20px + var(--safe-bottom));
+      transform: translate(-50%, 24px) scale(0.96);
+      width: calc(100vw - 28px);
+      max-width: 420px;
+      z-index: 85;
+      background: rgba(20, 20, 27, 0.96);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-radius: 26px;
+      padding: 12px;
+      box-shadow: 0 20px 54px rgba(0, 0, 0, 0.82);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.28s var(--ease-spring), opacity 0.2s ease;
     }
-    .c-react-picker.open { display: flex; animation: springRise 0.22s var(--ease-out-expo) both; }
-    .c-picker-item {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
+    .comment-menu-popover.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, 0) scale(1);
+    }
+    .cm-reactions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2px;
+      padding: 4px 2px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      margin-bottom: 8px;
+    }
+    .cm-emoji-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       background: transparent;
+      transition: transform 0.2s var(--ease-bounce), background 0.18s ease;
     }
-    .c-picker-item:hover { background: var(--surface-3); transform: scale(1.14); }
-    .c-picker-item.active { background: var(--accent-soft); }
+    .cm-emoji-btn .twemoji { width: 23px; height: 23px; }
+    .cm-emoji-btn:hover { background: var(--surface-3); transform: scale(1.18); }
+    .cm-emoji-btn.active { background: var(--accent-soft); }
+
+    .cm-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cm-action-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 14px;
+      border-radius: 16px;
+      background: var(--surface-2);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .cm-action-btn:hover { background: var(--surface-3); }
+    .cm-action-btn.danger { color: #f87171; background: rgba(248, 113, 113, 0.1); }
+    .cm-action-btn.danger:hover { background: rgba(248, 113, 113, 0.18); }
 
     .comments-empty { text-align: center; padding: 18px 12px; font-size: 13.5px; color: var(--text-muted); }
 
@@ -1990,6 +2065,12 @@
       <img id="lightbox-img" src="" alt="" />
     </div>
     <div id="lightbox-caption" class="lightbox-caption"></div>
+  </div>
+
+  <div id="comment-menu-backdrop" class="comment-menu-backdrop"></div>
+  <div id="comment-menu-popover" class="comment-menu-popover" role="dialog" aria-label="Действия с комментарием">
+    <div class="cm-reactions-bar" id="cm-reactions-bar"></div>
+    <div class="cm-actions-row" id="cm-actions-row"></div>
   </div>
 
   <div id="toast" class="toast"></div>
@@ -3254,7 +3335,7 @@
       causticsEl.className = '';
       sweepEl.classList.remove('playing');
       appEl.classList.remove('fx-shake');
-      closeAllSheets();
+      closeAllSheets(); closeCommentMenu();
     }
 
     let isFirstRender = true;
@@ -3922,10 +4003,13 @@
             <div class="chapter-rating-card squircle-md" id="chapter-rating-card">
               <div class="rating-head">
                 <span class="rating-title">Как бы вы оценили эту главу?</span>
-                <span class="rating-summary" id="rating-summary">0–10</span>
+                <span class="rating-summary" id="rating-summary">1–5</span>
               </div>
-              <div class="rating-scale" id="rating-scale">
-                ${Array.from({ length: 11 }, (_, n) => `<button class="rating-num-btn" type="button" data-rate="${n}">${n}</button>`).join('')}
+              <div class="rating-stars" id="rating-stars" role="radiogroup" aria-label="Оценка главы от 1 до 5">
+                ${Array.from({ length: 5 }, (_, i) => {
+                  const n = i + 1;
+                  return `<button class="star-btn" type="button" data-rate="${n}" style="--si:${i}" aria-label="${n} из 5"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z"/></svg></button>`;
+                }).join('')}
               </div>
             </div>
 
@@ -4235,12 +4319,26 @@
     }
 
     const GUEST_AVATAR_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>`;
+    const REPLY_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>`;
+    const TRASH_ICON_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>`;
+
+    const cmBackdropEl = document.getElementById('comment-menu-backdrop');
+    const cmPopoverEl = document.getElementById('comment-menu-popover');
+    const cmReactsBarEl = document.getElementById('cm-reactions-bar');
+    const cmActionsRowEl = document.getElementById('cm-actions-row');
+
+    function closeCommentMenu() {
+      cmBackdropEl.classList.remove('open');
+      cmPopoverEl.classList.remove('open');
+      document.querySelectorAll('.comment-card.menu-open').forEach((c) => c.classList.remove('menu-open'));
+    }
+    cmBackdropEl.addEventListener('click', closeCommentMenu);
 
     function initChapterSocial(bookId, chapterId, isMounted) {
       const commentsPath = `/comments/${bookId}/${chapterId}`;
       const reactionsPath = `/reactions/${bookId}/${chapterId}`;
-      const ratingsPath = `/ratings/${bookId}/${chapterId}`;
-      const ratingLocalKey = `${bookId}::${chapterId}`;
+      const ratingsPath = `/ratings_v2/${bookId}/${chapterId}`;
+      const ratingLocalKey = `v2::${bookId}::${chapterId}`;
 
       const countEl = document.getElementById('comments-count');
       const listEl = document.getElementById('comments-list');
@@ -4260,7 +4358,7 @@
       const replyBannerClose = document.getElementById('reply-banner-close');
 
       const ratingSummaryEl = document.getElementById('rating-summary');
-      const ratingBtns = Array.from(document.querySelectorAll('#rating-scale .rating-num-btn'));
+      const starBtns = Array.from(document.querySelectorAll('#rating-stars .star-btn'));
 
       if (!state.myRatings) state.myRatings = {};
       let ratingsMap = {};
@@ -4272,27 +4370,48 @@
       }
       replyBannerClose.addEventListener('click', clearReply);
 
-      function renderRatingUI() {
+      function startReplyTo(target) {
+        if (!target || !target.key) return;
+        activeReply = {
+          key: target.key,
+          author: target.author || 'Гость',
+          snippet: (target.text || '').slice(0, 90)
+        };
+        replyBannerAuthor.textContent = `Ответ · ${activeReply.author}`;
+        replyBannerText.textContent = activeReply.snippet;
+        replyBanner.classList.add('open');
+        if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
+        textInput.focus();
+        formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      function renderRatingUI(animatePop = false) {
         const myVal = state.myRatings[ratingLocalKey];
-        ratingBtns.forEach((btn) => {
+        starBtns.forEach((btn) => {
           const n = Number(btn.dataset.rate);
-          btn.classList.toggle('active', myVal !== undefined && Number(myVal) === n);
+          const filled = myVal !== undefined && n <= Number(myVal);
+          btn.classList.toggle('filled', filled);
+          if (animatePop && filled) {
+            btn.classList.remove('pop');
+            void btn.offsetWidth;
+            btn.classList.add('pop');
+          }
         });
         const vals = Object.values(ratingsMap)
           .map((v) => Number(v))
-          .filter((v) => !Number.isNaN(v) && v >= 0 && v <= 10);
+          .filter((v) => !Number.isNaN(v) && v >= 1 && v <= 5);
         if (vals.length > 0) {
           const avg = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
-          ratingSummaryEl.innerHTML = `★ <strong>${avg}</strong>/10 · ${vals.length}`;
+          ratingSummaryEl.innerHTML = `★ <strong>${avg}</strong> · ${vals.length}`;
         } else if (myVal !== undefined) {
-          ratingSummaryEl.innerHTML = `★ <strong>${Number(myVal).toFixed(1)}</strong>/10 · 1`;
+          ratingSummaryEl.innerHTML = `★ <strong>${Number(myVal).toFixed(1)}</strong> · 1`;
         } else {
-          ratingSummaryEl.textContent = '0–10';
+          ratingSummaryEl.textContent = '1–5';
         }
       }
 
       async function loadRatings() {
-        renderRatingUI();
+        renderRatingUI(false);
         try {
           const data = (await fbRequest(ratingsPath)) || {};
           if (!isMounted()) return;
@@ -4301,19 +4420,18 @@
             state.myRatings[ratingLocalKey] = Number(data[state.clientId]);
             saveState();
           }
-          renderRatingUI();
+          renderRatingUI(false);
         } catch (e) {}
       }
 
-      ratingBtns.forEach((btn) => {
+      starBtns.forEach((btn) => {
         btn.addEventListener('click', async () => {
           const score = Number(btn.dataset.rate);
           state.myRatings[ratingLocalKey] = score;
           ratingsMap[state.clientId] = score;
           saveState();
-          renderRatingUI();
+          renderRatingUI(true);
           if (navigator.vibrate) try { navigator.vibrate(14); } catch (e) {}
-          showToast(`Оценка ${score}/10 сохранена`);
           try {
             await fbRequest(`${ratingsPath}/${state.clientId}`, {
               method: 'PUT',
@@ -4396,7 +4514,7 @@
         });
       });
 
-      // Messenger-style Comments + Reply + 8-Emoji Reaction Picker
+      // Messenger-style Comments + Tap Popover Menu + Swipe-to-Reply
       let commentsItems = [];
 
       async function toggleCommentReaction(cKey, rKey, rCode, anchorEl) {
@@ -4426,6 +4544,63 @@
         }
       }
 
+      function deleteComment(key) {
+        const card = listEl.querySelector(`[data-card-key="${CSS.escape(key)}"]`);
+        if (card) card.classList.add('removing');
+        setTimeout(async () => {
+          commentsItems = commentsItems.filter((x) => x.key !== key);
+          renderCommentsList();
+          try {
+            await fbRequest(`${commentsPath}/${key}`, { method: 'DELETE' });
+            showToast('Удалено');
+          } catch (e) {
+            showToast('Ошибка удаления');
+            loadComments();
+          }
+        }, 240);
+      }
+
+      function openCommentMenu(item, cardEl) {
+        if (!item || !item.key) return;
+        closeCommentMenu();
+        cardEl.classList.add('menu-open');
+        const isOwn = item.clientId && item.clientId === state.clientId;
+
+        cmReactsBarEl.innerHTML = COMMENT_REACTIONS.map((cr) => {
+          const localKey = `${item.key}::${cr.key}`;
+          const active = state.myCommentReactions[localKey] ? ' active' : '';
+          return `<button class="cm-emoji-btn${active}" type="button" data-rkey="${cr.key}" data-rcode="${cr.code}" aria-label="${cr.emoji}">${twemojiImg(cr.code, cr.emoji)}</button>`;
+        }).join('');
+
+        cmActionsRowEl.innerHTML = `
+          <button class="cm-action-btn" type="button" id="cm-btn-reply">${REPLY_ICON_SVG}<span>Ответить</span></button>
+          ${isOwn ? `<button class="cm-action-btn danger" type="button" id="cm-btn-del">${TRASH_ICON_SVG}<span>Удалить</span></button>` : ''}
+        `;
+
+        cmReactsBarEl.querySelectorAll('.cm-emoji-btn').forEach((eb) => {
+          eb.addEventListener('click', () => {
+            closeCommentMenu();
+            toggleCommentReaction(item.key, eb.dataset.rkey, eb.dataset.rcode, cardEl.querySelector('.comment-bubble'));
+          });
+        });
+
+        document.getElementById('cm-btn-reply').addEventListener('click', () => {
+          closeCommentMenu();
+          startReplyTo(item);
+        });
+        const delBtn = document.getElementById('cm-btn-del');
+        if (delBtn) {
+          delBtn.addEventListener('click', () => {
+            closeCommentMenu();
+            deleteComment(item.key);
+          });
+        }
+
+        cmBackdropEl.classList.add('open');
+        cmPopoverEl.classList.add('open');
+        if (navigator.vibrate) try { navigator.vibrate(10); } catch (e) {}
+      }
+
       function renderCommentsList() {
         countEl.textContent = commentsItems.length ? `· ${commentsItems.length}` : '';
         if (!commentsItems.length) {
@@ -4437,34 +4612,25 @@
             const isOwn = item.clientId && item.clientId === state.clientId;
             const cReacts = item.reactions || {};
 
-            // Show active/non-zero reaction pills + compact '+' picker for all 8 emojis
             const visibleReacts = COMMENT_REACTIONS.filter((cr) => {
               const localKey = `${item.key || idx}::${cr.key}`;
               const cnt = Math.max(0, Number(cReacts[cr.key] || 0));
               return cnt > 0 || !!state.myCommentReactions[localKey];
             });
 
-            const pillsHtml = visibleReacts.map((cr) => {
-              const localKey = `${item.key || idx}::${cr.key}`;
-              const active = state.myCommentReactions[localKey] ? ' active' : '';
-              const cnt = Math.max(0, Number(cReacts[cr.key] || 0));
-              return `
-                <button class="c-react-btn${active}" type="button" data-ckey="${escapeHtml(item.key || '')}" data-rkey="${cr.key}" data-rcode="${cr.code}">
-                  ${twemojiImg(cr.code, cr.emoji, true)}
-                  ${cnt > 0 ? `<span>${cnt}</span>` : ''}
-                </button>
-              `;
-            }).join('');
-
-            const pickerHtml = COMMENT_REACTIONS.map((cr) => {
-              const localKey = `${item.key || idx}::${cr.key}`;
-              const active = state.myCommentReactions[localKey] ? ' active' : '';
-              return `
-                <button class="c-picker-item${active}" type="button" data-ckey="${escapeHtml(item.key || '')}" data-rkey="${cr.key}" data-rcode="${cr.code}" aria-label="${cr.emoji}">
-                  ${twemojiImg(cr.code, cr.emoji)}
-                </button>
-              `;
-            }).join('');
+            const pillsHtml = visibleReacts.length
+              ? `<div class="comment-reactions">${visibleReacts.map((cr) => {
+                  const localKey = `${item.key || idx}::${cr.key}`;
+                  const active = state.myCommentReactions[localKey] ? ' active' : '';
+                  const cnt = Math.max(0, Number(cReacts[cr.key] || 0));
+                  return `
+                    <button class="c-react-btn${active}" type="button" data-ckey="${escapeHtml(item.key || '')}" data-rkey="${cr.key}" data-rcode="${cr.code}">
+                      ${twemojiImg(cr.code, cr.emoji, true)}
+                      ${cnt > 0 ? `<span>${cnt}</span>` : ''}
+                    </button>
+                  `;
+                }).join('')}</div>`
+              : '';
 
             const replyQuoteHtml = item.replyTo
               ? `
@@ -4477,84 +4643,94 @@
 
             return `
               <div class="comment-card${isOwn ? ' is-own' : ''}" style="--ci:${idx}" data-card-key="${escapeHtml(item.key || '')}">
+                <div class="comment-swipe-hint" aria-hidden="true">${REPLY_ICON_SVG}</div>
                 <div class="comment-avatar" aria-hidden="true">${GUEST_AVATAR_SVG}</div>
                 <div class="comment-bubble">
                   <div class="comment-meta">
                     <span class="comment-author">${escapeHtml(item.author || 'Гость')}</span>
-                    <div class="comment-meta-right">
-                      <span class="comment-time">${escapeHtml(formatRelativeTime(item.createdAt))}</span>
-                      ${item.key ? `<button class="comment-action-btn" type="button" data-reply-key="${escapeHtml(item.key)}">Ответить</button>` : ''}
-                      ${isOwn && item.key ? `<button class="comment-action-btn comment-delete" type="button" data-del-key="${escapeHtml(item.key)}">Удалить</button>` : ''}
-                    </div>
+                    <span class="comment-time">${escapeHtml(formatRelativeTime(item.createdAt))}</span>
                   </div>
                   ${replyQuoteHtml}
                   <div class="comment-text">${escapeHtml(item.text || '')}</div>
-                  ${item.key ? `
-                    <div class="comment-reactions">
-                      ${pillsHtml}
-                      <button class="c-react-add" type="button" data-picker-toggle="${escapeHtml(item.key)}" aria-label="Добавить реакцию">+</button>
-                      <div class="c-react-picker" data-picker-for="${escapeHtml(item.key)}">${pickerHtml}</div>
-                    </div>
-                  ` : ''}
+                  ${pillsHtml}
                 </div>
               </div>
             `;
           })
           .join('');
 
-        // Toggle reaction from existing pill
-        listEl.querySelectorAll('.c-react-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            toggleCommentReaction(btn.dataset.ckey, btn.dataset.rkey, btn.dataset.rcode, btn);
+        // Bind interactions per comment card (1-tap bubble -> Telegram popover, swipe left -> quick reply!)
+        listEl.querySelectorAll('.comment-card').forEach((card) => {
+          const key = card.dataset.cardKey;
+          const item = commentsItems.find((x) => x.key === key);
+          if (!item) return;
+          const bubble = card.querySelector('.comment-bubble');
+          const hint = card.querySelector('.comment-swipe-hint');
+
+          // Tap bubble -> open floating reaction & reply bar
+          bubble.addEventListener('click', (e) => {
+            if (e.target.closest('.c-react-btn, .comment-reply-quote')) return;
+            openCommentMenu(item, card);
           });
+
+          // Swipe left on message -> instant Telegram-style reply
+          let sx = 0, sy = 0, swiping = false, dx = 0;
+          bubble.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1) return;
+            sx = e.touches[0].clientX;
+            sy = e.touches[0].clientY;
+            swiping = false;
+            dx = 0;
+            bubble.style.transition = 'none';
+          }, { passive: true });
+
+          bubble.addEventListener('touchmove', (e) => {
+            if (e.touches.length !== 1) return;
+            const mx = e.touches[0].clientX - sx;
+            const my = e.touches[0].clientY - sy;
+            if (!swiping && Math.abs(mx) > 12 && Math.abs(mx) > Math.abs(my) * 1.4 && mx < 0) {
+              swiping = true;
+            }
+            if (swiping) {
+              dx = Math.max(-68, Math.min(0, mx));
+              bubble.style.transform = `translate3d(${dx}px, 0, 0)`;
+              const p = Math.min(1, Math.abs(dx) / 48);
+              if (hint) {
+                hint.style.opacity = String(p);
+                hint.style.transform = `translateY(-50%) scale(${0.7 + 0.35 * p})`;
+              }
+            }
+          }, { passive: true });
+
+          const endSwipe = () => {
+            bubble.style.transition = 'transform 0.25s var(--ease-out-expo)';
+            bubble.style.transform = 'translate3d(0, 0, 0)';
+            if (hint) {
+              hint.style.opacity = '0';
+              hint.style.transform = 'translateY(-50%) scale(0.7)';
+            }
+            if (swiping && dx <= -44) {
+              startReplyTo(item);
+            }
+            swiping = false;
+            dx = 0;
+          };
+          bubble.addEventListener('touchend', endSwipe);
+          bubble.addEventListener('touchcancel', endSwipe);
         });
 
-        // Toggle '+' emoji picker tray
-        listEl.querySelectorAll('[data-picker-toggle]').forEach((btn) => {
+        // Toggle reaction directly on existing pill
+        listEl.querySelectorAll('.c-react-btn').forEach((btn) => {
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
-            const key = btn.dataset.pickerToggle;
-            const picker = listEl.querySelector(`[data-picker-for="${CSS.escape(key)}"]`);
-            if (!picker) return;
-            const isOpen = picker.classList.contains('open');
-            listEl.querySelectorAll('.c-react-picker.open').forEach((p) => p.classList.remove('open'));
-            listEl.querySelectorAll('.c-react-add.open').forEach((b) => b.classList.remove('open'));
-            if (!isOpen) {
-              picker.classList.add('open');
-              btn.classList.add('open');
-            }
-          });
-        });
-
-        // Pick emoji from tray
-        listEl.querySelectorAll('.c-picker-item').forEach((btn) => {
-          btn.addEventListener('click', () => {
             toggleCommentReaction(btn.dataset.ckey, btn.dataset.rkey, btn.dataset.rcode, btn);
-          });
-        });
-
-        // Reply button
-        listEl.querySelectorAll('[data-reply-key]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const key = btn.dataset.replyKey;
-            const target = commentsItems.find((x) => x.key === key);
-            if (!target) return;
-            activeReply = {
-              key: target.key,
-              author: target.author || 'Гость',
-              snippet: (target.text || '').slice(0, 90)
-            };
-            replyBannerAuthor.textContent = `Ответ · ${activeReply.author}`;
-            replyBannerText.textContent = activeReply.snippet;
-            replyBanner.classList.add('open');
-            textInput.focus();
-            formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
           });
         });
 
         // Click quoted reply -> jump & highlight original comment
         listEl.querySelectorAll('[data-jump-key]').forEach((quote) => {
-          quote.addEventListener('click', () => {
+          quote.addEventListener('click', (e) => {
+            e.stopPropagation();
             const key = quote.dataset.jumpKey;
             if (!key) return;
             const targetCard = listEl.querySelector(`[data-card-key="${CSS.escape(key)}"]`);
@@ -4562,26 +4738,6 @@
             targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
             targetCard.classList.add('flash-highlight');
             setTimeout(() => targetCard.classList.remove('flash-highlight'), 1200);
-          });
-        });
-
-        // Animated delete
-        listEl.querySelectorAll('[data-del-key]').forEach((delBtn) => {
-          delBtn.addEventListener('click', async () => {
-            const key = delBtn.dataset.delKey;
-            const card = delBtn.closest('.comment-card');
-            if (card) card.classList.add('removing');
-            setTimeout(async () => {
-              commentsItems = commentsItems.filter((x) => x.key !== key);
-              renderCommentsList();
-              try {
-                await fbRequest(`${commentsPath}/${key}`, { method: 'DELETE' });
-                showToast('Удалено');
-              } catch (e) {
-                showToast('Ошибка удаления');
-                loadComments();
-              }
-            }, 240);
           });
         });
       }
@@ -4707,7 +4863,7 @@
         .join('');
       listEl.querySelectorAll('[data-pick-ch]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          closeAllSheets();
+          closeAllSheets(); closeCommentMenu();
           navigate(`#/read/${book.id}/${btn.dataset.pickCh}`);
         });
       });
@@ -4958,7 +5114,7 @@
       fig.addEventListener('touchcancel', endPinch);
     }
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { closeLightbox(); closeAllSheets(); }
+      if (e.key === 'Escape') { closeLightbox(); closeAllSheets(); closeCommentMenu(); }
     });
 
     document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
