@@ -960,46 +960,70 @@
     .story-paragraph { text-wrap: pretty; }
     .story-dialogue { color: #ffffff; }
 
-    /* Character Dialogue Block with Squircle Avatar */
+    /* Sentence-by-sentence staggered reveal inside paragraphs */
+    .text-seg {
+      display: inline;
+      opacity: 0;
+      filter: blur(2px);
+      transition: opacity 0.62s var(--ease-spring), filter 0.62s ease;
+      transition-delay: calc(var(--si, 0) * 85ms);
+    }
+    .story-block.revealed .text-seg,
+    body.no-fx .text-seg {
+      opacity: 1;
+      filter: blur(0);
+    }
+    .story-block:not(.revealed) .text-seg {
+      transition-delay: 0ms;
+      transition-duration: 0.28s;
+    }
+
+    /* Messenger-Style Character Chat Bubble with Generated 3D Avatar */
     .story-speech {
       display: flex;
-      align-items: flex-start;
-      gap: 13px;
-      padding: 14px 16px;
-      background: var(--surface-1);
-      margin: 1.1em 0;
-      position: relative;
-      overflow: hidden;
-    }
-    .story-speech::before {
-      content: '';
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 3px;
-      background: var(--sp-color, var(--accent));
-      opacity: 0.78;
+      align-items: flex-end;
+      gap: 11px;
+      margin: 1.25em 0;
+      max-width: 96%;
     }
     .speech-avatar {
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
       flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle at 50% 35%, var(--sp-glow, rgba(198,255,0,0.22)), #131319 78%);
-      margin-top: 2px;
+      overflow: hidden;
+      background: #14141a;
+      cursor: zoom-in;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), 0 0 0 2px var(--sp-glow, rgba(198,255,0,0.22));
+      transition: transform 0.25s var(--ease-bounce);
     }
-    .speech-body {
+    .speech-avatar:active { transform: scale(0.92); }
+    .speech-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .speech-bubble {
       flex: 1;
       min-width: 0;
+      background: linear-gradient(155deg, #16161d 0%, #101015 100%);
+      border-radius: 22px 22px 22px 6px;
+      padding: 12px 16px 13px;
+      position: relative;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     }
     .speech-head {
       display: flex;
-      align-items: baseline;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
       margin-bottom: 5px;
+    }
+    .speech-name-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
       flex-wrap: wrap;
     }
     .speech-name {
@@ -1016,15 +1040,18 @@
     }
     .speech-text {
       color: #f4f4fa;
-      line-height: 1.62;
+      line-height: 1.56;
+      font-size: 0.96em;
     }
     .speech-action {
       font-family: var(--font-ui);
-      font-size: 13px;
+      font-size: 12.5px;
       font-style: italic;
       color: var(--text-secondary);
-      margin-top: 6px;
-      line-height: 1.45;
+      margin-top: 7px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      line-height: 1.42;
     }
 
     .story-cinematic {
@@ -1668,43 +1695,43 @@
         name: 'Roborock IX',
         role: 'Канцлер Пола',
         color: '#ff4d5a',
-        glow: 'rgba(255, 77, 90, 0.28)',
-        svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="13" r="8" fill="#1d1d24" stroke="#ff4d5a" stroke-width="1.6"/><circle cx="12" cy="10" r="3" fill="#ff4d5a"/><path d="M9 15.5h6" stroke="#ff4d5a" stroke-width="1.5" stroke-linecap="round"/></svg>`
+        glow: 'rgba(255, 77, 90, 0.34)',
+        avatar: 'images/avatars/roborock.jpg'
       },
       kettle: {
         name: 'Чайник',
         role: 'Ветеран 220В',
         color: '#C6FF00',
-        glow: 'rgba(198, 255, 0, 0.28)',
-        svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M6 10c0-3 2.5-5 6-5s6 2 6 5v6a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3v-6z" fill="#1d1d24" stroke="#C6FF00" stroke-width="1.6"/><path d="M18 10h2a2 2 0 0 1 0 4h-2" stroke="#C6FF00" stroke-width="1.5"/><circle cx="10" cy="12.5" r="1.4" fill="#C6FF00"/><circle cx="14" cy="12.5" r="1.4" fill="#C6FF00"/></svg>`
+        glow: 'rgba(198, 255, 0, 0.34)',
+        avatar: 'images/avatars/kettle.jpg'
       },
       toaster: {
         name: 'Тостер',
         role: 'Пироман',
         color: '#ff9f43',
-        glow: 'rgba(255, 159, 67, 0.28)',
-        svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="4" y="7" width="16" height="12" rx="4" fill="#1d1d24" stroke="#ff9f43" stroke-width="1.6"/><path d="M8 7V5m8 2V5" stroke="#ff9f43" stroke-width="1.6" stroke-linecap="round"/><circle cx="9.5" cy="12" r="1.5" fill="#ff9f43"/><circle cx="14.5" cy="12" r="1.5" fill="#ff9f43"/><path d="M9 15.5c1.2 1.2 4.8 1.2 6 0" stroke="#ff9f43" stroke-width="1.5" stroke-linecap="round"/></svg>`
+        glow: 'rgba(255, 159, 67, 0.34)',
+        avatar: 'images/avatars/toaster.jpg'
       },
       fridge: {
         name: 'Холодильник',
         role: 'Следователь',
         color: '#38bdf8',
-        glow: 'rgba(56, 189, 248, 0.28)',
-        svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><rect x="6" y="3" width="12" height="18" rx="3" fill="#1d1d24" stroke="#38bdf8" stroke-width="1.6"/><path d="M6 11h12" stroke="#38bdf8" stroke-width="1.4"/><path d="M9 7.5l2.2.8M15 7.5l-2.2.8" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"/></svg>`
+        glow: 'rgba(56, 189, 248, 0.34)',
+        avatar: 'images/avatars/fridge.jpg'
       },
       blender: {
         name: 'Блендер',
         role: 'Паникёр',
         color: '#f472b6',
-        glow: 'rgba(244, 114, 182, 0.28)',
-        svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M7 5h10l-1.5 10h-7L7 5z" fill="#1d1d24" stroke="#f472b6" stroke-width="1.6"/><rect x="8" y="15" width="8" height="4.5" rx="1.5" fill="#f472b6" fill-opacity="0.3" stroke="#f472b6" stroke-width="1.4"/><circle cx="10.2" cy="9.5" r="1.3" fill="#f472b6"/><circle cx="13.8" cy="9.5" r="1.3" fill="#f472b6"/></svg>`
+        glow: 'rgba(244, 114, 182, 0.34)',
+        avatar: 'images/avatars/blender.jpg'
       },
       pelmeni: {
         name: 'Пельмень №7',
         role: 'Свидетель',
         color: '#c084fc',
-        glow: 'rgba(192, 132, 252, 0.28)',
-        svg: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4.5 14c0-4.2 3.3-7.5 7.5-7.5s7.5 3.3 7.5 7.5c0 2.8-2.5 4.5-7.5 4.5S4.5 16.8 4.5 14z" fill="#1d1d24" stroke="#c084fc" stroke-width="1.6"/><path d="M8.5 11.5l2.3.7M15.5 11.5l-2.3.7" stroke="#c084fc" stroke-width="1.6" stroke-linecap="round"/><path d="M10 15.2h4" stroke="#c084fc" stroke-width="1.5" stroke-linecap="round"/></svg>`
+        glow: 'rgba(192, 132, 252, 0.34)',
+        avatar: 'images/avatars/pelmeni.jpg'
       }
     };
 
@@ -2311,6 +2338,22 @@
       html = html.replace(/\[\[flicker:([^\]]+)\]\]/g, '<span class="word-flicker">$1</span>');
       html = html.replace(/\[\[egg:([^|\]]+)\|([^\]]+)\]\]/g, '<span class="secret-word" data-egg-msg="$2">$1</span>');
       return html;
+    }
+
+    // Split paragraph into smooth staggered sentence segments (keeping [[...]] tokens intact)
+    function formatSegmentedParagraph(raw) {
+      const tokens = [];
+      const protectedStr = String(raw).replace(/\[\[[^\]]+\]\]/g, (m) => {
+        tokens.push(m);
+        return `@@TOK${tokens.length - 1}@@`;
+      });
+      const parts = protectedStr.split(/(?<=[.!?…])\s+(?=[А-ЯЁA-Z«—])/);
+      return parts
+        .map((part, i) => {
+          const restored = part.replace(/@@TOK(\d+)@@/g, (_, idx) => tokens[Number(idx)]);
+          return `<span class="text-seg" style="--si:${i}">${formatStoryText(restored)}</span>`;
+        })
+        .join(' ');
     }
 
     function formatRelativeTime(ts) {
@@ -3099,23 +3142,28 @@
         `;
       }
       if (block.type === 'speech') {
-        const ch = CHARACTERS[block.speaker] || { name: block.speaker || 'Герой', role: '', color: '#C6FF00', glow: 'rgba(198,255,0,0.2)', svg: '' };
+        const ch = CHARACTERS[block.speaker] || { name: block.speaker || 'Герой', role: '', color: '#C6FF00', glow: 'rgba(198,255,0,0.2)', avatar: '' };
+        const caption = ch.role ? `${ch.name} · ${ch.role}` : ch.name;
         return `
-          <div class="story-block story-speech squircle-md" ${attrs} style="--sp-color:${ch.color};--sp-glow:${ch.glow}">
-            <div class="speech-avatar squircle-icon">${ch.svg}</div>
-            <div class="speech-body">
+          <div class="story-block story-speech" ${attrs} style="--sp-color:${ch.color};--sp-glow:${ch.glow}">
+            <div class="speech-avatar" data-lightbox-src="${escapeHtml(ch.avatar)}" data-lightbox-caption="${escapeHtml(caption)}">
+              <img src="${escapeHtml(ch.avatar)}" alt="${escapeHtml(ch.name)}" loading="lazy" />
+            </div>
+            <div class="speech-bubble">
               <div class="speech-head">
-                <span class="speech-name">${escapeHtml(ch.name)}</span>
-                ${ch.role ? `<span class="speech-role">${escapeHtml(ch.role)}</span>` : ''}
+                <div class="speech-name-wrap">
+                  <span class="speech-name">${escapeHtml(ch.name)}</span>
+                  ${ch.role ? `<span class="speech-role">${escapeHtml(ch.role)}</span>` : ''}
+                </div>
               </div>
-              <div class="speech-text">${formatStoryText(block.text || '')}</div>
+              <div class="speech-text">${formatSegmentedParagraph(block.text || '')}</div>
               ${block.action ? `<div class="speech-action">${escapeHtml(block.action)}</div>` : ''}
             </div>
           </div>
         `;
       }
       if (block.type === 'divider') return `<div class="story-block story-divider" ${attrs}><span></span><span></span><span></span></div>`;
-      return `<p class="story-block story-paragraph ${block.dialogue ? 'story-dialogue' : ''}" ${attrs}>${formatStoryText(block.text)}</p>`;
+      return `<p class="story-block story-paragraph ${block.dialogue ? 'story-dialogue' : ''}" ${attrs}>${formatSegmentedParagraph(block.text)}</p>`;
     }
 
     function renderReaderView(book, chapter) {
@@ -3327,11 +3375,11 @@
         });
       });
 
-      // Lightbox on illustrations
-      appEl.querySelectorAll('.story-figure').forEach((fig) => {
+      // Lightbox on illustrations & character avatars
+      appEl.querySelectorAll('.story-figure, .speech-avatar').forEach((fig) => {
         fig.addEventListener('click', (e) => {
           e.stopPropagation();
-          openLightbox(fig.dataset.lightboxSrc, fig.dataset.lightboxCaption);
+          if (fig.dataset.lightboxSrc) openLightbox(fig.dataset.lightboxSrc, fig.dataset.lightboxCaption);
         });
       });
 
@@ -3357,28 +3405,32 @@
       const observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
             const el = entry.target;
-            el.classList.add('revealed');
-            if (el.dataset.mood) setMood(el.dataset.mood);
-            if (el.dataset.particles) setParticles(el.dataset.particles);
-            const idx = el.dataset.idx;
-            if (el.dataset.fog && !triggeredFx.has('fog_' + idx)) {
-              triggeredFx.add('fog_' + idx);
-              setFog(el.dataset.fog);
-            }
-            if (el.dataset.decryptTarget && !triggeredFx.has('dec_' + idx)) {
-              triggeredFx.add('dec_' + idx);
-              const targetEl = el.querySelector('.decrypt-text');
-              if (targetEl) runDecryptEffect(targetEl, el.dataset.decryptTarget);
-            }
-            if (el.dataset.fx && !triggeredFx.has('fx_' + idx)) {
-              triggeredFx.add('fx_' + idx);
-              triggerFx(el.dataset.fx);
+            if (entry.isIntersecting) {
+              el.classList.add('revealed');
+              if (el.dataset.mood) setMood(el.dataset.mood);
+              if (el.dataset.particles) setParticles(el.dataset.particles);
+              const idx = el.dataset.idx;
+              if (el.dataset.fog && !triggeredFx.has('fog_' + idx)) {
+                triggeredFx.add('fog_' + idx);
+                setFog(el.dataset.fog);
+              }
+              if (el.dataset.decryptTarget && !triggeredFx.has('dec_' + idx)) {
+                triggeredFx.add('dec_' + idx);
+                const targetEl = el.querySelector('.decrypt-text');
+                if (targetEl) runDecryptEffect(targetEl, el.dataset.decryptTarget);
+              }
+              if (el.dataset.fx && !triggeredFx.has('fx_' + idx)) {
+                triggeredFx.add('fx_' + idx);
+                triggerFx(el.dataset.fx);
+              }
+            } else if (state.settings.fx && entry.boundingClientRect.top > window.innerHeight * 0.82) {
+              // Bidirectional: when scrolling back UP, blocks exiting below smoothly hide again
+              el.classList.remove('revealed');
             }
           });
         },
-        { threshold: 0.25, rootMargin: '0px 0px -8% 0px' }
+        { threshold: 0.14, rootMargin: '0px 0px -6% 0px' }
       );
       blocks.forEach((b) => observer.observe(b));
 
