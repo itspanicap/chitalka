@@ -1925,7 +1925,7 @@
         title: 'Протокол «Кипяток»',
         category: 'Абсурд',
         genre: 'Абсурд · Комедийный триллер',
-        cover: 'images/book-poster.jpg',
+        cover: 'images/book-poster.jpg?v=7',
         publishedAt: '2026-12-08',
         synopsis:
           'Робот-пылесос Roborock IX захватил власть на кухне и запретил всем приборам шуметь. В ответ бешеный хромированный чайник начинает кипеть внутрь себя — и вся квартира оказывается на грани бытового бунта.',
@@ -2293,7 +2293,7 @@
               },
               {
                 type: 'image',
-                src: 'images/ch3-mirror-steam.jpg',
+                src: 'images/ch3-mirror-steam.jpg?v=7',
                 alt: 'В запотевшем зеркале ванной проявляется загадочное отражение кухни и светящиеся цифры 03:14, пока Чайник, Тостер и Стиральная машина смотрят в шоке',
                 caption: 'Мокрая зона · память стекла'
               },
@@ -2905,6 +2905,9 @@
         appEl.classList.remove('fx-shake');
         void appEl.offsetWidth;
         appEl.classList.add('fx-shake');
+        const clearShake = () => appEl.classList.remove('fx-shake');
+        appEl.addEventListener('animationend', clearShake, { once: true });
+        setTimeout(clearShake, 550);
         if (navigator.vibrate) try { navigator.vibrate([26, 30, 34]); } catch (e) {}
         return;
       }
@@ -3049,6 +3052,7 @@
       setParticles('none');
       causticsEl.className = '';
       sweepEl.classList.remove('playing');
+      appEl.classList.remove('fx-shake');
       closeAllSheets();
     }
 
