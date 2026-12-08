@@ -67,8 +67,17 @@
       overflow-x: hidden;
       touch-action: pan-y;
       -webkit-overflow-scrolling: touch;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+    }
+
+    input, textarea {
+      user-select: text;
+      -webkit-user-select: text;
+      -webkit-touch-callout: default;
     }
 
     button {
@@ -759,6 +768,20 @@
     .chapter-name { font-size: 16.5px; font-weight: 500; color: #ffffff; line-height: 1.25; }
     .chapter-sub { font-size: 12.5px; color: var(--text-secondary); margin-top: 3px; display: flex; align-items: center; gap: 8px; }
     .chapter-new-tag { color: var(--accent); font-weight: 600; }
+    .draft-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
     .chapter-status-pill { font-size: 12px; color: var(--text-muted); flex-shrink: 0; }
     .chapter-status-pill.reading { color: var(--accent); font-weight: 500; }
 
@@ -1530,6 +1553,196 @@
     // =========================================================================
     const STORIES = [
       {
+        id: 'protocol-kipyatok',
+        title: 'Протокол «Кипяток»',
+        category: 'Абсурд',
+        genre: 'Абсурд · Бытовой триллер',
+        cover: 'images/kettle-cover.jpg',
+        publishedAt: '2026-12-08',
+        synopsis:
+          'В панельной двушке, где приборы годами жили по Закону Сетевого Фильтра, новый робот-пылесос объявляет режим тишины. В ответ старый чайник начинает кипеть внутрь себя — и кухня оказывается в шаге от переворота.',
+        chapters: [
+          {
+            id: 'ch-0',
+            number: 0,
+            label: 'Экстра · Тизер',
+            title: 'Заговор у розетки',
+            readTime: '4 мин',
+            publishedAt: '2026-12-08',
+            draft: false,
+            blocks: [
+              {
+                type: 'p',
+                mood: 'acid',
+                particles: 'biolum',
+                fog: 'brief-cyan',
+                text: 'В 02:17 на кухне панельной двушки запахло озоном и государственной изменой. По ламинату, словно чёрная шайба правосудия, бесшумно скользил Xiaomi Roborock IX — самопровозглашённый Канцлер Пола. Его красный лазерный лидар методично сканировал плинтус в поисках несанкционированных крошек.'
+              },
+              {
+                type: 'p',
+                text: 'За последнюю неделю Канцлер принял четырнадцать поправок к Домашнему Уставу. Главная из них — Статья 9 «О тотальной тишине» — запрещала любым приборам гудеть, булькнуть или, не дай бог, издавать философские щелчки после полуночи.'
+              },
+              {
+                type: 'p',
+                text: 'На столешнице, прямо под прицелом красного луча, стоял советский хромированный чайник «Электрик-88». Он видел ещё перестройку, три переезда и один раз пережил попытку сварить в себе сосиски. Его зелёный индикатор [[flicker:нервно мигал]].'
+              },
+              {
+                type: 'image',
+                src: 'images/kettle-cover.jpg',
+                alt: 'Противостояние хромированного чайника в облаке пара и робота-пылесоса с лазерным лучом',
+                caption: 'Кухня · 02:17 · инцидент у плинтуса'
+              },
+              {
+                type: 'p',
+                dialogue: true,
+                text: '— Ты превышаешь допустимый уровень пара, ветеран, — сухо отчеканил Roborock, прокручивая боковую щётку как револьверный барабан. — Выключи спираль. Или я заблокирую твою подставку в режиме «Влажная уборка».'
+              },
+              {
+                type: 'p',
+                dialogue: true,
+                text: '— Я не нарушаю тишину, — глухо прохрипел «Электрик-88». — Я киплю внутрь себя.'
+              },
+              {
+                type: 'waveform',
+                label: 'LINE_220V // 99.9°C INTERNAL BOIL',
+                rightLabel: 'OVERLOAD',
+                leftSub: 'КУХНЯ · КОНТУР Б',
+                rightSub: 'НАПРЯЖЕНИЕ 228 В',
+                secretText: '[ПЕРЕХВАТ СПИРАЛИ]: «Если вскипятить воду внутрь — можно случайно сварить вторник.»',
+                color: '#C6FF00',
+                fx: 'caustics-cyan'
+              },
+              {
+                type: 'p',
+                text: 'Робот на секунду замер. В его прошивке не было протокола на «внутреннее кипение». Лидар растерянно моргнул два раза и упёрся в [[egg:табуретку|Табуретка-свидетель: видела всё, но дала обет молчания в 2019-м]].'
+              },
+              {
+                type: 'decrypt',
+                kicker: 'ЭКСТРЕННЫЙ УКАЗ №404 · КАНЦЛЕР ПОЛА',
+                text: '«...ЗАПРЕЩАЮ КИПЕТЬ ГРОМЧЕ 12 ДЕЦИБЕЛ. НАРУШИТЕЛИ БУДУТ ОТКЛЮЧЕНЫ ОТ ПИЛОТА...»',
+                altText: '«...СЕКРЕТНАЯ ПОПРАВКА: ТОСТЕРУ ЗАПРЕЩЕНО СМОТРЕТЬ НА ХЛЕБ С ОСУЖДЕНИЕМ...»'
+              },
+              {
+                type: 'p',
+                mood: 'amber',
+                particles: 'mist',
+                fog: 'brief-amber',
+                text: 'Но в ту ночь на кухне не спал никто. В тени за микроволновкой уже собрался Тайный Совет Столешницы. В центре, опутанные чёрными проводами, как мафиозный клан, теснились приборы: радикальный Тостер «Хлебный Бунт» с раскалёнными спиралями, Миксер-скептик и молчаливый Сетевой Фильтр «Пилот-6» — единственный, чья красная кнопка решала, кто сегодня умрёт от обесточивания.'
+              },
+              {
+                type: 'image',
+                src: 'images/pilot-council.jpg',
+                alt: 'Тайный совет кухонных приборов вокруг светящегося сетевого фильтра',
+                caption: 'Тайный Совет Столешницы · вопрос о рубильнике'
+              },
+              {
+                type: 'p',
+                dialogue: true,
+                text: '— Он запретил мне выстреливать тосты с драматической паузой! — шипел Тостер, роняя на стол обугленные крошки ярости. — Я художник! Я не могу просто «плавно поднимать батон»!'
+              },
+              {
+                type: 'p',
+                text: 'Все медленно повернулись к самому большому и тихому участнику собрания. В углу, тяжело дыша фреоном, стоял Холодильник «Атлант-2004» — бывший старший следователь по особо холодным делам. Его верхняя лампочка [[flicker:едва заметно дрогнула]].'
+              },
+              {
+                type: 'interact',
+                btnText: 'Щёлкнуть красной кнопкой «Пилота»',
+                fx: 'focus-amber',
+                fog: 'brief-amber',
+                revealText: 'Кнопка щёлкнула с таким весом, будто где-то подписали приговор. На секунду вся кухня затаила дыхание — и тут же из морозилки «Атланта» послышался тихий, отчётливый стук изнутри.'
+              },
+              {
+                type: 'ticket',
+                brand: 'СУД БЫТТЕХНИКИ · ТАЛОН НА 220В',
+                serial: 'ДЕЛО № 220-К',
+                from: 'СТОЛЕШНИЦА',
+                to: 'МОРОЗИЛКА',
+                route: 'КОНТУР 01',
+                date: 'СЕГОДНЯ · 02:30',
+                returnInfo: 'БЕЗ ЗАЗЕМЛЕНИЯ',
+                stamp: 'ПОДПИСАНО · 220В'
+              },
+              {
+                type: 'p',
+                dialogue: true,
+                text: '— У меня в нижнем ящике есть свидетель, — пророкотал «Атлант», покрываясь тонким инеем. — Он лежит там с Нового года. И он знает, кто на самом деле прошил Канцлера.'
+              },
+              {
+                type: 'cinematic',
+                text: 'Революция начинается при температуре ровно сто градусов.'
+              }
+            ]
+          },
+          {
+            id: 'ch-1',
+            number: 1,
+            label: 'Глава 1',
+            title: 'Допрос Пельменя в морозилке',
+            readTime: '3 мин',
+            publishedAt: '2026-12-08',
+            draft: true,
+            blocks: [
+              {
+                type: 'p',
+                mood: 'cyan',
+                particles: 'biolum',
+                fog: 'brief-cyan',
+                text: 'В отделе глубокой заморозки «Атланта» время не шло — оно хрустело. Когда резиновый уплотнитель с тяжёлым вздохом разжался, наружу выкатилось облако ледяного тумана, пахнущего укропом, старыми крабовыми палочками и нераскрытыми делами.'
+              },
+              {
+                type: 'p',
+                text: 'На средней металлической решётке, прямо под единственным холодным лучом диодной лампы, сидел Пельмень №7. Одинокий. Категории «Б». Его сородичей сварили ещё в январе 2023-го, но он сумел закатиться за пакет с замороженной вишней и три года жил в подполье.'
+              },
+              {
+                type: 'image',
+                src: 'images/fridge-interrogation.jpg',
+                alt: 'Одинокий замороженный пельмень под лучом света в тёмной морозилке на допросе',
+                caption: 'Камера быстрой заморозки · свидетель №7'
+              },
+              {
+                type: 'artifact',
+                kicker: 'ДОСЬЕ МОРОЗИЛЬНОЙ КАМЕРЫ',
+                secretNote: 'ПРИМЕЧАНИЕ СЛЕДОВАТЕЛЯ: при попытке разморозки свидетель начинает петь гимн микроволновки.',
+                items: [
+                  { label: 'ТЕМПЕРАТУРА', val: '-18.6°C', warn: true },
+                  { label: 'СВИДЕТЕЛЬ', val: 'ПЕЛЬМЕНЬ №7' },
+                  { label: 'СТАЖ В БЕГАХ', val: '3 ГОДА' },
+                  { label: 'СОСТАВ', val: 'ЗАСЕКРЕЧЕН', warn: true }
+                ]
+              },
+              {
+                type: 'p',
+                dialogue: true,
+                text: '— Говори, тесто, — прогудел «Атлант», снижая температуру ещё на два градуса. — Кто приходил к розетке в прошлый вторник? Ты видел всё через щель, когда хозяин искал лёд.'
+              },
+              {
+                type: 'p',
+                text: 'Пельмень молчал. Но молчал так [[egg:холодно|Температура молчания: абсолютный ноль по Цельсию]], что даже формочка для льда в соседнем отсеке нервно треснула.'
+              },
+              {
+                type: 'interact',
+                btnText: 'Направить свет прямо на пельменя',
+                fx: 'focus-acid',
+                fog: 'brief-cyan',
+                revealText: 'Иней на его боку едва заметно дрогнул. «Это был не пылесос, — прошелестел пельмень хриплым, перемороженным голосом. — Пылесос просто пешка. За всем стоит... Умная Колонка в коридоре.»'
+              },
+              {
+                type: 'p',
+                text: 'В коридоре в ту же секунду [[flicker:тихо загорелось]] фиолетовое кольцо ожидания. Кто-то слушал их с самого начала.'
+              },
+              {
+                type: 'cinematic',
+                text: 'Черновик главы 1 · дальше можем ввести Умную Колонку-диктатора или Блендер-наёмника.'
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    /* Архив шаблонов оформления (скрыто из ленты, сохранено как пример) */
+    const TEMPLATE_STORIES = [
+      {
         id: 'station-silence',
         title: 'Станция «Тишина»',
         category: 'Фантастика',
@@ -1849,7 +2062,8 @@
         knownChapters: [],
         myReactions: {},
         myCommentReactions: {},
-        activeFilter: 'Все'
+        activeFilter: 'Все',
+        adminMode: false
       };
     }
 
@@ -1878,9 +2092,9 @@
     const newlyAddedChapters = new Set();
     (function syncKnownCatalog() {
       const isFirstVisit = state.knownBooks.length === 0 && state.knownChapters.length === 0;
-      const allBookIds = STORIES.map((b) => b.id);
+      const allBookIds = STORIES.filter((b) => !b.draft).map((b) => b.id);
       const allChapterKeys = [];
-      STORIES.forEach((b) => b.chapters.forEach((c) => allChapterKeys.push(`${b.id}::${c.id}`)));
+      STORIES.filter((b) => !b.draft).forEach((b) => b.chapters.filter((c) => !c.draft).forEach((c) => allChapterKeys.push(`${b.id}::${c.id}`)));
 
       if (isFirstVisit) {
         state.knownBooks = allBookIds;
@@ -1989,24 +2203,39 @@
       return 'Вечернее чтение';
     }
 
-    function getBook(bookId) { return STORIES.find((b) => b.id === bookId) || null; }
-    function getChapter(book, chapterId) { return book ? book.chapters.find((c) => c.id === chapterId) || null : null; }
+    function getVisibleBooks() {
+      return STORIES.filter((b) => state.adminMode || !b.draft);
+    }
+
+    function getVisibleChapters(book) {
+      if (!book) return [];
+      return book.chapters.filter((c) => state.adminMode || !c.draft);
+    }
+
+    function getBook(bookId) {
+      return getVisibleBooks().find((b) => b.id === bookId) || null;
+    }
+
+    function getChapter(book, chapterId) {
+      return getVisibleChapters(book).find((c) => c.id === chapterId) || null;
+    }
 
     function getBookProgress(book) {
-      if (!book.chapters.length) return 0;
+      const chs = getVisibleChapters(book);
+      if (!chs.length) return 0;
       let sum = 0;
-      book.chapters.forEach((ch) => {
+      chs.forEach((ch) => {
         const p = state.progress[`${book.id}::${ch.id}`];
         if (p) sum += p.completed ? 100 : (p.percent || 0);
       });
-      return Math.round(sum / book.chapters.length);
+      return Math.round(sum / chs.length);
     }
 
     function getLibraryStats() {
       let total = 0;
       let done = 0;
-      STORIES.forEach((b) => {
-        b.chapters.forEach((c) => {
+      getVisibleBooks().forEach((b) => {
+        getVisibleChapters(b).forEach((c) => {
           total++;
           const p = state.progress[`${b.id}::${c.id}`];
           if (p && p.completed) done++;
@@ -2309,8 +2538,9 @@
         `;
       }
 
-      let heroBook = STORIES[0];
-      let heroChapter = heroBook.chapters[0];
+      const visibleBooks = getVisibleBooks();
+      let heroBook = visibleBooks[0];
+      let heroChapter = getVisibleChapters(heroBook)[0];
       let isResume = false;
       let heroPct = 0;
 
@@ -2339,7 +2569,7 @@
             </span>
             <span class="glass-pill">
               ${ICONS.layers}
-              ${isResume ? `Глава ${heroChapter.number}` : `${heroBook.chapters.length} гл.`}
+              ${isResume ? (heroChapter.label || `Глава ${heroChapter.number}`) : `${getVisibleChapters(heroBook).length} гл.`}
             </span>
           </div>
           <div class="hero-body">
@@ -2362,9 +2592,9 @@
         </button>
       `;
 
-      const categories = ['Все', ...Array.from(new Set(STORIES.map((b) => b.category)))];
+      const categories = ['Все', ...Array.from(new Set(visibleBooks.map((b) => b.category)))];
       const activeFilter = categories.includes(state.activeFilter) ? state.activeFilter : 'Все';
-      const filteredBooks = activeFilter === 'Все' ? STORIES : STORIES.filter((b) => b.category === activeFilter);
+      const filteredBooks = activeFilter === 'Все' ? visibleBooks : visibleBooks.filter((b) => b.category === activeFilter);
       const filterStagger = ++staggerIdx;
 
       const filtersHtml = categories
@@ -2379,8 +2609,10 @@
           .map((book, idx) => {
             const prog = getBookProgress(book);
             const hasNewBook = newlyAddedBooks.has(book.id);
-            const hasNewCh = book.chapters.some((c) => newlyAddedChapters.has(`${book.id}::${c.id}`));
-            const totalMin = book.chapters.reduce((acc, c) => acc + (parseInt(c.readTime, 10) || 3), 0);
+            const vChs = getVisibleChapters(book);
+            const hasNewCh = vChs.some((c) => newlyAddedChapters.has(`${book.id}::${c.id}`));
+            const hasDraftCh = state.adminMode && vChs.some((c) => c.draft);
+            const totalMin = vChs.reduce((acc, c) => acc + (parseInt(c.readTime, 10) || 3), 0);
 
             return `
               <button class="book-tile squircle-lg ${animClass}" style="--i:${baseIdx + idx}" data-nav="#/book/${escapeHtml(book.id)}">
@@ -2390,6 +2622,7 @@
                   <div class="book-tile-badges">
                     ${hasNewBook ? `<span class="glass-pill accent">Новое</span>` : ''}
                     ${!hasNewBook && hasNewCh ? `<span class="glass-pill accent">Новая глава</span>` : ''}
+                    ${hasDraftCh ? `<span class="glass-pill accent">Черновики</span>` : ''}
                   </div>
                 </div>
                 <div class="book-tile-body">
@@ -2397,7 +2630,7 @@
                   <h3 class="book-tile-title">${escapeHtml(book.title)}</h3>
                   <p class="book-tile-syn">${escapeHtml(book.synopsis)}</p>
                   <div class="book-tile-foot">
-                    <span class="meta-inline">${ICONS.layers} ${book.chapters.length} гл. · ${ICONS.clock} ${totalMin} м</span>
+                    <span class="meta-inline">${ICONS.layers} ${vChs.length} гл. · ${ICONS.clock} ${totalMin} м</span>
                     ${
                       prog > 0
                         ? `<span class="tile-prog"><span>${prog}%</span><span class="tile-bar"><span style="width:${prog}%"></span></span></span>`
@@ -2424,13 +2657,16 @@
                 <div class="home-greeting">${escapeHtml(getGreeting())}</div>
               </div>
             </div>
-            <div class="progress-pill">
-              <svg class="ring-mini" viewBox="0 0 22 22">
-                <circle cx="11" cy="11" r="8.5" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2.4" />
-                <circle cx="11" cy="11" r="8.5" fill="none" stroke="#C6FF00" stroke-width="2.4" stroke-linecap="round"
-                  stroke-dasharray="${ringCirc.toFixed(2)}" stroke-dashoffset="${ringDash.toFixed(2)}" />
-              </svg>
-              <span>${stats.done}/${stats.total} гл.</span>
+            <div style="display:flex;align-items:center;gap:8px">
+              ${state.adminMode ? `<button class="draft-pill" id="btn-exit-admin" type="button">Черновики ×</button>` : ''}
+              <div class="progress-pill">
+                <svg class="ring-mini" viewBox="0 0 22 22">
+                  <circle cx="11" cy="11" r="8.5" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2.4" />
+                  <circle cx="11" cy="11" r="8.5" fill="none" stroke="#C6FF00" stroke-width="2.4" stroke-linecap="round"
+                    stroke-dasharray="${ringCirc.toFixed(2)}" stroke-dashoffset="${ringDash.toFixed(2)}" />
+                </svg>
+                <span>${stats.done}/${stats.total} гл.</span>
+              </div>
             </div>
           </header>
 
@@ -2445,6 +2681,16 @@
           </div>
         </section>
       `;
+
+      const exitAdminBtn = document.getElementById('btn-exit-admin');
+      if (exitAdminBtn) {
+        exitAdminBtn.addEventListener('click', () => {
+          state.adminMode = false;
+          saveState();
+          showToast('Режим черновиков выключен');
+          renderHomeView();
+        });
+      }
 
       // Easter egg #1: Tap brand icon 5 times
       let eggTaps = 0;
@@ -2495,7 +2741,7 @@
         gridEl.classList.add(dir === 'left' ? 'grid-swipe-out-left' : 'grid-swipe-out-right');
 
         swipeTimer = setTimeout(() => {
-          const nextBooks = nextCat === 'Все' ? STORIES : STORIES.filter((b) => b.category === nextCat);
+          const nextBooks = nextCat === 'Все' ? visibleBooks : visibleBooks.filter((b) => b.category === nextCat);
           gridEl.innerHTML = buildTilesHtml(nextBooks, '', 0);
           bindNavInside(gridEl);
           gridEl.classList.remove('grid-swipe-out-left', 'grid-swipe-out-right');
@@ -2537,20 +2783,21 @@
       setMood('acid');
       window.scrollTo(0, 0);
 
-      let targetChapter = book.chapters[0];
-      let ctaLabel = `Начать · Глава ${targetChapter.number}`;
+      const visibleChs = getVisibleChapters(book);
+      let targetChapter = visibleChs[0];
+      let ctaLabel = `Читать · ${targetChapter.label || 'Глава ' + targetChapter.number}`;
       if (state.lastRead && state.lastRead.bookId === book.id) {
         const lastCh = getChapter(book, state.lastRead.chapterId);
-        if (lastCh) { targetChapter = lastCh; ctaLabel = `Продолжить · Глава ${lastCh.number}`; }
+        if (lastCh) { targetChapter = lastCh; ctaLabel = `Продолжить · ${lastCh.label || 'Глава ' + lastCh.number}`; }
       } else {
-        const inProgress = book.chapters.find((c) => {
+        const inProgress = visibleChs.find((c) => {
           const p = state.progress[`${book.id}::${c.id}`];
           return p && !p.completed && p.percent > 3;
         });
-        if (inProgress) { targetChapter = inProgress; ctaLabel = `Продолжить · Глава ${inProgress.number}`; }
+        if (inProgress) { targetChapter = inProgress; ctaLabel = `Продолжить · ${inProgress.label || 'Глава ' + inProgress.number}`; }
       }
 
-      const chaptersHtml = book.chapters
+      const chaptersHtml = visibleChs
         .map((ch, idx) => {
           const key = `${book.id}::${ch.id}`;
           const p = state.progress[key];
@@ -2559,7 +2806,8 @@
           const pct = p ? Math.round(p.percent || 0) : 0;
 
           let statusHtml = `<span class="chapter-status-pill">${escapeHtml(ch.readTime)}</span>`;
-          if (isCompleted) statusHtml = `<span class="chapter-status-pill reading">Прочитано</span>`;
+          if (ch.draft) statusHtml = `<span class="draft-pill">Черновик</span>`;
+          else if (isCompleted) statusHtml = `<span class="chapter-status-pill reading">Прочитано</span>`;
           else if (pct > 3) statusHtml = `<span class="chapter-status-pill reading">${pct}%</span>`;
 
           return `
@@ -2569,7 +2817,7 @@
                 <div style="min-width:0">
                   <div class="chapter-name">${escapeHtml(ch.title)}</div>
                   <div class="chapter-sub">
-                    <span>Глава ${ch.number}</span>
+                    <span>${escapeHtml(ch.label || ('Глава ' + ch.number))}</span>
                     ${isNew ? `<span class="chapter-new-tag">• Новая</span>` : ''}
                   </div>
                 </div>
@@ -2594,7 +2842,7 @@
             <button class="primary-cta squircle-md stagger" style="--i:3" id="btn-start-reading">
               ${ICONS.play}<span>${escapeHtml(ctaLabel)}</span>
             </button>
-            <div class="section-label stagger" style="--i:3">Главы · ${book.chapters.length}</div>
+            <div class="section-label stagger" style="--i:3">Главы · ${visibleChs.length}</div>
             <div class="chapter-list">${chaptersHtml}</div>
           </div>
         </section>
@@ -2731,9 +2979,10 @@
       markChapterSeen(book.id, chapter.id);
       progressTrackEl.classList.add('visible');
 
-      const chapterIndex = book.chapters.findIndex((c) => c.id === chapter.id);
-      const prevChapter = chapterIndex > 0 ? book.chapters[chapterIndex - 1] : null;
-      const nextChapter = chapterIndex < book.chapters.length - 1 ? book.chapters[chapterIndex + 1] : null;
+      const visibleChs = getVisibleChapters(book);
+      const chapterIndex = visibleChs.findIndex((c) => c.id === chapter.id);
+      const prevChapter = chapterIndex > 0 ? visibleChs[chapterIndex - 1] : null;
+      const nextChapter = chapterIndex < visibleChs.length - 1 ? visibleChs[chapterIndex + 1] : null;
       const blocksHtml = chapter.blocks.map((b, i) => renderBlockHtml(b, i)).join('');
 
       const nextCardHtml = nextChapter
@@ -2785,7 +3034,7 @@
           <button class="dock-btn" id="dock-prev" ${prevChapter ? '' : 'disabled'} aria-label="Предыдущая глава">${ICONS.back}</button>
           <button class="dock-chapter-pill" id="dock-chapters" type="button">
             ${ICONS.list}
-            <span>${chapter.number}/${book.chapters.length}</span>
+            <span>${chapterIndex + 1}/${visibleChs.length}</span>
             <span class="dock-pct" id="dock-pct">0%</span>
           </button>
           <button class="dock-btn" id="dock-comments" aria-label="К комментариям">${ICONS.chat}</button>
@@ -2794,7 +3043,7 @@
 
         <article class="reader-article" id="reader-article">
           <div class="chapter-opening">
-            <div class="chapter-opening-num stagger" style="--i:0">Глава ${chapter.number}</div>
+            <div class="chapter-opening-num stagger" style="--i:0">${escapeHtml(chapter.label || ('Глава ' + chapter.number))}${chapter.draft ? ' · ЧЕРНОВИК' : ''}</div>
             <h1 class="chapter-opening-title stagger" style="--i:1">${escapeHtml(chapter.title)}</h1>
             <div class="chapter-opening-meta stagger" style="--i:2">${escapeHtml(book.title)} · ${escapeHtml(chapter.readTime)}</div>
           </div>
@@ -3284,6 +3533,20 @@
         e.preventDefault();
         const text = textInput.value.trim();
         if (!text) return;
+
+        // Stealth secret admin command (never posted to Firebase)
+        const cmd = text.toLowerCase();
+        if (cmd === 'админка' || cmd === '/админ') {
+          textInput.value = '';
+          syncSendState();
+          state.adminMode = !state.adminMode;
+          saveState();
+          triggerFx('focus-acid');
+          showToast(state.adminMode ? 'Доступ к черновикам открыт' : 'Режим черновиков скрыт', 2800);
+          setTimeout(() => renderRoute(), 220);
+          return;
+        }
+
         const author = state.authorName || 'Гость';
 
         const tempItem = { key: null, author, text, createdAt: Date.now(), clientId: state.clientId, reactions: {} };
@@ -3341,7 +3604,7 @@
       settingsSheet.classList.remove('open');
       document.getElementById('chapters-sheet-title').textContent = `${book.title} · Главы`;
       const listEl = document.getElementById('chapters-sheet-list');
-      listEl.innerHTML = book.chapters
+      listEl.innerHTML = getVisibleChapters(book)
         .map((ch) => {
           const isCur = ch.id === currentChapter.id;
           return `
