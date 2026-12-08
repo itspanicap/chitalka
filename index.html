@@ -14,16 +14,16 @@
     :root {
       --bg: #000000;
       --surface-1: #0c0c0f;
-      --surface-2: #15151a;
-      --surface-3: #202028;
-      --glass: rgba(18, 18, 22, 0.72);
-      --text-primary: #f4f4f8;
-      --text-reading: #e3e3ec;
-      --text-secondary: #8f909e;
-      --text-muted: #525360;
+      --surface-2: #16161c;
+      --surface-3: #22222b;
+      --glass: rgba(16, 16, 20, 0.74);
+      --text-primary: #f5f5fa;
+      --text-reading: #e4e4ee;
+      --text-secondary: #9293a2;
+      --text-muted: #555664;
       --accent: #38bdf8;
       --accent-soft: rgba(56, 189, 248, 0.16);
-      --accent-glow: rgba(56, 189, 248, 0.32);
+      --accent-glow: rgba(56, 189, 248, 0.34);
       --font-ui: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       --font-serif: 'Lora', Georgia, serif;
       --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
@@ -34,6 +34,8 @@
       --squircle-lg: 30px;
       --squircle-md: 22px;
       --squircle-sm: 16px;
+      --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
     }
 
     * {
@@ -69,34 +71,52 @@
       cursor: pointer;
       outline: none;
       user-select: none;
+      transition: transform 0.22s var(--ease-spring), background 0.22s ease, opacity 0.22s ease, color 0.22s ease;
     }
 
     button:active {
-      transform: scale(0.965);
+      transform: scale(0.96);
     }
 
-    /* True Squircle Utility (progressive corner-shape + smooth radius) */
-    .squircle-lg {
-      border-radius: var(--squircle-lg);
-      corner-shape: squircle;
+    /* Squircle Geometry */
+    .squircle-lg { border-radius: var(--squircle-lg); corner-shape: squircle; }
+    .squircle-md { border-radius: var(--squircle-md); corner-shape: squircle; }
+    .squircle-sm { border-radius: var(--squircle-sm); corner-shape: squircle; }
+    .squircle-icon { clip-path: url(#squircle-clip); }
+
+    /* Twemoji Icon */
+    .twemoji {
+      width: 18px;
+      height: 18px;
+      display: inline-block;
+      vertical-align: -0.18em;
+      pointer-events: none;
+      user-select: none;
     }
 
-    .squircle-md {
-      border-radius: var(--squircle-md);
-      corner-shape: squircle;
+    /* Universal Staggered Spring Reveal */
+    .stagger {
+      opacity: 0;
+      transform: translateY(18px) scale(0.985);
+      animation: springRise 0.62s var(--ease-spring) forwards;
+      animation-delay: calc(var(--i, 0) * 55ms);
     }
 
-    .squircle-sm {
-      border-radius: var(--squircle-sm);
-      corner-shape: squircle;
+    body.no-fx .stagger {
+      opacity: 1;
+      transform: none;
+      animation: none;
     }
 
-    .squircle-icon {
-      clip-path: url(#squircle-clip);
+    @keyframes springRise {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     /* =====================================================================
-       CINEMATIC ATMOSPHERE LAYERS (OLED-FIRST)
+       ATMOSPHERE & CINEMATIC FX LAYERS
        ===================================================================== */
     #ambient-layer {
       position: fixed;
@@ -104,84 +124,117 @@
       pointer-events: none;
       z-index: 0;
       opacity: 0;
-      transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1), background 1.4s ease;
+      transition: opacity 1.5s var(--ease-spring), background 1.5s ease;
     }
 
     #ambient-layer.active { opacity: 1; }
     #ambient-layer.mood-cyan {
       background:
-        radial-gradient(ellipse 90% 45% at 50% -5%, rgba(56, 189, 248, 0.22), transparent 68%),
-        radial-gradient(circle at 85% 90%, rgba(14, 165, 233, 0.1), transparent 50%);
+        radial-gradient(ellipse 90% 45% at 50% -6%, rgba(56, 189, 248, 0.22), transparent 68%),
+        radial-gradient(circle at 85% 92%, rgba(14, 165, 233, 0.1), transparent 52%);
     }
     #ambient-layer.mood-amber {
       background:
-        radial-gradient(ellipse 90% 45% at 50% -5%, rgba(245, 158, 11, 0.22), transparent 68%),
-        radial-gradient(circle at 15% 88%, rgba(217, 119, 6, 0.11), transparent 50%);
+        radial-gradient(ellipse 90% 45% at 50% -6%, rgba(245, 158, 11, 0.22), transparent 68%),
+        radial-gradient(circle at 14% 90%, rgba(217, 119, 6, 0.11), transparent 52%);
     }
     #ambient-layer.mood-crimson {
       background:
-        radial-gradient(ellipse 95% 50% at 50% -5%, rgba(239, 68, 68, 0.24), transparent 70%),
+        radial-gradient(ellipse 95% 50% at 50% -6%, rgba(239, 68, 68, 0.24), transparent 70%),
         radial-gradient(ellipse 70% 35% at 50% 100%, rgba(185, 28, 28, 0.14), transparent 65%);
     }
     #ambient-layer.mood-void {
       background: radial-gradient(ellipse 80% 40% at 50% 0%, rgba(255, 255, 255, 0.05), transparent 70%);
     }
 
-    /* Volumetric Rolling Fog Layer */
+    /* Volumetric Rolling Fog */
     #fog-layer {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 12;
       opacity: 0;
-      transition: opacity 2.2s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 2.4s cubic-bezier(0.22, 1, 0.36, 1);
       overflow: hidden;
     }
 
-    #fog-layer.active {
-      opacity: 1;
-    }
+    #fog-layer.active { opacity: 1; }
 
     .fog-bank {
       position: absolute;
-      width: 220%;
-      height: 55vh;
-      bottom: -14vh;
-      left: -60%;
-      filter: blur(42px);
+      width: 240%;
+      height: 58vh;
+      bottom: -16vh;
+      left: -70%;
+      filter: blur(50px);
       border-radius: 50%;
       will-change: transform;
     }
 
     .fog-bank.bank-1 {
-      background: radial-gradient(ellipse at 35% 60%, rgba(210, 218, 235, 0.14), rgba(148, 163, 184, 0.05) 55%, transparent 75%);
-      animation: fogDrift1 16s ease-in-out infinite alternate;
+      background: radial-gradient(ellipse at 35% 60%, rgba(226, 232, 240, 0.15), rgba(148, 163, 184, 0.05) 55%, transparent 75%);
+      animation: fogDrift1 18s ease-in-out infinite alternate;
     }
 
     .fog-bank.bank-2 {
-      height: 45vh;
-      top: -12vh;
+      height: 46vh;
+      top: -14vh;
       bottom: auto;
-      background: radial-gradient(ellipse at 65% 40%, rgba(253, 224, 171, 0.11), rgba(245, 158, 11, 0.03) 50%, transparent 72%);
-      animation: fogDrift2 19s ease-in-out infinite alternate;
+      background: radial-gradient(ellipse at 65% 40%, rgba(253, 224, 171, 0.12), rgba(245, 158, 11, 0.03) 50%, transparent 72%);
+      animation: fogDrift2 21s ease-in-out infinite alternate;
     }
 
     #fog-layer.fog-cyan .fog-bank.bank-1 {
-      background: radial-gradient(ellipse at 35% 60%, rgba(56, 189, 248, 0.14), rgba(14, 165, 233, 0.04) 55%, transparent 75%);
+      background: radial-gradient(ellipse at 35% 60%, rgba(56, 189, 248, 0.15), rgba(14, 165, 233, 0.04) 55%, transparent 75%);
     }
 
     #fog-layer.fog-cyan .fog-bank.bank-2 {
-      background: radial-gradient(ellipse at 65% 40%, rgba(125, 211, 252, 0.1), transparent 70%);
+      background: radial-gradient(ellipse at 65% 40%, rgba(125, 211, 252, 0.11), transparent 70%);
     }
 
     @keyframes fogDrift1 {
-      0% { transform: translate3d(-8%, 0, 0) scale(1); }
-      100% { transform: translate3d(14%, -4%, 0) scale(1.12); }
+      0% { transform: translate3d(-9%, 0, 0) scale(1); }
+      100% { transform: translate3d(15%, -4%, 0) scale(1.12); }
     }
 
     @keyframes fogDrift2 {
-      0% { transform: translate3d(10%, 0, 0) scale(1.06); }
+      0% { transform: translate3d(11%, 0, 0) scale(1.06); }
       100% { transform: translate3d(-12%, 6%, 0) scale(0.96); }
+    }
+
+    /* Underwater Caustics Shimmer (replaces cheap shockwaves!) */
+    #caustics-layer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 46vh;
+      pointer-events: none;
+      z-index: 13;
+      opacity: 0;
+      transition: opacity 1.8s ease;
+      background:
+        radial-gradient(ellipse 60% 35% at 30% 0%, rgba(56, 189, 248, 0.22), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 75% 5%, rgba(34, 211, 238, 0.18), transparent 72%);
+      filter: blur(26px);
+      will-change: transform, opacity;
+    }
+
+    #caustics-layer.active {
+      opacity: 1;
+      animation: causticWave 5.5s ease-in-out infinite alternate;
+    }
+
+    #caustics-layer.amber {
+      background:
+        radial-gradient(ellipse 60% 35% at 30% 0%, rgba(251, 191, 36, 0.22), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 75% 5%, rgba(245, 158, 11, 0.16), transparent 72%);
+    }
+
+    @keyframes causticWave {
+      0% { transform: translate3d(-4%, -2%, 0) scaleX(1.02); }
+      50% { transform: translate3d(4%, 3%, 0) scaleX(1.08); }
+      100% { transform: translate3d(-2%, 1%, 0) scaleX(0.98); }
     }
 
     /* Passing Train Window Light Sweep */
@@ -194,58 +247,29 @@
       overflow: hidden;
     }
 
-    #light-sweep.playing {
-      opacity: 1;
-    }
+    #light-sweep.playing { opacity: 1; }
 
     #light-sweep::before {
       content: '';
       position: absolute;
       top: -20%;
       left: -40%;
-      width: 34%;
+      width: 36%;
       height: 150%;
-      background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.14), rgba(254, 243, 199, 0.2), transparent);
+      background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.12), rgba(254, 243, 199, 0.18), transparent);
       transform: skewX(-18deg);
-      filter: blur(18px);
+      filter: blur(22px);
     }
 
     #light-sweep.playing::before {
-      animation: windowSweep 1.8s cubic-bezier(0.4, 0, 0.2, 1) 2;
+      animation: windowSweep 2.1s cubic-bezier(0.4, 0, 0.2, 1) 2;
     }
 
     @keyframes windowSweep {
       0% { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
-      20% { opacity: 1; }
-      80% { opacity: 1; }
+      22% { opacity: 1; }
+      78% { opacity: 1; }
       100% { transform: translateX(460%) skewX(-18deg); opacity: 0; }
-    }
-
-    /* Sonar Ripple Effect */
-    #sonar-stage {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 16;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .sonar-ring {
-      position: absolute;
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      box-shadow: 0 0 0 2px var(--sonar-color, rgba(56, 189, 248, 0.55)), 0 0 32px var(--sonar-color, rgba(56, 189, 248, 0.35));
-      opacity: 0;
-      animation: sonarExpand 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @keyframes sonarExpand {
-      0% { transform: scale(0.4); opacity: 0.9; }
-      100% { transform: scale(26); opacity: 0; }
     }
 
     /* Particles Canvas */
@@ -257,12 +281,12 @@
       pointer-events: none;
       z-index: 1;
       opacity: 0;
-      transition: opacity 1.5s ease;
+      transition: opacity 1.6s ease;
     }
 
     #particles-canvas.active { opacity: 0.85; }
 
-    /* Screen Pulse / Blackout Overlay */
+    /* Subtle Focus Vignette / Flicker / Blackout Overlay */
     #fx-overlay {
       position: fixed;
       inset: 0;
@@ -271,23 +295,39 @@
       opacity: 0;
     }
 
+    #fx-overlay.fx-focus-cyan {
+      background: radial-gradient(circle at 50% 45%, transparent 35%, rgba(14, 165, 233, 0.14) 85%, rgba(0, 0, 0, 0.65) 100%);
+      animation: focusBreathe 3.2s ease-in-out forwards;
+    }
+
+    #fx-overlay.fx-focus-amber {
+      background: radial-gradient(circle at 50% 45%, transparent 35%, rgba(245, 158, 11, 0.14) 85%, rgba(0, 0, 0, 0.65) 100%);
+      animation: focusBreathe 3.2s ease-in-out forwards;
+    }
+
     #fx-overlay.fx-flicker {
-      animation: powerFlicker 1.1s steps(1, end) forwards;
+      animation: powerFlicker 1.05s steps(1, end) forwards;
     }
 
     #fx-overlay.fx-blackout {
-      background: radial-gradient(circle at 50% 48%, transparent 18%, rgba(0, 0, 0, 0.92) 72%);
+      background: radial-gradient(circle at 50% 48%, transparent 16%, rgba(0, 0, 0, 0.92) 70%);
       animation: blackoutHold 4.2s ease-in-out forwards;
+    }
+
+    @keyframes focusBreathe {
+      0% { opacity: 0; }
+      35% { opacity: 1; }
+      100% { opacity: 0; }
     }
 
     @keyframes powerFlicker {
       0% { opacity: 0; background: #000; }
-      10% { opacity: 0.95; background: #000; }
-      18% { opacity: 0.1; background: #000; }
-      30% { opacity: 0.98; background: #000; }
-      42% { opacity: 0.3; background: rgba(239, 68, 68, 0.22); }
-      55% { opacity: 0.94; background: #000; }
-      72% { opacity: 0.2; background: rgba(239, 68, 68, 0.12); }
+      12% { opacity: 0.95; background: #000; }
+      20% { opacity: 0.1; background: #000; }
+      32% { opacity: 0.98; background: #000; }
+      44% { opacity: 0.25; background: rgba(239, 68, 68, 0.2); }
+      58% { opacity: 0.92; background: #000; }
+      74% { opacity: 0.15; background: rgba(239, 68, 68, 0.1); }
       100% { opacity: 0; background: transparent; }
     }
 
@@ -299,19 +339,18 @@
     }
 
     .fx-shake {
-      animation: microShake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+      animation: microShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
     }
 
     @keyframes microShake {
       0%, 100% { transform: translate3d(0, 0, 0); }
-      16% { transform: translate3d(-4px, 1px, 0); }
-      32% { transform: translate3d(4px, -2px, 0); }
-      48% { transform: translate3d(-3px, 2px, 0); }
-      68% { transform: translate3d(3px, -1px, 0); }
-      84% { transform: translate3d(-1px, 1px, 0); }
+      18% { transform: translate3d(-3.5px, 1px, 0); }
+      36% { transform: translate3d(3.5px, -1.5px, 0); }
+      54% { transform: translate3d(-2.5px, 1.5px, 0); }
+      72% { transform: translate3d(2px, -1px, 0); }
     }
 
-    /* Hairline Progress Bar */
+    /* Hairline Reading Progress Bar */
     #reading-progress-track {
       position: fixed;
       top: 0;
@@ -321,7 +360,7 @@
       z-index: 60;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.3s ease;
+      transition: opacity 0.35s ease;
     }
 
     #reading-progress-track.visible { opacity: 1; }
@@ -331,7 +370,7 @@
       width: 0%;
       background: var(--accent);
       box-shadow: 0 0 12px var(--accent);
-      transition: width 0.12s linear;
+      transition: width 0.14s linear;
     }
 
     /* Main Container */
@@ -344,20 +383,11 @@
       min-height: 100dvh;
     }
 
-    .view-enter {
-      animation: viewFadeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    @keyframes viewFadeIn {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
     /* =====================================================================
        HOME VIEW — EDITORIAL OLED CINEMA
        ===================================================================== */
     .home-wrap {
-      padding: calc(22px + var(--safe-top)) 18px calc(64px + var(--safe-bottom));
+      padding: calc(22px + var(--safe-top)) 18px calc(68px + var(--safe-bottom));
     }
 
     .home-top {
@@ -372,13 +402,13 @@
       font-size: 12px;
       font-weight: 500;
       color: var(--text-muted);
-      letter-spacing: 0.06em;
+      letter-spacing: 0.07em;
       text-transform: uppercase;
       margin-bottom: 4px;
     }
 
     .brand-title {
-      font-size: 28px;
+      font-size: 29px;
       font-weight: 600;
       letter-spacing: -0.03em;
       color: #ffffff;
@@ -389,7 +419,7 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 8px 13px;
+      padding: 8px 14px;
       background: var(--surface-1);
       border-radius: 99px;
       font-size: 12.5px;
@@ -411,7 +441,7 @@
       50% { opacity: 0.4; transform: scale(0.75); }
     }
 
-    /* New Content Alert Banner */
+    /* New Update Alert */
     .new-alert {
       display: flex;
       align-items: center;
@@ -422,49 +452,27 @@
       background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(12, 12, 15, 0.96));
       margin-bottom: 18px;
       text-align: left;
-      transition: transform 0.2s ease;
     }
 
-    .new-alert-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .new-alert-title {
-      font-size: 14px;
-      font-weight: 600;
-      color: #ffffff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .new-alert-sub {
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-top: 2px;
-    }
+    .new-alert-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .new-alert-title { font-size: 14px; font-weight: 600; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .new-alert-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
 
     /* Hero Spotlight / Resume Card */
     .hero-card {
       position: relative;
       width: 100%;
-      min-height: 360px;
+      min-height: 375px;
       overflow: hidden;
       background: var(--surface-1);
-      margin-bottom: 32px;
+      margin-bottom: 30px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
       text-align: left;
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .hero-card:hover .hero-bg {
-      transform: scale(1.04);
-    }
+    .hero-card:hover .hero-bg { transform: scale(1.045); }
 
     .hero-bg {
       position: absolute;
@@ -472,24 +480,24 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      object-position: center 35%;
+      transition: transform 0.95s var(--ease-spring);
     }
 
     .hero-scrim {
       position: absolute;
       inset: 0;
-      background:
-        linear-gradient(180deg, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0.25) 35%, rgba(0, 0, 0, 0.92) 78%, #050507 100%);
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.08) 38%, rgba(0, 0, 0, 0.84) 76%, #050507 100%);
     }
 
     .hero-glow {
       position: absolute;
-      bottom: -30px;
+      bottom: -32px;
       left: 50%;
       transform: translateX(-50%);
-      width: 80%;
-      height: 120px;
-      background: radial-gradient(ellipse, var(--hero-accent, rgba(56, 189, 248, 0.32)), transparent 70%);
+      width: 82%;
+      height: 110px;
+      background: radial-gradient(ellipse, var(--hero-accent, rgba(56, 189, 248, 0.34)), transparent 70%);
       filter: blur(28px);
       pointer-events: none;
     }
@@ -521,7 +529,7 @@
     }
 
     .glass-pill.accent {
-      background: rgba(0, 0, 0, 0.62);
+      background: rgba(0, 0, 0, 0.64);
       color: var(--hero-color, #38bdf8);
     }
 
@@ -532,7 +540,7 @@
     }
 
     .hero-title {
-      font-size: 28px;
+      font-size: 29px;
       font-weight: 600;
       letter-spacing: -0.03em;
       line-height: 1.12;
@@ -543,7 +551,7 @@
     .hero-desc {
       font-size: 14px;
       line-height: 1.5;
-      color: rgba(235, 235, 245, 0.78);
+      color: rgba(240, 240, 248, 0.82);
       margin-bottom: 18px;
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -570,30 +578,10 @@
       font-weight: 600;
     }
 
-    .hero-progress-wrap {
-      flex: 1;
-      max-width: 150px;
-      text-align: right;
-    }
-
-    .hero-progress-label {
-      font-size: 11.5px;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-    }
-
-    .hero-progress-bar {
-      height: 4px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.14);
-      overflow: hidden;
-    }
-
-    .hero-progress-fill {
-      height: 100%;
-      border-radius: 99px;
-      background: var(--hero-color, #38bdf8);
-    }
+    .hero-progress-wrap { flex: 1; max-width: 150px; text-align: right; }
+    .hero-progress-label { font-size: 11.5px; color: var(--text-secondary); margin-bottom: 6px; }
+    .hero-progress-bar { height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
+    .hero-progress-fill { height: 100%; border-radius: 99px; background: var(--hero-color, #38bdf8); transition: width 0.6s var(--ease-spring); }
 
     /* Filter Chips */
     .filter-row {
@@ -603,28 +591,23 @@
       margin-bottom: 18px;
       overflow-x: auto;
       scrollbar-width: none;
-      padding-bottom: 2px;
     }
-
     .filter-row::-webkit-scrollbar { display: none; }
 
     .filter-chip {
-      padding: 8px 15px;
+      padding: 8px 16px;
       border-radius: 99px;
       background: var(--surface-1);
       color: var(--text-secondary);
       font-size: 13px;
       font-weight: 500;
       white-space: nowrap;
-      transition: background 0.2s ease, color 0.2s ease;
     }
 
-    .filter-chip.active {
-      background: #ffffff;
-      color: #000000;
-    }
+    .filter-chip:hover { background: var(--surface-2); color: #fff; }
+    .filter-chip.active { background: #ffffff; color: #000000; }
 
-    /* Story Grid / Feed */
+    /* Story Grid */
     .story-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -632,9 +615,7 @@
     }
 
     @media (min-width: 520px) {
-      .story-grid {
-        grid-template-columns: 1fr 1fr;
-      }
+      .story-grid { grid-template-columns: 1fr 1fr; }
     }
 
     .book-tile {
@@ -644,12 +625,9 @@
       background: var(--surface-1);
       overflow: hidden;
       text-align: left;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
     }
 
-    .book-tile:hover {
-      background: var(--surface-2);
-    }
+    .book-tile:hover { background: var(--surface-2); transform: translateY(-2px); }
 
     .book-tile-cover {
       position: relative;
@@ -664,26 +642,18 @@
       height: 100%;
       object-fit: cover;
       display: block;
-      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.75s var(--ease-spring);
     }
 
-    .book-tile:hover .book-tile-cover img {
-      transform: scale(1.05);
-    }
+    .book-tile:hover .book-tile-cover img { transform: scale(1.06); }
 
     .book-tile-fade {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, transparent 25%, #0c0c0f 100%);
+      background: linear-gradient(180deg, transparent 40%, #0c0c0f 100%);
     }
 
-    .book-tile-badges {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      display: flex;
-      gap: 6px;
-    }
+    .book-tile-badges { position: absolute; top: 12px; left: 12px; display: flex; gap: 6px; }
 
     .book-tile-body {
       padding: 6px 18px 18px;
@@ -692,22 +662,8 @@
       flex: 1;
     }
 
-    .book-tile-genre {
-      font-size: 11.5px;
-      font-weight: 500;
-      color: var(--tile-accent, var(--text-secondary));
-      margin-bottom: 5px;
-    }
-
-    .book-tile-title {
-      font-size: 20px;
-      font-weight: 600;
-      letter-spacing: -0.025em;
-      line-height: 1.2;
-      color: #ffffff;
-      margin-bottom: 8px;
-    }
-
+    .book-tile-genre { font-size: 11.5px; font-weight: 500; color: var(--tile-accent, var(--text-secondary)); margin-bottom: 5px; }
+    .book-tile-title { font-size: 20px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; color: #ffffff; margin-bottom: 8px; }
     .book-tile-syn {
       font-size: 13.5px;
       line-height: 1.5;
@@ -720,47 +676,21 @@
       flex: 1;
     }
 
-    .book-tile-foot {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .tile-prog {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      color: var(--text-secondary);
-    }
-
-    .tile-bar {
-      width: 44px;
-      height: 3.5px;
-      border-radius: 99px;
-      background: var(--surface-3);
-      overflow: hidden;
-    }
-
-    .tile-bar span {
-      display: block;
-      height: 100%;
-      border-radius: 99px;
-    }
+    .book-tile-foot { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-muted); }
+    .tile-prog { display: flex; align-items: center; gap: 7px; color: var(--text-secondary); }
+    .tile-bar { width: 44px; height: 3.5px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
+    .tile-bar span { display: block; height: 100%; border-radius: 99px; }
 
     /* =====================================================================
        BOOK DETAIL VIEW
        ===================================================================== */
-    .book-detail-wrap {
-      padding-bottom: calc(64px + var(--safe-bottom));
-    }
+    .book-detail-wrap { padding-bottom: calc(64px + var(--safe-bottom)); }
 
     .book-hero {
       position: relative;
       width: 100%;
-      aspect-ratio: 16 / 11;
-      max-height: 360px;
+      aspect-ratio: 16 / 10;
+      max-height: 370px;
       overflow: hidden;
       background: #000;
     }
@@ -770,12 +700,18 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      animation: heroZoomSettle 1.1s var(--ease-spring) both;
+    }
+
+    @keyframes heroZoomSettle {
+      from { transform: scale(1.08); opacity: 0.6; }
+      to { transform: scale(1); opacity: 1; }
     }
 
     .book-hero-fade {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.08) 40%, #000000 100%);
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.05) 45%, #000000 100%);
     }
 
     .floating-back {
@@ -798,33 +734,14 @@
 
     .book-detail-content {
       padding: 0 20px;
-      margin-top: -34px;
+      margin-top: -32px;
       position: relative;
       z-index: 3;
     }
 
-    .detail-genre {
-      font-size: 12.5px;
-      font-weight: 500;
-      color: var(--accent);
-      margin-bottom: 8px;
-    }
-
-    .detail-title {
-      font-size: 32px;
-      font-weight: 600;
-      letter-spacing: -0.03em;
-      line-height: 1.12;
-      color: #ffffff;
-      margin-bottom: 12px;
-    }
-
-    .detail-synopsis {
-      font-size: 15px;
-      line-height: 1.62;
-      color: var(--text-secondary);
-      margin-bottom: 24px;
-    }
+    .detail-genre { font-size: 12.5px; font-weight: 500; color: var(--accent); margin-bottom: 8px; }
+    .detail-title { font-size: 32px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.12; color: #ffffff; margin-bottom: 12px; }
+    .detail-synopsis { font-size: 15px; line-height: 1.62; color: var(--text-secondary); margin-bottom: 24px; }
 
     .primary-cta {
       width: 100%;
@@ -838,7 +755,6 @@
       justify-content: center;
       gap: 10px;
       margin-bottom: 34px;
-      transition: opacity 0.2s ease, transform 0.15s ease;
     }
 
     .section-label {
@@ -851,11 +767,7 @@
       padding-left: 4px;
     }
 
-    .chapter-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .chapter-list { display: flex; flex-direction: column; gap: 10px; }
 
     .chapter-item {
       width: 100%;
@@ -866,21 +778,15 @@
       padding: 16px 18px;
       background: var(--surface-1);
       text-align: left;
-      transition: background 0.2s ease, transform 0.15s ease;
     }
 
-    .chapter-item:hover { background: var(--surface-2); }
+    .chapter-item:hover { background: var(--surface-2); transform: translateX(3px); }
 
-    .chapter-item-left {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      min-width: 0;
-    }
+    .chapter-item-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
 
     .chapter-num-badge {
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       background: var(--surface-2);
       display: flex;
       align-items: center;
@@ -897,40 +803,14 @@
       color: var(--accent);
     }
 
-    .chapter-name {
-      font-size: 16.5px;
-      font-weight: 500;
-      color: #ffffff;
-      line-height: 1.25;
-    }
-
-    .chapter-sub {
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      margin-top: 3px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .chapter-new-tag {
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .chapter-status-pill {
-      font-size: 12px;
-      color: var(--text-muted);
-      flex-shrink: 0;
-    }
-
-    .chapter-status-pill.reading {
-      color: var(--accent);
-      font-weight: 500;
-    }
+    .chapter-name { font-size: 16.5px; font-weight: 500; color: #ffffff; line-height: 1.25; }
+    .chapter-sub { font-size: 12.5px; color: var(--text-secondary); margin-top: 3px; display: flex; align-items: center; gap: 8px; }
+    .chapter-new-tag { color: var(--accent); font-weight: 600; }
+    .chapter-status-pill { font-size: 12px; color: var(--text-muted); flex-shrink: 0; }
+    .chapter-status-pill.reading { color: var(--accent); font-weight: 500; }
 
     /* =====================================================================
-       READER VIEW
+       READER VIEW + FLOATING BOTTOM DOCK
        ===================================================================== */
     .reader-topbar {
       position: fixed;
@@ -940,7 +820,7 @@
       z-index: 40;
       padding: calc(12px + var(--safe-top)) 14px 14px;
       background: linear-gradient(180deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.65) 70%, transparent 100%);
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s ease;
+      transition: transform 0.38s var(--ease-spring), opacity 0.34s ease;
     }
 
     .reader-topbar.hidden {
@@ -975,42 +855,69 @@
 
     .icon-btn:hover { background: var(--surface-3); }
 
-    .reader-header-title {
-      flex: 1;
-      text-align: center;
-      min-width: 0;
+    .reader-header-title { flex: 1; text-align: center; min-width: 0; }
+    .reader-header-book { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .reader-header-chapter { font-size: 13.5px; font-weight: 500; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Floating Bottom Reader Pill Dock */
+    .reader-dock {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + var(--safe-bottom));
+      transform: translate(-50%, 0);
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 99px;
+      background: rgba(18, 18, 22, 0.84);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65);
+      transition: transform 0.38s var(--ease-spring), opacity 0.32s ease;
     }
 
-    .reader-header-book {
-      font-size: 11px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .reader-dock.hidden {
+      transform: translate(-50%, 140%);
+      opacity: 0;
+      pointer-events: none;
     }
 
-    .reader-header-chapter {
-      font-size: 13.5px;
-      font-weight: 500;
+    .dock-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
-    /* Settings Bottom Sheet */
+    .dock-btn:hover { background: var(--surface-3); }
+    .dock-btn:disabled { opacity: 0.25; pointer-events: none; }
+
+    .dock-pct {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      padding: 0 10px;
+      min-width: 50px;
+      text-align: center;
+    }
+
+    /* Settings Sheet */
     .settings-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.7);
+      background: rgba(0, 0, 0, 0.72);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       z-index: 70;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.28s ease;
     }
-
     .settings-backdrop.open { opacity: 1; pointer-events: auto; }
 
     .settings-sheet {
@@ -1024,65 +931,18 @@
       border-radius: 30px 30px 0 0;
       padding: 16px 22px calc(30px + var(--safe-bottom));
       z-index: 75;
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.42s var(--ease-spring);
     }
-
     .settings-sheet.open { transform: translate(-50%, 0); }
 
-    .sheet-handle {
-      width: 40px;
-      height: 4px;
-      border-radius: 99px;
-      background: var(--surface-3);
-      margin: 0 auto 20px;
-    }
-
-    .setting-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 0;
-      gap: 12px;
-    }
-
-    .setting-label {
-      font-size: 14.5px;
-      color: var(--text-secondary);
-    }
-
-    .segmented {
-      display: inline-flex;
-      background: var(--surface-2);
-      padding: 4px;
-      border-radius: 16px;
-      gap: 4px;
-    }
-
-    .seg-btn {
-      padding: 8px 13px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      transition: background 0.2s ease, color 0.2s ease;
-    }
-
-    .seg-btn.active {
-      background: var(--surface-3);
-      color: #ffffff;
-    }
-
-    .toggle-pill {
-      width: 50px;
-      height: 30px;
-      border-radius: 99px;
-      background: var(--surface-3);
-      position: relative;
-      transition: background 0.25s ease;
-    }
-
+    .sheet-handle { width: 40px; height: 4px; border-radius: 99px; background: var(--surface-3); margin: 0 auto 20px; }
+    .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; gap: 12px; }
+    .setting-label { font-size: 14.5px; color: var(--text-secondary); }
+    .segmented { display: inline-flex; background: var(--surface-2); padding: 4px; border-radius: 16px; gap: 4px; }
+    .seg-btn { padding: 8px 13px; border-radius: 12px; font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+    .seg-btn.active { background: var(--surface-3); color: #ffffff; }
+    .toggle-pill { width: 50px; height: 30px; border-radius: 99px; background: var(--surface-3); position: relative; }
     .toggle-pill.on { background: var(--accent); }
-
     .toggle-knob {
       position: absolute;
       top: 3px;
@@ -1091,23 +951,18 @@
       height: 24px;
       border-radius: 50%;
       background: #ffffff;
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.3s var(--ease-bounce);
     }
-
     .toggle-pill.on .toggle-knob { transform: translateX(20px); }
 
     /* Reader Article */
     .reader-article {
-      padding: calc(92px + var(--safe-top)) 22px calc(84px + var(--safe-bottom));
+      padding: calc(92px + var(--safe-top)) 22px calc(108px + var(--safe-bottom));
       max-width: 640px;
       margin: 0 auto;
     }
 
-    .chapter-opening {
-      margin-bottom: 42px;
-      padding-top: 10px;
-    }
-
+    .chapter-opening { margin-bottom: 42px; padding-top: 10px; }
     .chapter-opening-num {
       font-family: var(--font-mono);
       font-size: 12px;
@@ -1116,7 +971,6 @@
       color: var(--accent);
       margin-bottom: 10px;
     }
-
     .chapter-opening-title {
       font-size: 34px;
       font-weight: 600;
@@ -1125,13 +979,8 @@
       letter-spacing: -0.03em;
       margin-bottom: 12px;
     }
+    .chapter-opening-meta { font-size: 13px; color: var(--text-muted); }
 
-    .chapter-opening-meta {
-      font-size: 13px;
-      color: var(--text-muted);
-    }
-
-    /* Reading Typography Modes */
     .story-body {
       font-family: var(--font-ui);
       font-size: var(--reader-size);
@@ -1139,33 +988,32 @@
       color: var(--text-reading);
       font-weight: 400;
     }
+    .story-body.font-serif { font-family: var(--font-serif); }
+    .story-body.font-mono { font-family: var(--font-mono); font-size: calc(var(--reader-size) - 2px); }
 
-    .story-body.font-serif {
-      font-family: var(--font-serif);
-    }
-
-    .story-body.font-mono {
-      font-family: var(--font-mono);
-      font-size: calc(var(--reader-size) - 2px);
-    }
-
+    /* Silky Blur-to-Sharp & Spring Scroll Reveal */
     .story-block {
       margin-bottom: 1.38em;
       opacity: 0;
-      transform: translateY(16px);
-      transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(18px);
+      transition: opacity 0.8s var(--ease-spring), transform 0.8s var(--ease-spring), filter 0.85s ease;
+    }
+
+    .story-block.story-cinematic,
+    .story-block.story-whisper {
+      filter: blur(5px);
     }
 
     .story-block.revealed,
     body.no-fx .story-block {
       opacity: 1;
       transform: translateY(0);
+      filter: blur(0);
     }
 
     .story-paragraph { text-wrap: pretty; }
     .story-dialogue { color: #ffffff; }
 
-    /* Cinematic Dramatic Focus Quote */
     .story-cinematic {
       text-align: center;
       font-size: 1.32em;
@@ -1173,12 +1021,11 @@
       line-height: 1.38;
       letter-spacing: -0.02em;
       color: #ffffff;
-      padding: 34px 10px;
+      padding: 36px 10px;
       margin: 2em 0;
-      text-shadow: 0 0 36px var(--accent-glow);
+      text-shadow: 0 0 38px var(--accent-glow);
     }
 
-    /* Whisper Block */
     .story-whisper {
       text-align: center;
       font-style: italic;
@@ -1189,14 +1036,13 @@
       margin: 1.7em 0;
     }
 
-    /* Live Oscilloscope / Signal Waveform Block */
+    /* Live Oscilloscope Block */
     .story-waveform {
       background: var(--surface-1);
       padding: 16px 18px 14px;
       margin: 2.1em 0;
       overflow: hidden;
     }
-
     .waveform-top {
       display: flex;
       align-items: center;
@@ -1206,13 +1052,7 @@
       color: var(--accent);
       margin-bottom: 10px;
     }
-
-    .waveform-canvas {
-      width: 100%;
-      height: 68px;
-      display: block;
-    }
-
+    .waveform-canvas { width: 100%; height: 68px; display: block; }
     .waveform-sub {
       font-family: var(--font-mono);
       font-size: 11px;
@@ -1222,7 +1062,7 @@
       justify-content: space-between;
     }
 
-    /* Decrypt / Scramble Message Block */
+    /* Decrypt / Scramble Block */
     .story-decrypt {
       font-family: var(--font-mono);
       font-size: 14px;
@@ -1234,16 +1074,9 @@
       margin: 2em 0;
       text-align: center;
     }
+    .decrypt-kicker { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--accent); margin-bottom: 8px; }
 
-    .decrypt-kicker {
-      font-size: 10.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.14em;
-      color: var(--accent);
-      margin-bottom: 8px;
-    }
-
-    /* In-World Artifact Card (Telemetry / Ticket) */
+    /* In-World Artifact Card */
     .story-artifact {
       background: linear-gradient(145deg, var(--surface-2), var(--surface-1));
       padding: 20px 22px;
@@ -1251,7 +1084,6 @@
       position: relative;
       overflow: hidden;
     }
-
     .story-artifact::after {
       content: '';
       position: absolute;
@@ -1259,38 +1091,11 @@
       background: radial-gradient(circle at 90% 10%, var(--accent-soft), transparent 55%);
       pointer-events: none;
     }
-
-    .artifact-kicker {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.14em;
-      color: var(--accent);
-      margin-bottom: 12px;
-    }
-
-    .artifact-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 14px 16px;
-    }
-
-    .artifact-cell-label {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-bottom: 3px;
-    }
-
-    .artifact-cell-val {
-      font-family: var(--font-mono);
-      font-size: 14.5px;
-      font-weight: 500;
-      color: #ffffff;
-    }
-
-    .artifact-cell-val.warn {
-      color: #fbbf24;
-    }
+    .artifact-kicker { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--accent); margin-bottom: 12px; }
+    .artifact-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 16px; }
+    .artifact-cell-label { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; }
+    .artifact-cell-val { font-family: var(--font-mono); font-size: 14.5px; font-weight: 500; color: #ffffff; }
+    .artifact-cell-val.warn { color: #fbbf24; }
 
     /* Interactive Touch Moment Block */
     .story-interact {
@@ -1301,7 +1106,6 @@
       position: relative;
       overflow: hidden;
     }
-
     .interact-btn {
       display: inline-flex;
       align-items: center;
@@ -1312,13 +1116,8 @@
       color: #ffffff;
       font-size: 14.5px;
       font-weight: 500;
-      transition: background 0.25s ease, transform 0.2s ease;
     }
-
-    .interact-btn:hover {
-      background: var(--accent-glow);
-    }
-
+    .interact-btn:hover { background: var(--accent-glow); transform: scale(1.03); }
     .interact-dot {
       width: 9px;
       height: 9px;
@@ -1327,95 +1126,44 @@
       box-shadow: 0 0 14px var(--accent);
       animation: orbBreath 1.8s infinite;
     }
-
     .interact-reveal {
-      margin-top: 16px;
       font-size: 15.5px;
-      line-height: 1.6;
+      line-height: 1.62;
       color: #ffffff;
       display: none;
-      animation: viewFadeIn 0.55s ease both;
+      animation: springRise 0.65s var(--ease-spring) both;
     }
+    .story-interact.activated .interact-btn { display: none; }
+    .story-interact.activated .interact-reveal { display: block; }
 
-    .story-interact.activated .interact-btn {
-      display: none;
-    }
+    .story-divider { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 20px 0; margin: 1.2em 0; }
+    .story-divider span { width: 4px; height: 4px; border-radius: 50%; background: var(--text-muted); }
 
-    .story-interact.activated .interact-reveal {
-      display: block;
-    }
-
-    /* Scene Divider */
-    .story-divider {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 20px 0;
-      margin: 1.2em 0;
-    }
-
-    .story-divider span {
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: var(--text-muted);
-    }
-
-    /* Atmospheric Inline Illustration */
-    .story-figure {
-      margin: 2.4em -22px;
-      position: relative;
-      cursor: zoom-in;
-    }
-
-    @media (min-width: 680px) {
-      .story-figure { margin: 2.6em -8px; }
-    }
-
-    .story-figure-frame {
-      position: relative;
-      overflow: hidden;
-      background: #000;
-    }
-
+    /* Inline Illustration */
+    .story-figure { margin: 2.4em -22px; position: relative; cursor: zoom-in; }
+    @media (min-width: 680px) { .story-figure { margin: 2.6em -8px; } }
+    .story-figure-frame { position: relative; overflow: hidden; background: #000; }
     .story-figure img {
       width: 100%;
       height: auto;
       display: block;
-      transform: scale(1.05);
-      transition: transform 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: scale(1.06);
+      transition: transform 1.6s var(--ease-spring);
     }
-
     .story-block.revealed .story-figure img,
-    body.no-fx .story-figure img {
-      transform: scale(1);
-    }
-
+    body.no-fx .story-figure img { transform: scale(1); }
     .story-figure-vignette {
       position: absolute;
       inset: 0;
       pointer-events: none;
       background:
-        linear-gradient(180deg, #000000 0%, transparent 18%, transparent 80%, #000000 100%),
-        linear-gradient(90deg, rgba(0,0,0,0.45) 0%, transparent 12%, transparent 88%, rgba(0,0,0,0.45) 100%);
+        linear-gradient(180deg, #000000 0%, transparent 16%, transparent 82%, #000000 100%),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0%, transparent 10%, transparent 90%, rgba(0, 0, 0, 0.35) 100%);
     }
+    .story-figcaption { font-size: 12px; color: var(--text-muted); text-align: center; padding: 10px 24px 0; }
 
-    .story-figcaption {
-      font-size: 12px;
-      color: var(--text-muted);
-      text-align: center;
-      padding: 10px 24px 0;
-    }
-
-    /* Chapter End Navigation */
-    .chapter-end-nav {
-      margin-top: 52px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
+    /* Chapter End Nav */
+    .chapter-end-nav { margin-top: 52px; display: flex; flex-direction: column; gap: 10px; }
     .next-chapter-card {
       width: 100%;
       padding: 20px 22px;
@@ -1425,95 +1173,62 @@
       justify-content: space-between;
       gap: 16px;
       text-align: left;
-      transition: background 0.2s ease, transform 0.15s ease;
     }
-
-    .next-chapter-card:hover { background: var(--surface-2); }
-
-    .next-kicker {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--accent);
-      font-weight: 600;
-      margin-bottom: 5px;
-    }
-
-    .next-title {
-      font-size: 20px;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      color: #ffffff;
-    }
-
-    .chapter-end-secondary {
-      display: flex;
-      gap: 10px;
-    }
-
-    .ghost-btn {
-      flex: 1;
-      padding: 13px 16px;
-      background: var(--surface-1);
-      color: var(--text-secondary);
-      font-size: 13.5px;
-      font-weight: 500;
-      text-align: center;
-      transition: background 0.2s ease, color 0.2s ease;
-    }
-
+    .next-chapter-card:hover { background: var(--surface-2); transform: translateY(-2px); }
+    .next-kicker { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); font-weight: 600; margin-bottom: 5px; }
+    .next-title { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: #ffffff; }
+    .chapter-end-secondary { display: flex; gap: 10px; }
+    .ghost-btn { flex: 1; padding: 13px 16px; background: var(--surface-1); color: var(--text-secondary); font-size: 13.5px; font-weight: 500; text-align: center; }
     .ghost-btn:hover { background: var(--surface-2); color: #ffffff; }
 
     /* =====================================================================
-       EFFORTLESS COMMENTS & REACTIONS (FIREBASE RTDB)
+       TWEMOJI REACTIONS & EFFORTLESS COMMENTS
        ===================================================================== */
-    .chapter-social {
-      margin-top: 44px;
-    }
+    .chapter-social { margin-top: 44px; }
 
-    .reactions-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 30px;
-      flex-wrap: wrap;
-    }
+    .reactions-row { display: flex; align-items: center; gap: 8px; margin-bottom: 30px; flex-wrap: wrap; }
 
     .reaction-btn {
+      position: relative;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       padding: 9px 15px;
       border-radius: 99px;
       background: var(--surface-1);
-      font-size: 14.5px;
+      font-size: 14px;
       color: var(--text-secondary);
-      transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
     }
 
-    .reaction-btn.active {
-      background: var(--accent-soft);
-      color: #ffffff;
+    .reaction-btn:hover { background: var(--surface-2); }
+    .reaction-btn.active { background: var(--accent-soft); color: #ffffff; }
+    .reaction-btn.pop { animation: reactionPop 0.36s var(--ease-bounce); }
+
+    @keyframes reactionPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.14); }
+      100% { transform: scale(1); }
     }
 
-    .reaction-count {
-      font-family: var(--font-mono);
-      font-size: 12.5px;
+    .reaction-float {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 20px;
+      height: 20px;
+      pointer-events: none;
+      animation: floatUpFade 0.85s var(--ease-spring) forwards;
     }
 
-    .comments-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      padding: 0 2px;
+    @keyframes floatUpFade {
+      0% { transform: translate(-50%, 0) scale(0.7); opacity: 1; }
+      100% { transform: translate(-50%, -44px) scale(1.25); opacity: 0; }
     }
 
-    .comments-title {
-      font-size: 16px;
-      font-weight: 600;
-      color: #ffffff;
-    }
+    .reaction-count { font-family: var(--font-mono); font-size: 12.5px; }
+
+    .comments-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; padding: 0 2px; }
+    .comments-title { font-size: 16px; font-weight: 600; color: #ffffff; }
 
     .author-chip {
       display: inline-flex;
@@ -1521,27 +1236,14 @@
       gap: 5px;
       font-size: 12.5px;
       color: var(--text-secondary);
-      padding: 5px 11px;
+      padding: 5px 12px;
       border-radius: 99px;
       background: var(--surface-1);
     }
+    .author-chip:hover { background: var(--surface-2); color: #ffffff; }
 
-    .author-chip:hover {
-      background: var(--surface-2);
-      color: #ffffff;
-    }
-
-    .author-inline-edit {
-      display: none;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .author-inline-edit.open {
-      display: flex;
-    }
-
+    .author-inline-edit { display: none; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .author-inline-edit.open { display: flex; animation: springRise 0.3s var(--ease-spring) both; }
     .author-inline-input {
       flex: 1;
       background: var(--surface-1);
@@ -1553,17 +1255,8 @@
       font-size: 14px;
       outline: none;
     }
+    .author-inline-save { padding: 10px 15px; border-radius: 14px; background: var(--surface-2); color: #ffffff; font-size: 13px; font-weight: 500; }
 
-    .author-inline-save {
-      padding: 10px 15px;
-      border-radius: 14px;
-      background: var(--surface-2);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 500;
-    }
-
-    /* Single-Line Effortless Comment Bar */
     .quick-comment-bar {
       display: flex;
       align-items: flex-end;
@@ -1574,10 +1267,7 @@
       margin-bottom: 18px;
       transition: background 0.2s ease;
     }
-
-    .quick-comment-bar:focus-within {
-      background: var(--surface-2);
-    }
+    .quick-comment-bar:focus-within { background: var(--surface-2); }
 
     .quick-comment-input {
       flex: 1;
@@ -1592,10 +1282,7 @@
       max-height: 120px;
       outline: none;
     }
-
-    .quick-comment-input::placeholder {
-      color: var(--text-muted);
-    }
+    .quick-comment-input::placeholder { color: var(--text-muted); }
 
     .quick-send-btn {
       width: 40px;
@@ -1607,77 +1294,23 @@
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-      transition: opacity 0.2s ease, transform 0.15s ease;
     }
+    .quick-send-btn:disabled { opacity: 0.26; cursor: not-allowed; }
 
-    .quick-send-btn:disabled {
-      opacity: 0.28;
-      cursor: not-allowed;
-    }
-
-    .comments-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
+    .comments-list { display: flex; flex-direction: column; gap: 10px; }
     .comment-card {
       background: var(--surface-1);
       padding: 14px 16px;
-      animation: viewFadeIn 0.3s ease both;
+      animation: springRise 0.42s var(--ease-spring) both;
     }
-
-    .comment-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 6px;
-    }
-
-    .comment-author {
-      font-size: 13.5px;
-      font-weight: 600;
-      color: #ffffff;
-    }
-
-    .comment-meta-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .comment-time {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .comment-delete {
-      font-size: 12px;
-      color: var(--text-muted);
-      padding: 2px 7px;
-      border-radius: 8px;
-    }
-
-    .comment-delete:hover {
-      color: #f87171;
-      background: rgba(248, 113, 113, 0.12);
-    }
-
-    .comment-text {
-      font-size: 14.5px;
-      line-height: 1.52;
-      color: var(--text-reading);
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .comments-empty {
-      text-align: center;
-      padding: 18px 12px;
-      font-size: 13.5px;
-      color: var(--text-muted);
-    }
+    .comment-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+    .comment-author { font-size: 13.5px; font-weight: 600; color: #ffffff; }
+    .comment-meta-right { display: flex; align-items: center; gap: 10px; }
+    .comment-time { font-size: 12px; color: var(--text-muted); }
+    .comment-delete { font-size: 12px; color: var(--text-muted); padding: 2px 7px; border-radius: 8px; }
+    .comment-delete:hover { color: #f87171; background: rgba(248, 113, 113, 0.12); }
+    .comment-text { font-size: 14.5px; line-height: 1.52; color: var(--text-reading); white-space: pre-wrap; word-break: break-word; }
+    .comments-empty { text-align: center; padding: 18px 12px; font-size: 13.5px; color: var(--text-muted); }
 
     /* Lightbox & Toast */
     .lightbox {
@@ -1692,11 +1325,11 @@
       padding: 20px;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s ease;
+      transition: opacity 0.28s ease;
     }
-
     .lightbox.open { opacity: 1; pointer-events: auto; }
-    .lightbox img { max-width: 100%; max-height: 80vh; border-radius: 16px; object-fit: contain; }
+    .lightbox img { max-width: 100%; max-height: 80vh; border-radius: 16px; object-fit: contain; transform: scale(0.95); transition: transform 0.36s var(--ease-spring); }
+    .lightbox.open img { transform: scale(1); }
     .lightbox-caption { margin-top: 14px; font-size: 13px; color: var(--text-secondary); text-align: center; }
 
     .toast {
@@ -1713,14 +1346,12 @@
       z-index: 100;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.25s ease, transform 0.25s ease;
+      transition: opacity 0.28s ease, transform 0.35s var(--ease-spring);
     }
-
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
   </style>
 </head>
 <body>
-  <!-- SVG Squircle ClipPath for crisp iOS-like superellipse icon/badge geometry -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <clipPath id="squircle-clip" clipPathUnits="objectBoundingBox">
@@ -1735,8 +1366,8 @@
     <div class="fog-bank bank-1"></div>
     <div class="fog-bank bank-2"></div>
   </div>
+  <div id="caustics-layer" aria-hidden="true"></div>
   <div id="light-sweep" aria-hidden="true"></div>
-  <div id="sonar-stage" aria-hidden="true"></div>
   <div id="fx-overlay" aria-hidden="true"></div>
 
   <div id="reading-progress-track" aria-hidden="true">
@@ -1783,25 +1414,25 @@
 
   <script>
     // =========================================================================
-    // CONFIG & FIREBASE RTDB
+    // CONFIG, FIREBASE & TWEMOJI MAP
     // =========================================================================
     const FIREBASE_DB_URL = 'https://chitalka-47c97-default-rtdb.firebaseio.com';
     const STORAGE_KEY = 'chitalka_state_v2';
+    const TWEMOJI_BASE = 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/';
+
+    const REACTIONS = [
+      { key: 'fire', emoji: '🔥', code: '1f525' },
+      { key: 'heart', emoji: '🖤', code: '1f5a4' },
+      { key: 'wow', emoji: '😮', code: '1f62e' },
+      { key: 'spark', emoji: '✨', code: '2728' }
+    ];
+
+    function twemojiImg(code, alt) {
+      return `<img class="twemoji" src="${TWEMOJI_BASE}${code}.svg" alt="${alt}" draggable="false" />`;
+    }
 
     // =========================================================================
     // STORIES CATALOG
-    // Block types:
-    //   p         — paragraph (mood, fx, fog, particles, dialogue)
-    //   cinematic — dramatic highlighted focus line
-    //   whisper   — soft italic beat
-    //   waveform  — live animated oscilloscope canvas inside the story
-    //   decrypt   — scrambles & decodes corrupted text letter-by-letter on reveal
-    //   artifact  — sleek in-world telemetry / ticket card (kicker, items: [{label, val, warn}])
-    //   interact  — tap-to-trigger interactive beat (btnText, revealText, fx, fog)
-    //   image     — OLED-blended full-bleed illustration
-    //   divider   — minimal three-dot break
-    // Effects (fx): 'sonar-cyan' | 'sonar-amber' | 'flicker' | 'blackout' | 'shake' | 'sweep'
-    // Fog (fog): 'amber' | 'cyan' | 'brief-amber' | 'brief-cyan' | 'none'
     // =========================================================================
     const STORIES = [
       {
@@ -1846,12 +1477,12 @@
                 leftSub: 'БЕЗДНА · СЕКТОР СЕВЕР-0',
                 rightSub: 'ДИСТАНЦИЯ ~180 М',
                 color: '#38bdf8',
-                fx: 'sonar-cyan'
+                fx: 'caustics-cyan'
               },
               {
                 type: 'image',
                 src: 'images/station-abyss.jpg',
-                alt: 'Панорамное окно глубоководной станции и отражение звуковой волны',
+                alt: 'Панорамное окно глубоководной станции и светящаяся бездна',
                 caption: 'Гидрофон №4 · 03:14'
               },
               {
@@ -1861,7 +1492,8 @@
               {
                 type: 'interact',
                 btnText: 'Послать ответный пинг',
-                fx: 'sonar-cyan',
+                fx: 'focus-cyan',
+                fog: 'brief-cyan',
                 revealText: 'Импульс ушёл в чёрную воду. Через 0,2 секунды стекло подо мной тихо завибрировало — эхо вернулось слишком быстро для дна и слишком близко для чего-то живого.'
               },
               {
@@ -1907,7 +1539,7 @@
               },
               {
                 type: 'p',
-                fx: 'sonar-amber',
+                fx: 'caustics-amber',
                 text: 'В чёрной воде висели тонкие концентрические кольца света — как рябь на поверхности пруда, только объёмная и неподвижная.'
               },
               {
@@ -1954,9 +1586,7 @@
                 fx: 'blackout',
                 text: 'Плюс восемнадцать градусов. За бортом всегда было плюс два. Я подошёл к иллюминатору и осторожно приложил ладонь к стеклу — оно оказалось тёплым, как нагретый солнцем камень.'
               },
-              {
-                type: 'divider'
-              },
+              { type: 'divider' },
               {
                 type: 'p',
                 mood: 'void',
@@ -2025,7 +1655,7 @@
               {
                 type: 'interact',
                 btnText: 'Шагнуть внутрь вагона',
-                fx: 'sonar-amber',
+                fx: 'focus-amber',
                 fog: 'brief-amber',
                 revealText: 'Дверь в тамбур плавно закрылась за спиной, отрезав сырой ветер. Внутри пахло сухим кедром, горячим кофе и старыми бумажными билетами.'
               },
@@ -2095,7 +1725,7 @@
     ];
 
     // =========================================================================
-    // STATE MANAGEMENT (localStorage wrapped in try/catch)
+    // STATE (localStorage safely wrapped)
     // =========================================================================
     function createClientId() {
       return 'u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -2105,11 +1735,7 @@
       return {
         clientId: createClientId(),
         authorName: '',
-        settings: {
-          size: 18,
-          font: 'sans',
-          fx: true
-        },
+        settings: { size: 18, font: 'sans', fx: true },
         lastRead: null,
         progress: {},
         knownBooks: [],
@@ -2135,14 +1761,11 @@
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
     }
 
     const state = loadState();
 
-    // Detect newly added books or chapters since previous visit
     const newlyAddedBooks = new Set();
     const newlyAddedChapters = new Set();
     (function syncKnownCatalog() {
@@ -2156,12 +1779,8 @@
         state.knownChapters = allChapterKeys;
         saveState();
       } else {
-        allBookIds.forEach((id) => {
-          if (!state.knownBooks.includes(id)) newlyAddedBooks.add(id);
-        });
-        allChapterKeys.forEach((key) => {
-          if (!state.knownChapters.includes(key)) newlyAddedChapters.add(key);
-        });
+        allBookIds.forEach((id) => { if (!state.knownBooks.includes(id)) newlyAddedBooks.add(id); });
+        allChapterKeys.forEach((key) => { if (!state.knownChapters.includes(key)) newlyAddedChapters.add(key); });
       }
     })();
 
@@ -2184,13 +1803,13 @@
     }
 
     // =========================================================================
-    // DOM REFS & UTILITIES
+    // DOM REFS & HELPERS
     // =========================================================================
     const appEl = document.getElementById('app');
     const ambientEl = document.getElementById('ambient-layer');
     const fogEl = document.getElementById('fog-layer');
+    const causticsEl = document.getElementById('caustics-layer');
     const sweepEl = document.getElementById('light-sweep');
-    const sonarStageEl = document.getElementById('sonar-stage');
     const fxOverlayEl = document.getElementById('fx-overlay');
     const progressTrackEl = document.getElementById('reading-progress-track');
     const progressBarEl = document.getElementById('reading-progress-bar');
@@ -2223,6 +1842,7 @@
         setMood('none');
         setFog('none');
         setParticles('none');
+        causticsEl.className = '';
       }
       document.querySelectorAll('#seg-size .seg-btn').forEach((btn) => {
         btn.classList.toggle('active', Number(btn.dataset.size) === state.settings.size);
@@ -2259,13 +1879,8 @@
       return 'Тихий вечер';
     }
 
-    function getBook(bookId) {
-      return STORIES.find((b) => b.id === bookId) || null;
-    }
-
-    function getChapter(book, chapterId) {
-      return book ? book.chapters.find((c) => c.id === chapterId) || null : null;
-    }
+    function getBook(bookId) { return STORIES.find((b) => b.id === bookId) || null; }
+    function getChapter(book, chapterId) { return book ? book.chapters.find((c) => c.id === chapterId) || null : null; }
 
     function getBookProgress(book) {
       if (!book.chapters.length) return 0;
@@ -2278,7 +1893,7 @@
     }
 
     // =========================================================================
-    // CINEMATIC FX ENGINE (FOG, SONAR, SWEEP, BLACKOUT, PARTICLES, SCRAMBLE)
+    // CINEMATIC FX ENGINE (CAUSTICS, FOG, FOCUS VIGNETTE, SWEEP, PARTICLES)
     // =========================================================================
     function setMood(mood) {
       ambientEl.className = '';
@@ -2297,59 +1912,49 @@
       const tone = mode.includes('cyan') ? 'fog-cyan' : 'fog-amber';
       fogEl.className = 'active ' + tone;
       if (isBrief) {
-        fogHideTimer = setTimeout(() => {
-          fogEl.classList.remove('active');
-        }, 6200);
+        fogHideTimer = setTimeout(() => fogEl.classList.remove('active'), 6400);
       }
     }
 
-    function triggerSonar(color) {
-      sonarStageEl.innerHTML = '';
-      for (let i = 0; i < 3; i++) {
-        const ring = document.createElement('div');
-        ring.className = 'sonar-ring';
-        ring.style.setProperty('--sonar-color', color);
-        ring.style.animationDelay = i * 0.28 + 's';
-        sonarStageEl.appendChild(ring);
-      }
-      setTimeout(() => { sonarStageEl.innerHTML = ''; }, 2900);
+    let causticsTimer = null;
+    function triggerCaustics(tone) {
+      clearTimeout(causticsTimer);
+      causticsEl.className = 'active' + (tone === 'amber' ? ' amber' : '');
+      causticsTimer = setTimeout(() => { causticsEl.className = ''; }, 5600);
     }
 
     function triggerFx(fx) {
       if (!state.settings.fx || !fx) return;
-      if (fx === 'sonar-cyan') {
-        triggerSonar('rgba(56, 189, 248, 0.55)');
-        if (navigator.vibrate) try { navigator.vibrate([18, 45, 18]); } catch (e) {}
+      if (fx === 'caustics-cyan') {
+        triggerCaustics('cyan');
         return;
       }
-      if (fx === 'sonar-amber') {
-        triggerSonar('rgba(245, 158, 11, 0.55)');
-        if (navigator.vibrate) try { navigator.vibrate([20, 40, 20]); } catch (e) {}
+      if (fx === 'caustics-amber') {
+        triggerCaustics('amber');
         return;
       }
       if (fx === 'sweep') {
         sweepEl.classList.remove('playing');
         void sweepEl.offsetWidth;
         sweepEl.classList.add('playing');
-        setTimeout(() => sweepEl.classList.remove('playing'), 3800);
+        setTimeout(() => sweepEl.classList.remove('playing'), 4300);
         return;
       }
       if (fx === 'shake') {
         appEl.classList.remove('fx-shake');
         void appEl.offsetWidth;
         appEl.classList.add('fx-shake');
-        if (navigator.vibrate) try { navigator.vibrate([30, 35, 40]); } catch (e) {}
+        if (navigator.vibrate) try { navigator.vibrate([26, 30, 34]); } catch (e) {}
         return;
       }
       fxOverlayEl.className = '';
       void fxOverlayEl.offsetWidth;
       fxOverlayEl.classList.add('fx-' + fx);
       if (navigator.vibrate) {
-        try { navigator.vibrate(fx === 'flicker' ? [20, 40, 20] : 25); } catch (e) {}
+        try { navigator.vibrate(fx === 'flicker' ? [18, 38, 18] : 20); } catch (e) {}
       }
     }
 
-    // Text Scramble / Decrypt Animation
     function runDecryptEffect(el, finalText) {
       if (!state.settings.fx) {
         el.textContent = finalText;
@@ -2360,26 +1965,20 @@
       const totalFrames = 26;
       const timer = setInterval(() => {
         frame++;
-        const progress = frame / totalFrames;
-        const lockedCount = Math.floor(progress * finalText.length);
+        const lockedCount = Math.floor((frame / totalFrames) * finalText.length);
         let out = '';
         for (let i = 0; i < finalText.length; i++) {
           const ch = finalText[i];
-          if (ch === ' ' || i < lockedCount) {
-            out += ch;
-          } else {
-            out += chars[Math.floor(Math.random() * chars.length)];
-          }
+          out += ch === ' ' || i < lockedCount ? ch : chars[Math.floor(Math.random() * chars.length)];
         }
         el.textContent = out;
         if (frame >= totalFrames) {
           clearInterval(timer);
           el.textContent = finalText;
         }
-      }, 42);
+      }, 40);
     }
 
-    // Live Oscilloscope Waveform Renderer
     const waveformRafs = [];
     function startWaveformCanvas(canvas, color) {
       const ctx = canvas.getContext('2d');
@@ -2399,13 +1998,12 @@
         const mid = h / 2;
         for (let x = 0; x <= w; x += 2) {
           const nx = x / w;
-          // Three symmetrical anomalous peaks
           const env =
             Math.exp(-Math.pow((nx - 0.28) * 11, 2)) +
             Math.exp(-Math.pow((nx - 0.5) * 11, 2)) * 1.25 +
             Math.exp(-Math.pow((nx - 0.72) * 11, 2));
-          const wave = Math.sin(x * 0.14 - t * 0.12) * (2.5 + env * 22);
-          const noise = Math.sin(x * 0.6 + t * 0.3) * 1.2;
+          const wave = Math.sin(x * 0.14 - t * 0.11) * (2.5 + env * 22);
+          const noise = Math.sin(x * 0.6 + t * 0.28) * 1.1;
           const y = mid + wave + noise;
           if (x === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
@@ -2417,13 +2015,11 @@
         ctx.stroke();
 
         t += state.settings.fx ? 1 : 0;
-        const id = requestAnimationFrame(draw);
-        waveformRafs.push(id);
+        waveformRafs.push(requestAnimationFrame(draw));
       }
       draw();
     }
 
-    // Floating Particles Engine
     const pCanvas = document.getElementById('particles-canvas');
     const pCtx = pCanvas.getContext('2d');
     let particleMode = 'none';
@@ -2443,8 +2039,8 @@
         x: Math.random() * pCanvas.width,
         y: Math.random() * pCanvas.height,
         r: mode === 'mist' ? 1.4 + Math.random() * 2.4 : 0.9 + Math.random() * 1.9,
-        vx: mode === 'mist' ? 0.18 + Math.random() * 0.28 : (Math.random() - 0.5) * 0.2,
-        vy: mode === 'mist' ? (Math.random() - 0.5) * 0.14 : -(0.14 + Math.random() * 0.3),
+        vx: mode === 'mist' ? 0.18 + Math.random() * 0.26 : (Math.random() - 0.5) * 0.18,
+        vy: mode === 'mist' ? (Math.random() - 0.5) * 0.14 : -(0.14 + Math.random() * 0.28),
         alpha: 0.16 + Math.random() * 0.48,
         phase: Math.random() * Math.PI * 2
       }));
@@ -2483,10 +2079,7 @@
       particleMode = mode;
       if (mode === 'none') {
         pCanvas.classList.remove('active');
-        if (particleRaf) {
-          cancelAnimationFrame(particleRaf);
-          particleRaf = null;
-        }
+        if (particleRaf) { cancelAnimationFrame(particleRaf); particleRaf = null; }
         pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
       } else {
         spawnParticles(mode);
@@ -2510,16 +2103,14 @@
       setMood('none');
       setFog('none');
       setParticles('none');
+      causticsEl.className = '';
       sweepEl.classList.remove('playing');
       closeSettings();
     }
 
     function navigate(hash) {
-      if (window.location.hash === hash) {
-        renderRoute();
-      } else {
-        window.location.hash = hash;
-      }
+      if (window.location.hash === hash) renderRoute();
+      else window.location.hash = hash;
     }
 
     function renderRoute() {
@@ -2542,13 +2133,13 @@
     window.addEventListener('hashchange', renderRoute);
 
     // =========================================================================
-    // VIEW 1: HOME — EDITORIAL OLED FEED
+    // VIEW 1: HOME
     // =========================================================================
     function renderHomeView() {
       setAccent('#38bdf8', 'rgba(56, 189, 248, 0.16)', 'rgba(56, 189, 248, 0.34)');
       window.scrollTo(0, 0);
 
-      // New chapter/book banner
+      let staggerIdx = 0;
       let newAlertHtml = '';
       if (newlyAddedChapters.size > 0 || newlyAddedBooks.size > 0) {
         let targetHash = '#/';
@@ -2572,7 +2163,7 @@
           }
         }
         newAlertHtml = `
-          <button class="new-alert squircle-md" data-nav="${escapeHtml(targetHash)}">
+          <button class="new-alert squircle-md stagger" style="--i:${++staggerIdx}" data-nav="${escapeHtml(targetHash)}">
             <div class="new-alert-left">
               <span class="live-orb"></span>
               <div style="min-width:0">
@@ -2585,7 +2176,6 @@
         `;
       }
 
-      // Hero Spotlight: either Continue Reading (if lastRead exists) OR Featured Book
       let heroBook = STORIES[0];
       let heroChapter = heroBook.chapters[0];
       let isResume = false;
@@ -2602,12 +2192,10 @@
         }
       }
 
-      const heroTarget = isResume
-        ? `#/read/${heroBook.id}/${heroChapter.id}`
-        : `#/book/${heroBook.id}`;
+      const heroTarget = isResume ? `#/read/${heroBook.id}/${heroChapter.id}` : `#/book/${heroBook.id}`;
 
       const heroHtml = `
-        <button class="hero-card squircle-lg" data-nav="${escapeHtml(heroTarget)}" style="--hero-color:${heroBook.accent};--hero-accent:${heroBook.accentGlow}">
+        <button class="hero-card squircle-lg stagger" style="--i:${++staggerIdx};--hero-color:${heroBook.accent};--hero-accent:${heroBook.accentGlow}" data-nav="${escapeHtml(heroTarget)}">
           <img class="hero-bg" src="${escapeHtml(heroBook.cover)}" alt="${escapeHtml(heroBook.title)}" />
           <div class="hero-scrim"></div>
           <div class="hero-glow"></div>
@@ -2634,18 +2222,18 @@
                         <div class="hero-progress-fill" style="width:${Math.max(5, heroPct)}%"></div>
                       </div>
                     </div>`
-                  : `<span style="font-size:12.5px;color:rgba(255,255,255,0.6)">${escapeHtml(heroBook.genre)}</span>`
+                  : `<span style="font-size:12.5px;color:rgba(255,255,255,0.68)">${escapeHtml(heroBook.genre)}</span>`
               }
             </div>
           </div>
         </button>
       `;
 
-      // Categories filter
       const categories = ['Все', ...Array.from(new Set(STORIES.map((b) => b.category)))];
       const activeFilter = categories.includes(state.activeFilter) ? state.activeFilter : 'Все';
       const filteredBooks = activeFilter === 'Все' ? STORIES : STORIES.filter((b) => b.category === activeFilter);
 
+      const filterStagger = ++staggerIdx;
       const filtersHtml = categories
         .map(
           (cat) =>
@@ -2654,14 +2242,14 @@
         .join('');
 
       const tilesHtml = filteredBooks
-        .map((book) => {
+        .map((book, idx) => {
           const prog = getBookProgress(book);
           const hasNewBook = newlyAddedBooks.has(book.id);
           const hasNewCh = book.chapters.some((c) => newlyAddedChapters.has(`${book.id}::${c.id}`));
           const totalMin = book.chapters.reduce((acc, c) => acc + (parseInt(c.readTime, 10) || 3), 0);
 
           return `
-            <button class="book-tile squircle-lg" data-nav="#/book/${escapeHtml(book.id)}" style="--tile-accent:${book.accent}">
+            <button class="book-tile squircle-lg stagger" style="--i:${filterStagger + 1 + idx};--tile-accent:${book.accent}" data-nav="#/book/${escapeHtml(book.id)}">
               <div class="book-tile-cover">
                 <img src="${escapeHtml(book.cover)}" alt="${escapeHtml(book.title)}" loading="lazy" />
                 <div class="book-tile-fade"></div>
@@ -2689,8 +2277,8 @@
         .join('');
 
       appEl.innerHTML = `
-        <section class="home-wrap view-enter">
-          <header class="home-top">
+        <section class="home-wrap">
+          <header class="home-top stagger" style="--i:0">
             <div>
               <div class="home-greeting">${escapeHtml(getGreeting())}</div>
               <h1 class="brand-title">Читалка</h1>
@@ -2704,7 +2292,7 @@
           ${newAlertHtml}
           ${heroHtml}
 
-          <div class="filter-row">${filtersHtml}</div>
+          <div class="filter-row stagger" style="--i:${filterStagger}">${filtersHtml}</div>
           <div class="story-grid">${tilesHtml}</div>
         </section>
       `;
@@ -2749,7 +2337,7 @@
       }
 
       const chaptersHtml = book.chapters
-        .map((ch) => {
+        .map((ch, idx) => {
           const key = `${book.id}::${ch.id}`;
           const p = state.progress[key];
           const isNew = newlyAddedChapters.has(key);
@@ -2761,7 +2349,7 @@
           else if (pct > 3) statusHtml = `<span class="chapter-status-pill reading">${pct}%</span>`;
 
           return `
-            <button class="chapter-item squircle-md ${isCompleted ? 'is-completed' : ''}" data-chapter="${escapeHtml(ch.id)}">
+            <button class="chapter-item squircle-md stagger ${isCompleted ? 'is-completed' : ''}" style="--i:${4 + idx}" data-chapter="${escapeHtml(ch.id)}">
               <div class="chapter-item-left">
                 <span class="chapter-num-badge squircle-icon">${String(ch.number).padStart(2, '0')}</span>
                 <div style="min-width:0">
@@ -2779,7 +2367,7 @@
         .join('');
 
       appEl.innerHTML = `
-        <section class="book-detail-wrap view-enter">
+        <section class="book-detail-wrap">
           <div class="book-hero">
             <img src="${escapeHtml(book.cover)}" alt="${escapeHtml(book.title)}" />
             <div class="book-hero-fade"></div>
@@ -2789,14 +2377,14 @@
             </button>
           </div>
           <div class="book-detail-content">
-            <div class="detail-genre">${escapeHtml(book.genre)}</div>
-            <h1 class="detail-title">${escapeHtml(book.title)}</h1>
-            <p class="detail-synopsis">${escapeHtml(book.synopsis)}</p>
-            <button class="primary-cta squircle-md" id="btn-start-reading">
+            <div class="detail-genre stagger" style="--i:0">${escapeHtml(book.genre)}</div>
+            <h1 class="detail-title stagger" style="--i:1">${escapeHtml(book.title)}</h1>
+            <p class="detail-synopsis stagger" style="--i:2">${escapeHtml(book.synopsis)}</p>
+            <button class="primary-cta squircle-md stagger" style="--i:3" id="btn-start-reading">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
               <span>${escapeHtml(ctaLabel)}</span>
             </button>
-            <div class="section-label">Главы · ${book.chapters.length}</div>
+            <div class="section-label stagger" style="--i:3">Главы · ${book.chapters.length}</div>
             <div class="chapter-list">${chaptersHtml}</div>
           </div>
         </section>
@@ -2812,7 +2400,7 @@
     }
 
     // =========================================================================
-    // VIEW 3: READER — IMMERSIVE BLOCKS, FOG/FX & EFFORTLESS COMMENTS
+    // VIEW 3: READER
     // =========================================================================
     function renderBlockHtml(block, idx) {
       const attrs = [
@@ -2838,15 +2426,8 @@
           </div>
         `;
       }
-
-      if (block.type === 'cinematic') {
-        return `<div class="story-block story-cinematic" ${attrs}>${escapeHtml(block.text)}</div>`;
-      }
-
-      if (block.type === 'whisper') {
-        return `<p class="story-block story-whisper" ${attrs}>${escapeHtml(block.text)}</p>`;
-      }
-
+      if (block.type === 'cinematic') return `<div class="story-block story-cinematic" ${attrs}>${escapeHtml(block.text)}</div>`;
+      if (block.type === 'whisper') return `<p class="story-block story-whisper" ${attrs}>${escapeHtml(block.text)}</p>`;
       if (block.type === 'waveform') {
         return `
           <div class="story-block story-waveform squircle-md" ${attrs}>
@@ -2862,7 +2443,6 @@
           </div>
         `;
       }
-
       if (block.type === 'decrypt') {
         return `
           <div class="story-block story-decrypt squircle-md" ${attrs} data-decrypt-target="${escapeHtml(block.text)}">
@@ -2871,7 +2451,6 @@
           </div>
         `;
       }
-
       if (block.type === 'artifact') {
         const itemsHtml = (block.items || [])
           .map(
@@ -2889,7 +2468,6 @@
           </div>
         `;
       }
-
       if (block.type === 'interact') {
         return `
           <div class="story-block story-interact squircle-md" ${attrs} data-interact-fx="${escapeHtml(block.fx || '')}" data-interact-fog="${escapeHtml(block.fog || '')}">
@@ -2901,11 +2479,7 @@
           </div>
         `;
       }
-
-      if (block.type === 'divider') {
-        return `<div class="story-block story-divider" ${attrs}><span></span><span></span><span></span></div>`;
-      }
-
+      if (block.type === 'divider') return `<div class="story-block story-divider" ${attrs}><span></span><span></span><span></span></div>`;
       return `<p class="story-block story-paragraph ${block.dialogue ? 'story-dialogue' : ''}" ${attrs}>${escapeHtml(block.text)}</p>`;
     }
 
@@ -2939,9 +2513,18 @@
           </button>
         `;
 
-      const reactionEmojis = ['🔥', '🖤', '😮', '✨'];
       const fontCls = state.settings.font === 'serif' ? ' font-serif' : state.settings.font === 'mono' ? ' font-mono' : '';
       const displayAuthor = state.authorName || 'Гость';
+
+      const reactionsHtml = REACTIONS.map((r) => {
+        const active = state.myReactions[`${book.id}::${chapter.id}::${r.emoji}`] ? ' active' : '';
+        return `
+          <button class="reaction-btn${active}" data-emoji="${r.emoji}" data-code="${r.code}" type="button">
+            ${twemojiImg(r.code, r.emoji)}
+            <span class="reaction-count" data-emoji-count="${r.emoji}">0</span>
+          </button>
+        `;
+      }).join('');
 
       appEl.innerHTML = `
         <header class="reader-topbar" id="reader-topbar">
@@ -2957,11 +2540,24 @@
           </div>
         </header>
 
-        <article class="reader-article view-enter" id="reader-article">
+        <nav class="reader-dock" id="reader-dock" aria-label="Навигация по главам">
+          <button class="dock-btn" id="dock-prev" ${prevChapter ? '' : 'disabled'} aria-label="Предыдущая глава">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <span class="dock-pct" id="dock-pct">0%</span>
+          <button class="dock-btn" id="dock-comments" aria-label="К комментариям">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </button>
+          <button class="dock-btn" id="dock-next" ${nextChapter ? '' : 'disabled'} aria-label="Следующая глава">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </nav>
+
+        <article class="reader-article" id="reader-article">
           <div class="chapter-opening">
-            <div class="chapter-opening-num">Глава ${chapter.number}</div>
-            <h1 class="chapter-opening-title">${escapeHtml(chapter.title)}</h1>
-            <div class="chapter-opening-meta">${escapeHtml(book.title)} · ${escapeHtml(chapter.readTime)}</div>
+            <div class="chapter-opening-num stagger" style="--i:0">Глава ${chapter.number}</div>
+            <h1 class="chapter-opening-title stagger" style="--i:1">${escapeHtml(chapter.title)}</h1>
+            <div class="chapter-opening-meta stagger" style="--i:2">${escapeHtml(book.title)} · ${escapeHtml(chapter.readTime)}</div>
           </div>
 
           <div class="story-body${fontCls}" id="story-body">${blocksHtml}</div>
@@ -2975,14 +2571,7 @@
           </nav>
 
           <section class="chapter-social" id="chapter-social">
-            <div class="reactions-row" id="reactions-row">
-              ${reactionEmojis
-                .map((emoji) => {
-                  const active = state.myReactions[`${book.id}::${chapter.id}::${emoji}`] ? ' active' : '';
-                  return `<button class="reaction-btn${active}" data-emoji="${emoji}"><span>${emoji}</span><span class="reaction-count" data-emoji-count="${emoji}">0</span></button>`;
-                })
-                .join('')}
-            </div>
+            <div class="reactions-row" id="reactions-row">${reactionsHtml}</div>
 
             <div class="comments-top">
               <h3 class="comments-title">Комментарии <span id="comments-count" style="color:var(--text-muted);font-weight:400"></span></h3>
@@ -3019,28 +2608,28 @@
       document.getElementById('btn-back-book').addEventListener('click', () => navigate(`#/book/${book.id}`));
       document.getElementById('btn-open-settings').addEventListener('click', openSettings);
       document.getElementById('btn-all-chapters').addEventListener('click', () => navigate(`#/book/${book.id}`));
+      document.getElementById('dock-comments').addEventListener('click', () => {
+        document.getElementById('chapter-social').scrollIntoView({ behavior: 'smooth' });
+      });
       if (prevChapter) {
-        document.getElementById('btn-prev-chapter').addEventListener('click', () =>
-          navigate(`#/read/${book.id}/${prevChapter.id}`)
-        );
+        const goPrev = () => navigate(`#/read/${book.id}/${prevChapter.id}`);
+        document.getElementById('btn-prev-chapter').addEventListener('click', goPrev);
+        document.getElementById('dock-prev').addEventListener('click', goPrev);
       }
       if (nextChapter) {
-        document.getElementById('btn-next-chapter').addEventListener('click', () =>
-          navigate(`#/read/${book.id}/${nextChapter.id}`)
-        );
+        const goNext = () => navigate(`#/read/${book.id}/${nextChapter.id}`);
+        document.getElementById('btn-next-chapter').addEventListener('click', goNext);
+        document.getElementById('dock-next').addEventListener('click', goNext);
       } else {
         document.getElementById('btn-finish-book').addEventListener('click', () => navigate('#/'));
       }
 
-      // Start any live waveform canvases in this chapter
       appEl.querySelectorAll('.waveform-canvas').forEach((canvas) => {
         startWaveformCanvas(canvas, canvas.dataset.waveColor);
       });
 
-      // Interactive tap-reveal story moments
       appEl.querySelectorAll('.story-interact').forEach((box) => {
-        const btn = box.querySelector('.interact-btn');
-        btn.addEventListener('click', (e) => {
+        box.querySelector('.interact-btn').addEventListener('click', (e) => {
           e.stopPropagation();
           box.classList.add('activated');
           if (box.dataset.interactFx) triggerFx(box.dataset.interactFx);
@@ -3048,7 +2637,6 @@
         });
       });
 
-      // Lightbox on illustrations
       appEl.querySelectorAll('.story-figure').forEach((fig) => {
         fig.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -3056,13 +2644,10 @@
         });
       });
 
-      // Restore saved scroll position
       const progressKey = `${book.id}::${chapter.id}`;
       const savedProg = state.progress[progressKey];
       if (savedProg && savedProg.scrollY > 80 && !savedProg.completed) {
-        requestAnimationFrame(() => {
-          window.scrollTo({ top: savedProg.scrollY, behavior: 'instant' });
-        });
+        requestAnimationFrame(() => window.scrollTo({ top: savedProg.scrollY, behavior: 'instant' }));
       } else {
         window.scrollTo(0, 0);
       }
@@ -3075,7 +2660,6 @@
       };
       saveState();
 
-      // Scroll-triggered reveal + atmospheric effects
       const triggeredFx = new Set();
       const blocks = Array.from(document.querySelectorAll('.story-block'));
 
@@ -3105,22 +2689,29 @@
             }
           });
         },
-        { threshold: 0.28, rootMargin: '0px 0px -8% 0px' }
+        { threshold: 0.25, rootMargin: '0px 0px -8% 0px' }
       );
 
       blocks.forEach((b) => observer.observe(b));
 
-      // Auto-hide top bar on scroll down
       const topbar = document.getElementById('reader-topbar');
+      const dock = document.getElementById('reader-dock');
+      const dockPctEl = document.getElementById('dock-pct');
       const storyBody = document.getElementById('story-body');
       let lastScrollY = window.scrollY;
       let saveScrollTimer = null;
+
+      function setChromeHidden(hidden) {
+        topbar.classList.toggle('hidden', hidden);
+        dock.classList.toggle('hidden', hidden);
+      }
 
       function updateReadingProgress() {
         const storyEnd = storyBody.offsetTop + storyBody.offsetHeight;
         const maxScroll = Math.max(1, storyEnd - window.innerHeight * 0.78);
         const pct = Math.min(100, Math.max(0, Math.round((window.scrollY / maxScroll) * 100)));
         progressBarEl.style.width = pct + '%';
+        dockPctEl.textContent = pct + '%';
 
         const prev = state.progress[progressKey] || {};
         const completed = prev.completed || pct >= 94;
@@ -3142,15 +2733,16 @@
 
       function onScroll() {
         const y = window.scrollY;
-        if (y > 90 && y > lastScrollY + 8) topbar.classList.add('hidden');
-        else if (y < lastScrollY - 8 || y < 50) topbar.classList.remove('hidden');
+        if (y > 90 && y > lastScrollY + 8) setChromeHidden(true);
+        else if (y < lastScrollY - 8 || y < 50) setChromeHidden(false);
         lastScrollY = y;
         updateReadingProgress();
       }
 
       function onStoryTap(e) {
         if (e.target.closest('button, a, input, textarea, figure, .story-interact')) return;
-        topbar.classList.toggle('hidden');
+        const nextHidden = !topbar.classList.contains('hidden');
+        setChromeHidden(nextHidden);
       }
 
       window.addEventListener('scroll', onScroll, { passive: true });
@@ -3171,7 +2763,7 @@
     }
 
     // =========================================================================
-    // FIREBASE RTDB — EFFORTLESS COMMENTS & REACTIONS
+    // FIREBASE RTDB — TWEMOJI REACTIONS & QUICK COMMENTS
     // =========================================================================
     async function fbRequest(path, options = {}) {
       const res = await fetch(`${FIREBASE_DB_URL}${path}.json`, {
@@ -3198,7 +2790,6 @@
       const authorInput = document.getElementById('author-inline-input');
       const authorSaveBtn = document.getElementById('author-inline-save');
 
-      // Effortless inline name edit
       authorBtn.addEventListener('click', () => {
         authorEditRow.classList.toggle('open');
         if (authorEditRow.classList.contains('open')) authorInput.focus();
@@ -3213,13 +2804,9 @@
       }
       authorSaveBtn.addEventListener('click', saveAuthorName);
       authorInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          saveAuthorName();
-        }
+        if (e.key === 'Enter') { e.preventDefault(); saveAuthorName(); }
       });
 
-      // Auto-grow single-line comment bar + Enter to send
       function syncSendState() {
         textInput.style.height = 'auto';
         textInput.style.height = Math.min(120, textInput.scrollHeight) + 'px';
@@ -3233,7 +2820,6 @@
         }
       });
 
-      // Reactions
       let reactionCounts = {};
       async function loadReactions() {
         try {
@@ -3249,11 +2835,25 @@
       document.querySelectorAll('#reactions-row .reaction-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
           const emoji = btn.dataset.emoji;
+          const code = btn.dataset.code;
           const rKey = `${bookId}::${chapterId}::${emoji}`;
           const wasActive = !!state.myReactions[rKey];
           state.myReactions[rKey] = !wasActive;
           saveState();
           btn.classList.toggle('active', !wasActive);
+
+          // Spring pop + floating Twemoji burst on activate
+          btn.classList.remove('pop');
+          void btn.offsetWidth;
+          btn.classList.add('pop');
+          if (!wasActive && state.settings.fx) {
+            const fl = document.createElement('img');
+            fl.src = `${TWEMOJI_BASE}${code}.svg`;
+            fl.className = 'reaction-float';
+            fl.alt = '';
+            btn.appendChild(fl);
+            setTimeout(() => fl.remove(), 900);
+          }
 
           const nextVal = Math.max(0, Number(reactionCounts[emoji] || 0) + (wasActive ? -1 : 1));
           reactionCounts[emoji] = nextVal;
@@ -3271,7 +2871,6 @@
         });
       });
 
-      // Comments list with optimistic updates
       let commentsItems = [];
 
       function renderCommentsList() {
@@ -3336,15 +2935,7 @@
         if (!text) return;
         const author = state.authorName || 'Гость';
 
-        const tempItem = {
-          key: null,
-          author,
-          text,
-          createdAt: Date.now(),
-          clientId: state.clientId
-        };
-
-        // Optimistic instant insert
+        const tempItem = { key: null, author, text, createdAt: Date.now(), clientId: state.clientId };
         commentsItems = [tempItem, ...commentsItems];
         renderCommentsList();
         textInput.value = '';
@@ -3428,16 +3019,10 @@
       lightboxEl.classList.add('open');
     }
 
-    function closeLightbox() {
-      lightboxEl.classList.remove('open');
-    }
-
+    function closeLightbox() { lightboxEl.classList.remove('open'); }
     lightboxEl.addEventListener('click', closeLightbox);
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        closeLightbox();
-        closeSettings();
-      }
+      if (e.key === 'Escape') { closeLightbox(); closeSettings(); }
     });
 
     // =========================================================================
