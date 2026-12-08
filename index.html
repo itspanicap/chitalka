@@ -1564,34 +1564,191 @@
     }
     .quick-send-btn:disabled { opacity: 0.24; cursor: not-allowed; }
 
-    .comments-list { display: flex; flex-direction: column; gap: 10px; }
+    /* Chapter 0-10 Rating Card */
+    .chapter-rating-card {
+      background: var(--surface-1);
+      padding: 18px 18px 16px;
+      margin-bottom: 22px;
+    }
+    .rating-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .rating-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+    .rating-summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .rating-summary strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .rating-scale {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .rating-num-btn {
+      flex: 1 0 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .rating-num-btn:hover { background: var(--surface-3); color: #ffffff; }
+    .rating-num-btn.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: 0 6px 20px rgba(198, 255, 0, 0.28);
+      animation: reactionPop 0.34s var(--ease-bounce);
+    }
+
+    /* Reply Preview Banner above comment input */
+    .reply-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      margin-bottom: 8px;
+      border-radius: 16px;
+      background: var(--surface-1);
+      border-left: 3px solid var(--accent);
+    }
+    .reply-banner.open { display: flex; animation: springRise 0.25s var(--ease-out-expo) both; }
+    .reply-banner-body { min-width: 0; flex: 1; }
+    .reply-banner-author { font-size: 12px; font-weight: 600; color: var(--accent); }
+    .reply-banner-text {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+    .reply-banner-close {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+    .reply-banner-close:hover { color: #ffffff; background: var(--surface-3); }
+
+    /* Messenger-style Comments List */
+    .comments-list { display: flex; flex-direction: column; gap: 12px; }
 
     .comment-card {
-      background: var(--surface-1);
-      padding: 14px 16px;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
       opacity: 0;
-      transform: translateY(14px) scale(0.98);
-      animation: commentPopIn 0.46s var(--ease-spring) forwards;
-      animation-delay: calc(var(--ci, 0) * 45ms);
-      transition: transform 0.28s var(--ease-spring), opacity 0.24s ease;
+      transform: translate3d(0, 12px, 0);
+      animation: commentPopIn 0.42s var(--ease-out-expo) forwards;
+      animation-delay: calc(var(--ci, 0) * 40ms);
+      transition: transform 0.26s var(--ease-out-expo), opacity 0.22s ease;
     }
     .comment-card.removing {
       opacity: 0 !important;
-      transform: translateX(30px) scale(0.94) !important;
+      transform: translateX(30px) !important;
     }
     @keyframes commentPopIn {
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
 
-    .comment-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
-    .comment-author { font-size: 13.5px; font-weight: 600; color: #ffffff; }
-    .comment-meta-right { display: flex; align-items: center; gap: 10px; }
-    .comment-time { font-size: 12px; color: var(--text-muted); }
-    .comment-delete { font-size: 12px; color: var(--text-muted); padding: 2px 7px; border-radius: 8px; }
-    .comment-delete:hover { color: #f87171; background: rgba(248, 113, 113, 0.12); }
-    .comment-text { font-size: 14.5px; line-height: 1.52; color: var(--text-reading); white-space: pre-wrap; word-break: break-word; }
+    .comment-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+    .comment-card.is-own .comment-avatar {
+      background: rgba(198, 255, 0, 0.14);
+      color: var(--accent);
+      box-shadow: 0 0 0 1.5px rgba(198, 255, 0, 0.34);
+    }
 
-    /* Per-comment Twemoji reactions */
+    .comment-bubble {
+      flex: 1;
+      min-width: 0;
+      background: linear-gradient(155deg, #14141b 0%, #0e0e13 100%);
+      border-radius: 20px 20px 20px 6px;
+      padding: 12px 15px 12px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+      transition: box-shadow 0.4s ease;
+    }
+    .comment-card.flash-highlight .comment-bubble {
+      box-shadow: 0 0 0 2px var(--accent), 0 10px 28px rgba(198, 255, 0, 0.18);
+    }
+
+    .comment-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+    .comment-author { font-size: 13px; font-weight: 600; color: #ffffff; }
+    .comment-card.is-own .comment-author { color: var(--accent); }
+    .comment-meta-right { display: flex; align-items: center; gap: 8px; }
+    .comment-time { font-size: 11.5px; color: var(--text-muted); }
+    .comment-action-btn {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding: 2px 7px;
+      border-radius: 8px;
+    }
+    .comment-action-btn:hover { color: #ffffff; background: var(--surface-2); }
+    .comment-delete:hover { color: #f87171; background: rgba(248, 113, 113, 0.12); }
+
+    .comment-reply-quote {
+      border-left: 2.5px solid var(--accent);
+      background: rgba(198, 255, 0, 0.06);
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .comment-reply-quote:hover { background: rgba(198, 255, 0, 0.11); }
+    .comment-reply-quote-author { font-size: 11.5px; font-weight: 600; color: var(--accent); }
+    .comment-reply-quote-text {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .comment-text { font-size: 14.5px; line-height: 1.5; color: var(--text-reading); white-space: pre-wrap; word-break: break-word; }
+
+    /* Per-comment Twemoji reactions + compact emoji picker */
     .comment-reactions {
       display: flex;
       align-items: center;
@@ -1604,7 +1761,7 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 5px 10px;
+      padding: 4px 9px;
       border-radius: 99px;
       background: var(--surface-2);
       font-family: var(--font-mono);
@@ -1614,6 +1771,44 @@
     .c-react-btn:hover { background: var(--surface-3); }
     .c-react-btn.active { background: var(--accent-soft); color: var(--accent); }
     .c-react-btn.pop { animation: reactionPop 0.34s var(--ease-bounce); }
+
+    .c-react-add {
+      width: 28px;
+      height: 26px;
+      border-radius: 99px;
+      background: var(--surface-2);
+      color: var(--text-secondary);
+      font-size: 15px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .c-react-add:hover, .c-react-add.open { background: var(--surface-3); color: var(--accent); }
+
+    .c-react-picker {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      width: 100%;
+      margin-top: 4px;
+      padding: 6px 8px;
+      border-radius: 14px;
+      background: #1a1a23;
+    }
+    .c-react-picker.open { display: flex; animation: springRise 0.22s var(--ease-out-expo) both; }
+    .c-picker-item {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+    }
+    .c-picker-item:hover { background: var(--surface-3); transform: scale(1.14); }
+    .c-picker-item.active { background: var(--accent-soft); }
 
     .comments-empty { text-align: center; padding: 18px 12px; font-size: 13.5px; color: var(--text-muted); }
 
@@ -1817,7 +2012,12 @@
     const COMMENT_REACTIONS = [
       { key: 'heart', emoji: '❤️', code: '2764' },
       { key: 'fire', emoji: '🔥', code: '1f525' },
-      { key: 'laugh', emoji: '😂', code: '1f602' }
+      { key: 'laugh', emoji: '😂', code: '1f602' },
+      { key: 'mindblown', emoji: '🤯', code: '1f92f' },
+      { key: 'wow', emoji: '😮', code: '1f62e' },
+      { key: 'thumb', emoji: '👍', code: '1f44d' },
+      { key: 'eyes', emoji: '👀', code: '1f440' },
+      { key: 'skull', emoji: '💀', code: '1f480' }
     ];
 
     function twemojiImg(code, alt, small) {
@@ -2663,6 +2863,7 @@
         knownChapters: [],
         myReactions: {},
         myCommentReactions: {},
+        myRatings: {},
         activeFilter: 'Все',
         adminMode: false
       };
@@ -3718,6 +3919,16 @@
           </nav>
 
           <section class="chapter-social" id="chapter-social">
+            <div class="chapter-rating-card squircle-md" id="chapter-rating-card">
+              <div class="rating-head">
+                <span class="rating-title">Как бы вы оценили эту главу?</span>
+                <span class="rating-summary" id="rating-summary">0–10</span>
+              </div>
+              <div class="rating-scale" id="rating-scale">
+                ${Array.from({ length: 11 }, (_, n) => `<button class="rating-num-btn" type="button" data-rate="${n}">${n}</button>`).join('')}
+              </div>
+            </div>
+
             <div class="reactions-row" id="reactions-row">${reactionsHtml}</div>
 
             <div class="comments-top">
@@ -3733,8 +3944,16 @@
               <button type="button" class="author-inline-save" id="author-inline-save">Готово</button>
             </div>
 
+            <div class="reply-banner" id="reply-banner">
+              <div class="reply-banner-body">
+                <div class="reply-banner-author" id="reply-banner-author"></div>
+                <div class="reply-banner-text" id="reply-banner-text"></div>
+              </div>
+              <button type="button" class="reply-banner-close" id="reply-banner-close" aria-label="Отменить ответ">✕</button>
+            </div>
+
             <form class="quick-comment-bar" id="comment-form">
-              <textarea class="quick-comment-input" id="comment-text" rows="1" placeholder="Написать мысль…" maxlength="800"></textarea>
+              <textarea class="quick-comment-input" id="comment-text" rows="1" placeholder="Написать сообщение…" maxlength="800"></textarea>
               <button type="submit" class="quick-send-btn" id="comment-submit" disabled aria-label="Отправить">${ICONS.send}</button>
             </form>
 
@@ -4015,9 +4234,13 @@
       setTimeout(() => fl.remove(), 900);
     }
 
+    const GUEST_AVATAR_SVG = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>`;
+
     function initChapterSocial(bookId, chapterId, isMounted) {
       const commentsPath = `/comments/${bookId}/${chapterId}`;
       const reactionsPath = `/reactions/${bookId}/${chapterId}`;
+      const ratingsPath = `/ratings/${bookId}/${chapterId}`;
+      const ratingLocalKey = `${bookId}::${chapterId}`;
 
       const countEl = document.getElementById('comments-count');
       const listEl = document.getElementById('comments-list');
@@ -4030,6 +4253,77 @@
       const authorEditRow = document.getElementById('author-inline-edit');
       const authorInput = document.getElementById('author-inline-input');
       const authorSaveBtn = document.getElementById('author-inline-save');
+
+      const replyBanner = document.getElementById('reply-banner');
+      const replyBannerAuthor = document.getElementById('reply-banner-author');
+      const replyBannerText = document.getElementById('reply-banner-text');
+      const replyBannerClose = document.getElementById('reply-banner-close');
+
+      const ratingSummaryEl = document.getElementById('rating-summary');
+      const ratingBtns = Array.from(document.querySelectorAll('#rating-scale .rating-num-btn'));
+
+      if (!state.myRatings) state.myRatings = {};
+      let ratingsMap = {};
+      let activeReply = null;
+
+      function clearReply() {
+        activeReply = null;
+        replyBanner.classList.remove('open');
+      }
+      replyBannerClose.addEventListener('click', clearReply);
+
+      function renderRatingUI() {
+        const myVal = state.myRatings[ratingLocalKey];
+        ratingBtns.forEach((btn) => {
+          const n = Number(btn.dataset.rate);
+          btn.classList.toggle('active', myVal !== undefined && Number(myVal) === n);
+        });
+        const vals = Object.values(ratingsMap)
+          .map((v) => Number(v))
+          .filter((v) => !Number.isNaN(v) && v >= 0 && v <= 10);
+        if (vals.length > 0) {
+          const avg = (vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(1);
+          ratingSummaryEl.innerHTML = `★ <strong>${avg}</strong>/10 · ${vals.length}`;
+        } else if (myVal !== undefined) {
+          ratingSummaryEl.innerHTML = `★ <strong>${Number(myVal).toFixed(1)}</strong>/10 · 1`;
+        } else {
+          ratingSummaryEl.textContent = '0–10';
+        }
+      }
+
+      async function loadRatings() {
+        renderRatingUI();
+        try {
+          const data = (await fbRequest(ratingsPath)) || {};
+          if (!isMounted()) return;
+          ratingsMap = data;
+          if (data[state.clientId] !== undefined && state.myRatings[ratingLocalKey] === undefined) {
+            state.myRatings[ratingLocalKey] = Number(data[state.clientId]);
+            saveState();
+          }
+          renderRatingUI();
+        } catch (e) {}
+      }
+
+      ratingBtns.forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const score = Number(btn.dataset.rate);
+          state.myRatings[ratingLocalKey] = score;
+          ratingsMap[state.clientId] = score;
+          saveState();
+          renderRatingUI();
+          if (navigator.vibrate) try { navigator.vibrate(14); } catch (e) {}
+          showToast(`Оценка ${score}/10 сохранена`);
+          try {
+            await fbRequest(`${ratingsPath}/${state.clientId}`, {
+              method: 'PUT',
+              body: JSON.stringify(score)
+            });
+          } catch (e) {
+            showToast('Офлайн — оценка сохранена локально');
+          }
+        });
+      });
 
       authorBtn.addEventListener('click', () => {
         authorEditRow.classList.toggle('open');
@@ -4102,20 +4396,55 @@
         });
       });
 
-      // Comments + per-comment reactions
+      // Messenger-style Comments + Reply + 8-Emoji Reaction Picker
       let commentsItems = [];
+
+      async function toggleCommentReaction(cKey, rKey, rCode, anchorEl) {
+        if (!cKey) return;
+        const item = commentsItems.find((x) => x.key === cKey);
+        if (!item) return;
+        if (!item.reactions) item.reactions = {};
+
+        const localKey = `${cKey}::${rKey}`;
+        const wasActive = !!state.myCommentReactions[localKey];
+        state.myCommentReactions[localKey] = !wasActive;
+        saveState();
+
+        const nextCnt = Math.max(0, Number(item.reactions[rKey] || 0) + (wasActive ? -1 : 1));
+        item.reactions[rKey] = nextCnt;
+
+        if (!wasActive && anchorEl) spawnFloatingTwemoji(anchorEl, rCode);
+        renderCommentsList();
+
+        try {
+          await fbRequest(`${commentsPath}/${cKey}/reactions`, {
+            method: 'PATCH',
+            body: JSON.stringify({ [rKey]: nextCnt })
+          });
+        } catch (e) {
+          showToast('Офлайн — реакция не сохранена');
+        }
+      }
 
       function renderCommentsList() {
         countEl.textContent = commentsItems.length ? `· ${commentsItems.length}` : '';
         if (!commentsItems.length) {
-          listEl.innerHTML = `<div class="comments-empty">Пока тихо — напишите первую мысль</div>`;
+          listEl.innerHTML = `<div class="comments-empty">Пока тихо — напишите первое сообщение</div>`;
           return;
         }
         listEl.innerHTML = commentsItems
           .map((item, idx) => {
             const isOwn = item.clientId && item.clientId === state.clientId;
             const cReacts = item.reactions || {};
-            const cReactsHtml = COMMENT_REACTIONS.map((cr) => {
+
+            // Show active/non-zero reaction pills + compact '+' picker for all 8 emojis
+            const visibleReacts = COMMENT_REACTIONS.filter((cr) => {
+              const localKey = `${item.key || idx}::${cr.key}`;
+              const cnt = Math.max(0, Number(cReacts[cr.key] || 0));
+              return cnt > 0 || !!state.myCommentReactions[localKey];
+            });
+
+            const pillsHtml = visibleReacts.map((cr) => {
               const localKey = `${item.key || idx}::${cr.key}`;
               const active = state.myCommentReactions[localKey] ? ' active' : '';
               const cnt = Math.max(0, Number(cReacts[cr.key] || 0));
@@ -4127,68 +4456,116 @@
               `;
             }).join('');
 
-            return `
-              <div class="comment-card squircle-md" style="--ci:${idx}" data-card-key="${escapeHtml(item.key || '')}">
-                <div class="comment-meta">
-                  <span class="comment-author">${escapeHtml(item.author || 'Гость')}</span>
-                  <div class="comment-meta-right">
-                    <span class="comment-time">${escapeHtml(formatRelativeTime(item.createdAt))}</span>
-                    ${isOwn && item.key ? `<button class="comment-delete" data-del-key="${escapeHtml(item.key)}">Удалить</button>` : ''}
-                  </div>
+            const pickerHtml = COMMENT_REACTIONS.map((cr) => {
+              const localKey = `${item.key || idx}::${cr.key}`;
+              const active = state.myCommentReactions[localKey] ? ' active' : '';
+              return `
+                <button class="c-picker-item${active}" type="button" data-ckey="${escapeHtml(item.key || '')}" data-rkey="${cr.key}" data-rcode="${cr.code}" aria-label="${cr.emoji}">
+                  ${twemojiImg(cr.code, cr.emoji)}
+                </button>
+              `;
+            }).join('');
+
+            const replyQuoteHtml = item.replyTo
+              ? `
+                <div class="comment-reply-quote" data-jump-key="${escapeHtml(item.replyTo.key || '')}">
+                  <div class="comment-reply-quote-author">${escapeHtml(item.replyTo.author || 'Гость')}</div>
+                  <div class="comment-reply-quote-text">${escapeHtml(item.replyTo.snippet || '')}</div>
                 </div>
-                <div class="comment-text">${escapeHtml(item.text || '')}</div>
-                ${item.key ? `<div class="comment-reactions">${cReactsHtml}</div>` : ''}
+              `
+              : '';
+
+            return `
+              <div class="comment-card${isOwn ? ' is-own' : ''}" style="--ci:${idx}" data-card-key="${escapeHtml(item.key || '')}">
+                <div class="comment-avatar" aria-hidden="true">${GUEST_AVATAR_SVG}</div>
+                <div class="comment-bubble">
+                  <div class="comment-meta">
+                    <span class="comment-author">${escapeHtml(item.author || 'Гость')}</span>
+                    <div class="comment-meta-right">
+                      <span class="comment-time">${escapeHtml(formatRelativeTime(item.createdAt))}</span>
+                      ${item.key ? `<button class="comment-action-btn" type="button" data-reply-key="${escapeHtml(item.key)}">Ответить</button>` : ''}
+                      ${isOwn && item.key ? `<button class="comment-action-btn comment-delete" type="button" data-del-key="${escapeHtml(item.key)}">Удалить</button>` : ''}
+                    </div>
+                  </div>
+                  ${replyQuoteHtml}
+                  <div class="comment-text">${escapeHtml(item.text || '')}</div>
+                  ${item.key ? `
+                    <div class="comment-reactions">
+                      ${pillsHtml}
+                      <button class="c-react-add" type="button" data-picker-toggle="${escapeHtml(item.key)}" aria-label="Добавить реакцию">+</button>
+                      <div class="c-react-picker" data-picker-for="${escapeHtml(item.key)}">${pickerHtml}</div>
+                    </div>
+                  ` : ''}
+                </div>
               </div>
             `;
           })
           .join('');
 
-        // Bind per-comment reaction toggles
+        // Toggle reaction from existing pill
         listEl.querySelectorAll('.c-react-btn').forEach((btn) => {
-          btn.addEventListener('click', async () => {
-            const cKey = btn.dataset.ckey;
-            const rKey = btn.dataset.rkey;
-            const rCode = btn.dataset.rcode;
-            if (!cKey) return;
+          btn.addEventListener('click', () => {
+            toggleCommentReaction(btn.dataset.ckey, btn.dataset.rkey, btn.dataset.rcode, btn);
+          });
+        });
 
-            const item = commentsItems.find((x) => x.key === cKey);
-            if (!item) return;
-            if (!item.reactions) item.reactions = {};
-
-            const localKey = `${cKey}::${rKey}`;
-            const wasActive = !!state.myCommentReactions[localKey];
-            state.myCommentReactions[localKey] = !wasActive;
-            saveState();
-
-            const nextCnt = Math.max(0, Number(item.reactions[rKey] || 0) + (wasActive ? -1 : 1));
-            item.reactions[rKey] = nextCnt;
-
-            btn.classList.toggle('active', !wasActive);
-            btn.classList.remove('pop');
-            void btn.offsetWidth;
-            btn.classList.add('pop');
-            if (!wasActive) spawnFloatingTwemoji(btn, rCode);
-
-            const existingSpan = btn.querySelector('span');
-            if (nextCnt > 0) {
-              if (existingSpan) existingSpan.textContent = nextCnt;
-              else btn.insertAdjacentHTML('beforeend', `<span>${nextCnt}</span>`);
-            } else if (existingSpan) {
-              existingSpan.remove();
-            }
-
-            try {
-              await fbRequest(`${commentsPath}/${cKey}/reactions`, {
-                method: 'PATCH',
-                body: JSON.stringify({ [rKey]: nextCnt })
-              });
-            } catch (e) {
-              showToast('Офлайн — реакция не сохранена');
+        // Toggle '+' emoji picker tray
+        listEl.querySelectorAll('[data-picker-toggle]').forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const key = btn.dataset.pickerToggle;
+            const picker = listEl.querySelector(`[data-picker-for="${CSS.escape(key)}"]`);
+            if (!picker) return;
+            const isOpen = picker.classList.contains('open');
+            listEl.querySelectorAll('.c-react-picker.open').forEach((p) => p.classList.remove('open'));
+            listEl.querySelectorAll('.c-react-add.open').forEach((b) => b.classList.remove('open'));
+            if (!isOpen) {
+              picker.classList.add('open');
+              btn.classList.add('open');
             }
           });
         });
 
-        // Bind animated delete
+        // Pick emoji from tray
+        listEl.querySelectorAll('.c-picker-item').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            toggleCommentReaction(btn.dataset.ckey, btn.dataset.rkey, btn.dataset.rcode, btn);
+          });
+        });
+
+        // Reply button
+        listEl.querySelectorAll('[data-reply-key]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.dataset.replyKey;
+            const target = commentsItems.find((x) => x.key === key);
+            if (!target) return;
+            activeReply = {
+              key: target.key,
+              author: target.author || 'Гость',
+              snippet: (target.text || '').slice(0, 90)
+            };
+            replyBannerAuthor.textContent = `Ответ · ${activeReply.author}`;
+            replyBannerText.textContent = activeReply.snippet;
+            replyBanner.classList.add('open');
+            textInput.focus();
+            formEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          });
+        });
+
+        // Click quoted reply -> jump & highlight original comment
+        listEl.querySelectorAll('[data-jump-key]').forEach((quote) => {
+          quote.addEventListener('click', () => {
+            const key = quote.dataset.jumpKey;
+            if (!key) return;
+            const targetCard = listEl.querySelector(`[data-card-key="${CSS.escape(key)}"]`);
+            if (!targetCard) return;
+            targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            targetCard.classList.add('flash-highlight');
+            setTimeout(() => targetCard.classList.remove('flash-highlight'), 1200);
+          });
+        });
+
+        // Animated delete
         listEl.querySelectorAll('[data-del-key]').forEach((delBtn) => {
           delBtn.addEventListener('click', async () => {
             const key = delBtn.dataset.delKey;
@@ -4235,6 +4612,7 @@
         if (cmd === 'админка' || cmd === '/админ') {
           textInput.value = '';
           syncSendState();
+          clearReply();
           state.adminMode = !state.adminMode;
           saveState();
           triggerFx('focus-acid');
@@ -4244,22 +4622,34 @@
         }
 
         const author = state.authorName || 'Гость';
+        const replyPayload = activeReply ? { ...activeReply } : null;
 
-        const tempItem = { key: null, author, text, createdAt: Date.now(), clientId: state.clientId, reactions: {} };
+        const tempItem = {
+          key: null,
+          author,
+          text,
+          createdAt: Date.now(),
+          clientId: state.clientId,
+          reactions: {},
+          ...(replyPayload ? { replyTo: replyPayload } : {})
+        };
         commentsItems = [tempItem, ...commentsItems];
         renderCommentsList();
         textInput.value = '';
         syncSendState();
+        clearReply();
 
         try {
+          const payload = {
+            author,
+            text,
+            createdAt: tempItem.createdAt,
+            clientId: state.clientId,
+            ...(replyPayload ? { replyTo: replyPayload } : {})
+          };
           const res = await fbRequest(commentsPath, {
             method: 'POST',
-            body: JSON.stringify({
-              author,
-              text,
-              createdAt: tempItem.createdAt,
-              clientId: state.clientId
-            })
+            body: JSON.stringify(payload)
           });
           if (res && res.name) {
             tempItem.key = res.name;
@@ -4272,6 +4662,7 @@
         }
       });
 
+      loadRatings();
       loadReactions();
       loadComments();
     }
