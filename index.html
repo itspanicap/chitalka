@@ -5,25 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#000000" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="ЛУЧ" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Читалка — тихие истории</title>
+  <title>ЛУЧ — тихие истории</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='124' fill='%23070709'/%3E%3Cpath d='M138 148c0-13.255 10.745-24 24-24h40c30 0 54 24 54 54v206c0-22-18-40-40-40h-54c-13.255 0-24-10.745-24-24V148z' fill='%23C6FF00'/%3E%3Cpath d='M374 148c0-13.255-10.745-24-24-24h-40c-30 0-54 24-54 54v206c0-22 18-40 40-40h54c13.255 0 24-10.745 24-24V148z' fill='%23fff' fill-opacity='.18'/%3E%3Ccircle cx='332' cy='196' r='22' fill='%23C6FF00'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;1,400&family=Onest:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #000000;
-      --surface-1: #0c0c0f;
-      --surface-2: #16161c;
-      --surface-3: #22222b;
-      --glass: rgba(16, 16, 20, 0.74);
-      --text-primary: #f5f5fa;
+      --surface-1: #0b0b0e;
+      --surface-2: #14141a;
+      --surface-3: #1f1f27;
+      --glass: rgba(14, 14, 18, 0.78);
+      --text-primary: #f6f6fa;
       --text-reading: #e4e4ee;
-      --text-secondary: #9293a2;
-      --text-muted: #555664;
-      --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.16);
-      --accent-glow: rgba(56, 189, 248, 0.34);
+      --text-secondary: #8e909f;
+      --text-muted: #525463;
+      --accent: #C6FF00;
+      --accent-ink: #050507;
+      --accent-soft: rgba(198, 255, 0, 0.14);
+      --accent-glow: rgba(198, 255, 0, 0.34);
       --font-ui: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       --font-serif: 'Lora', Georgia, serif;
       --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
@@ -31,7 +35,7 @@
       --reader-line: 1.74;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
-      --squircle-lg: 30px;
+      --squircle-lg: 32px;
       --squircle-md: 22px;
       --squircle-sm: 16px;
       --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
@@ -71,11 +75,11 @@
       cursor: pointer;
       outline: none;
       user-select: none;
-      transition: transform 0.22s var(--ease-spring), background 0.22s ease, opacity 0.22s ease, color 0.22s ease;
+      transition: transform 0.24s var(--ease-spring), background 0.22s ease, opacity 0.22s ease, color 0.22s ease, box-shadow 0.25s ease;
     }
 
     button:active {
-      transform: scale(0.96);
+      transform: scale(0.955);
     }
 
     /* Squircle Geometry */
@@ -84,7 +88,6 @@
     .squircle-sm { border-radius: var(--squircle-sm); corner-shape: squircle; }
     .squircle-icon { clip-path: url(#squircle-clip); }
 
-    /* Twemoji Icon */
     .twemoji {
       width: 18px;
       height: 18px;
@@ -94,12 +97,28 @@
       user-select: none;
     }
 
-    /* Universal Staggered Spring Reveal */
+    /* Route Transition & Staggered Spring Reveal */
+    #app {
+      position: relative;
+      z-index: 2;
+      max-width: 680px;
+      margin: 0 auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+      transition: opacity 0.22s ease, transform 0.22s var(--ease-spring), filter 0.22s ease;
+    }
+
+    #app.route-leaving {
+      opacity: 0;
+      transform: scale(0.985);
+      filter: blur(4px);
+    }
+
     .stagger {
       opacity: 0;
-      transform: translateY(18px) scale(0.985);
-      animation: springRise 0.62s var(--ease-spring) forwards;
-      animation-delay: calc(var(--i, 0) * 55ms);
+      transform: translateY(20px) scale(0.98);
+      animation: springRise 0.66s var(--ease-spring) forwards;
+      animation-delay: calc(var(--i, 0) * 52ms);
     }
 
     body.no-fx .stagger {
@@ -128,15 +147,19 @@
     }
 
     #ambient-layer.active { opacity: 1; }
+    #ambient-layer.mood-acid {
+      background:
+        radial-gradient(ellipse 85% 40% at 50% -10%, rgba(198, 255, 0, 0.12), transparent 68%);
+    }
     #ambient-layer.mood-cyan {
       background:
         radial-gradient(ellipse 90% 45% at 50% -6%, rgba(56, 189, 248, 0.22), transparent 68%),
-        radial-gradient(circle at 85% 92%, rgba(14, 165, 233, 0.1), transparent 52%);
+        radial-gradient(circle at 85% 92%, rgba(198, 255, 0, 0.06), transparent 52%);
     }
     #ambient-layer.mood-amber {
       background:
         radial-gradient(ellipse 90% 45% at 50% -6%, rgba(245, 158, 11, 0.22), transparent 68%),
-        radial-gradient(circle at 14% 90%, rgba(217, 119, 6, 0.11), transparent 52%);
+        radial-gradient(circle at 14% 90%, rgba(217, 119, 6, 0.1), transparent 52%);
     }
     #ambient-layer.mood-crimson {
       background:
@@ -144,7 +167,7 @@
         radial-gradient(ellipse 70% 35% at 50% 100%, rgba(185, 28, 28, 0.14), transparent 65%);
     }
     #ambient-layer.mood-void {
-      background: radial-gradient(ellipse 80% 40% at 50% 0%, rgba(255, 255, 255, 0.05), transparent 70%);
+      background: radial-gradient(ellipse 80% 40% at 50% 0%, rgba(198, 255, 0, 0.08), transparent 70%);
     }
 
     /* Volumetric Rolling Fog */
@@ -157,7 +180,6 @@
       transition: opacity 2.4s cubic-bezier(0.22, 1, 0.36, 1);
       overflow: hidden;
     }
-
     #fog-layer.active { opacity: 1; }
 
     .fog-bank {
@@ -170,12 +192,10 @@
       border-radius: 50%;
       will-change: transform;
     }
-
     .fog-bank.bank-1 {
       background: radial-gradient(ellipse at 35% 60%, rgba(226, 232, 240, 0.15), rgba(148, 163, 184, 0.05) 55%, transparent 75%);
       animation: fogDrift1 18s ease-in-out infinite alternate;
     }
-
     .fog-bank.bank-2 {
       height: 46vh;
       top: -14vh;
@@ -183,26 +203,23 @@
       background: radial-gradient(ellipse at 65% 40%, rgba(253, 224, 171, 0.12), rgba(245, 158, 11, 0.03) 50%, transparent 72%);
       animation: fogDrift2 21s ease-in-out infinite alternate;
     }
-
     #fog-layer.fog-cyan .fog-bank.bank-1 {
       background: radial-gradient(ellipse at 35% 60%, rgba(56, 189, 248, 0.15), rgba(14, 165, 233, 0.04) 55%, transparent 75%);
     }
-
     #fog-layer.fog-cyan .fog-bank.bank-2 {
-      background: radial-gradient(ellipse at 65% 40%, rgba(125, 211, 252, 0.11), transparent 70%);
+      background: radial-gradient(ellipse at 65% 40%, rgba(198, 255, 0, 0.08), transparent 70%);
     }
 
     @keyframes fogDrift1 {
       0% { transform: translate3d(-9%, 0, 0) scale(1); }
       100% { transform: translate3d(15%, -4%, 0) scale(1.12); }
     }
-
     @keyframes fogDrift2 {
       0% { transform: translate3d(11%, 0, 0) scale(1.06); }
       100% { transform: translate3d(-12%, 6%, 0) scale(0.96); }
     }
 
-    /* Underwater Caustics Shimmer (replaces cheap shockwaves!) */
+    /* Underwater Caustics Shimmer */
     #caustics-layer {
       position: fixed;
       top: 0;
@@ -215,16 +232,14 @@
       transition: opacity 1.8s ease;
       background:
         radial-gradient(ellipse 60% 35% at 30% 0%, rgba(56, 189, 248, 0.22), transparent 70%),
-        radial-gradient(ellipse 50% 40% at 75% 5%, rgba(34, 211, 238, 0.18), transparent 72%);
-      filter: blur(26px);
+        radial-gradient(ellipse 50% 40% at 75% 5%, rgba(198, 255, 0, 0.12), transparent 72%);
+      filter: blur(28px);
       will-change: transform, opacity;
     }
-
     #caustics-layer.active {
       opacity: 1;
       animation: causticWave 5.5s ease-in-out infinite alternate;
     }
-
     #caustics-layer.amber {
       background:
         radial-gradient(ellipse 60% 35% at 30% 0%, rgba(251, 191, 36, 0.22), transparent 70%),
@@ -246,9 +261,7 @@
       opacity: 0;
       overflow: hidden;
     }
-
     #light-sweep.playing { opacity: 1; }
-
     #light-sweep::before {
       content: '';
       position: absolute;
@@ -260,7 +273,6 @@
       transform: skewX(-18deg);
       filter: blur(22px);
     }
-
     #light-sweep.playing::before {
       animation: windowSweep 2.1s cubic-bezier(0.4, 0, 0.2, 1) 2;
     }
@@ -283,10 +295,9 @@
       opacity: 0;
       transition: opacity 1.6s ease;
     }
-
     #particles-canvas.active { opacity: 0.85; }
 
-    /* Subtle Focus Vignette / Flicker / Blackout Overlay */
+    /* Focus Vignette / Flicker / Blackout Overlay */
     #fx-overlay {
       position: fixed;
       inset: 0;
@@ -294,21 +305,15 @@
       z-index: 50;
       opacity: 0;
     }
-
-    #fx-overlay.fx-focus-cyan {
-      background: radial-gradient(circle at 50% 45%, transparent 35%, rgba(14, 165, 233, 0.14) 85%, rgba(0, 0, 0, 0.65) 100%);
+    #fx-overlay.fx-focus-acid {
+      background: radial-gradient(circle at 50% 45%, transparent 36%, rgba(198, 255, 0, 0.12) 86%, rgba(0, 0, 0, 0.7) 100%);
       animation: focusBreathe 3.2s ease-in-out forwards;
     }
-
     #fx-overlay.fx-focus-amber {
-      background: radial-gradient(circle at 50% 45%, transparent 35%, rgba(245, 158, 11, 0.14) 85%, rgba(0, 0, 0, 0.65) 100%);
+      background: radial-gradient(circle at 50% 45%, transparent 36%, rgba(245, 158, 11, 0.14) 86%, rgba(0, 0, 0, 0.7) 100%);
       animation: focusBreathe 3.2s ease-in-out forwards;
     }
-
-    #fx-overlay.fx-flicker {
-      animation: powerFlicker 1.05s steps(1, end) forwards;
-    }
-
+    #fx-overlay.fx-flicker { animation: powerFlicker 1.05s steps(1, end) forwards; }
     #fx-overlay.fx-blackout {
       background: radial-gradient(circle at 50% 48%, transparent 16%, rgba(0, 0, 0, 0.92) 70%);
       animation: blackoutHold 4.2s ease-in-out forwards;
@@ -319,7 +324,6 @@
       35% { opacity: 1; }
       100% { opacity: 0; }
     }
-
     @keyframes powerFlicker {
       0% { opacity: 0; background: #000; }
       12% { opacity: 0.95; background: #000; }
@@ -330,7 +334,6 @@
       74% { opacity: 0.15; background: rgba(239, 68, 68, 0.1); }
       100% { opacity: 0; background: transparent; }
     }
-
     @keyframes blackoutHold {
       0% { opacity: 0; }
       15% { opacity: 1; }
@@ -338,10 +341,7 @@
       100% { opacity: 0; }
     }
 
-    .fx-shake {
-      animation: microShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-    }
-
+    .fx-shake { animation: microShake 0.48s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
     @keyframes microShake {
       0%, 100% { transform: translate3d(0, 0, 0); }
       18% { transform: translate3d(-3.5px, 1px, 0); }
@@ -350,7 +350,7 @@
       72% { transform: translate3d(2px, -1px, 0); }
     }
 
-    /* Hairline Reading Progress Bar */
+    /* Hairline Acid-Green Reading Progress Bar */
     #reading-progress-track {
       position: fixed;
       top: 0;
@@ -362,32 +362,20 @@
       opacity: 0;
       transition: opacity 0.35s ease;
     }
-
     #reading-progress-track.visible { opacity: 1; }
-
     #reading-progress-bar {
       height: 100%;
       width: 0%;
       background: var(--accent);
-      box-shadow: 0 0 12px var(--accent);
+      box-shadow: 0 0 14px var(--accent);
       transition: width 0.14s linear;
     }
 
-    /* Main Container */
-    #app {
-      position: relative;
-      z-index: 2;
-      max-width: 680px;
-      margin: 0 auto;
-      min-height: 100vh;
-      min-height: 100dvh;
-    }
-
     /* =====================================================================
-       HOME VIEW — EDITORIAL OLED CINEMA
+       HOME VIEW — FLAGSHIP ACID-OLED EDITORIAL
        ===================================================================== */
     .home-wrap {
-      padding: calc(22px + var(--safe-top)) 18px calc(68px + var(--safe-bottom));
+      padding: calc(20px + var(--safe-top)) 18px calc(72px + var(--safe-bottom));
     }
 
     .home-top {
@@ -395,50 +383,77 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 24px;
-      padding: 0 4px;
+      padding: 0 2px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+
+    .app-icon-mark {
+      width: 44px;
+      height: 44px;
+      background: #0d0d11;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 8px 24px rgba(198, 255, 0, 0.14);
+    }
+
+    .brand-name-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .brand-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    .brand-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      animation: orbBreath 2.4s ease-in-out infinite;
     }
 
     .home-greeting {
       font-size: 12px;
       font-weight: 500;
       color: var(--text-muted);
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      margin-bottom: 4px;
+      margin-top: 4px;
     }
 
-    .brand-title {
-      font-size: 29px;
-      font-weight: 600;
-      letter-spacing: -0.03em;
-      color: #ffffff;
-      line-height: 1.05;
-    }
-
-    .home-pill-stat {
+    .progress-pill {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 8px 14px;
-      background: var(--surface-1);
+      gap: 9px;
+      padding: 7px 13px 7px 9px;
       border-radius: 99px;
+      background: var(--surface-1);
       font-size: 12.5px;
       font-weight: 500;
       color: var(--text-secondary);
     }
 
-    .live-orb {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 10px var(--accent);
-      animation: orbBreath 2.6s ease-in-out infinite;
+    .ring-mini {
+      width: 22px;
+      height: 22px;
+      transform: rotate(-90deg);
     }
 
     @keyframes orbBreath {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.4; transform: scale(0.75); }
+      50% { opacity: 0.42; transform: scale(0.75); }
     }
 
     /* New Update Alert */
@@ -449,11 +464,10 @@
       gap: 12px;
       width: 100%;
       padding: 14px 16px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(12, 12, 15, 0.96));
+      background: linear-gradient(135deg, rgba(198, 255, 0, 0.14), rgba(12, 12, 16, 0.96));
       margin-bottom: 18px;
       text-align: left;
     }
-
     .new-alert-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .new-alert-title { font-size: 14px; font-weight: 600; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .new-alert-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
@@ -462,10 +476,10 @@
     .hero-card {
       position: relative;
       width: 100%;
-      min-height: 375px;
+      min-height: 390px;
       overflow: hidden;
       background: var(--surface-1);
-      margin-bottom: 30px;
+      margin-bottom: 28px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -481,24 +495,24 @@
       height: 100%;
       object-fit: cover;
       object-position: center 35%;
-      transition: transform 0.95s var(--ease-spring);
+      transition: transform 1s var(--ease-spring);
     }
 
     .hero-scrim {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0%, rgba(0, 0, 0, 0.08) 38%, rgba(0, 0, 0, 0.84) 76%, #050507 100%);
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.06) 36%, rgba(0, 0, 0, 0.85) 75%, #060608 100%);
     }
 
     .hero-glow {
       position: absolute;
-      bottom: -32px;
+      bottom: -36px;
       left: 50%;
       transform: translateX(-50%);
-      width: 82%;
+      width: 80%;
       height: 110px;
-      background: radial-gradient(ellipse, var(--hero-accent, rgba(56, 189, 248, 0.34)), transparent 70%);
-      filter: blur(28px);
+      background: radial-gradient(ellipse, rgba(198, 255, 0, 0.24), transparent 72%);
+      filter: blur(30px);
       pointer-events: none;
     }
 
@@ -517,20 +531,19 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 12px;
+      padding: 7px 13px;
       border-radius: 99px;
-      background: rgba(0, 0, 0, 0.56);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       font-size: 11.5px;
       font-weight: 500;
       color: #f4f4f8;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.015em;
     }
 
     .glass-pill.accent {
-      background: rgba(0, 0, 0, 0.64);
-      color: var(--hero-color, #38bdf8);
+      color: var(--accent);
     }
 
     .hero-body {
@@ -540,10 +553,10 @@
     }
 
     .hero-title {
-      font-size: 29px;
+      font-size: 31px;
       font-weight: 600;
       letter-spacing: -0.03em;
-      line-height: 1.12;
+      line-height: 1.1;
       color: #ffffff;
       margin-bottom: 8px;
     }
@@ -551,8 +564,8 @@
     .hero-desc {
       font-size: 14px;
       line-height: 1.5;
-      color: rgba(240, 240, 248, 0.82);
-      margin-bottom: 18px;
+      color: rgba(242, 242, 250, 0.82);
+      margin-bottom: 20px;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -563,36 +576,44 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
     }
 
     .hero-cta-pill {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 12px 20px;
+      padding: 13px 22px;
       border-radius: 99px;
-      background: #ffffff;
-      color: #000000;
+      background: var(--accent);
+      color: var(--accent-ink);
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
+      box-shadow: 0 8px 26px rgba(198, 255, 0, 0.25);
     }
 
-    .hero-progress-wrap { flex: 1; max-width: 150px; text-align: right; }
+    .hero-progress-wrap { flex: 1; max-width: 155px; text-align: right; }
     .hero-progress-label { font-size: 11.5px; color: var(--text-secondary); margin-bottom: 6px; }
     .hero-progress-bar { height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
-    .hero-progress-fill { height: 100%; border-radius: 99px; background: var(--hero-color, #38bdf8); transition: width 0.6s var(--ease-spring); }
+    .hero-progress-fill { height: 100%; border-radius: 99px; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
 
     /* Filter Chips */
     .filter-row {
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 10px;
+    }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
       gap: 8px;
-      margin-bottom: 18px;
       overflow-x: auto;
       scrollbar-width: none;
     }
-    .filter-row::-webkit-scrollbar { display: none; }
+    .filter-pills::-webkit-scrollbar { display: none; }
 
     .filter-chip {
       padding: 8px 16px;
@@ -603,9 +624,8 @@
       font-weight: 500;
       white-space: nowrap;
     }
-
-    .filter-chip:hover { background: var(--surface-2); color: #fff; }
-    .filter-chip.active { background: #ffffff; color: #000000; }
+    .filter-chip:hover { background: var(--surface-2); color: #ffffff; }
+    .filter-chip.active { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
 
     /* Story Grid */
     .story-grid {
@@ -613,7 +633,6 @@
       grid-template-columns: 1fr;
       gap: 18px;
     }
-
     @media (min-width: 520px) {
       .story-grid { grid-template-columns: 1fr 1fr; }
     }
@@ -626,8 +645,7 @@
       overflow: hidden;
       text-align: left;
     }
-
-    .book-tile:hover { background: var(--surface-2); transform: translateY(-2px); }
+    .book-tile:hover { background: var(--surface-2); transform: translateY(-3px); }
 
     .book-tile-cover {
       position: relative;
@@ -636,21 +654,19 @@
       overflow: hidden;
       background: #000;
     }
-
     .book-tile-cover img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
-      transition: transform 0.75s var(--ease-spring);
+      transition: transform 0.8s var(--ease-spring);
     }
-
     .book-tile:hover .book-tile-cover img { transform: scale(1.06); }
 
     .book-tile-fade {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, transparent 40%, #0c0c0f 100%);
+      background: linear-gradient(180deg, transparent 42%, #0b0b0e 100%);
     }
 
     .book-tile-badges { position: absolute; top: 12px; left: 12px; display: flex; gap: 6px; }
@@ -662,8 +678,20 @@
       flex: 1;
     }
 
-    .book-tile-genre { font-size: 11.5px; font-weight: 500; color: var(--tile-accent, var(--text-secondary)); margin-bottom: 5px; }
-    .book-tile-title { font-size: 20px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; color: #ffffff; margin-bottom: 8px; }
+    .book-tile-genre {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 5px;
+    }
+    .book-tile-title {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
     .book-tile-syn {
       font-size: 13.5px;
       line-height: 1.5;
@@ -676,25 +704,35 @@
       flex: 1;
     }
 
-    .book-tile-foot { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-muted); }
+    .book-tile-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .meta-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
     .tile-prog { display: flex; align-items: center; gap: 7px; color: var(--text-secondary); }
     .tile-bar { width: 44px; height: 3.5px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
-    .tile-bar span { display: block; height: 100%; border-radius: 99px; }
+    .tile-bar span { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
 
     /* =====================================================================
        BOOK DETAIL VIEW
        ===================================================================== */
-    .book-detail-wrap { padding-bottom: calc(64px + var(--safe-bottom)); }
+    .book-detail-wrap { padding-bottom: calc(68px + var(--safe-bottom)); }
 
     .book-hero {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 10;
-      max-height: 370px;
+      max-height: 375px;
       overflow: hidden;
       background: #000;
     }
-
     .book-hero img {
       width: 100%;
       height: 100%;
@@ -702,12 +740,10 @@
       display: block;
       animation: heroZoomSettle 1.1s var(--ease-spring) both;
     }
-
     @keyframes heroZoomSettle {
       from { transform: scale(1.08); opacity: 0.6; }
       to { transform: scale(1); opacity: 1; }
     }
-
     .book-hero-fade {
       position: absolute;
       inset: 0;
@@ -724,7 +760,7 @@
       gap: 6px;
       padding: 9px 15px 9px 11px;
       border-radius: 99px;
-      background: rgba(12, 12, 15, 0.68);
+      background: rgba(12, 12, 15, 0.72);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
       font-size: 13.5px;
@@ -740,21 +776,22 @@
     }
 
     .detail-genre { font-size: 12.5px; font-weight: 500; color: var(--accent); margin-bottom: 8px; }
-    .detail-title { font-size: 32px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.12; color: #ffffff; margin-bottom: 12px; }
+    .detail-title { font-size: 33px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.12; color: #ffffff; margin-bottom: 12px; }
     .detail-synopsis { font-size: 15px; line-height: 1.62; color: var(--text-secondary); margin-bottom: 24px; }
 
     .primary-cta {
       width: 100%;
       padding: 16px 20px;
-      background: #ffffff;
-      color: #000000;
+      background: var(--accent);
+      color: var(--accent-ink);
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
       margin-bottom: 34px;
+      box-shadow: 0 10px 30px rgba(198, 255, 0, 0.2);
     }
 
     .section-label {
@@ -779,7 +816,6 @@
       background: var(--surface-1);
       text-align: left;
     }
-
     .chapter-item:hover { background: var(--surface-2); transform: translateX(3px); }
 
     .chapter-item-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
@@ -797,7 +833,6 @@
       color: var(--text-secondary);
       flex-shrink: 0;
     }
-
     .chapter-item.is-completed .chapter-num-badge {
       background: var(--accent-soft);
       color: var(--accent);
@@ -810,7 +845,7 @@
     .chapter-status-pill.reading { color: var(--accent); font-weight: 500; }
 
     /* =====================================================================
-       READER VIEW + FLOATING BOTTOM DOCK
+       READER VIEW + FLOATING BOTTOM DOCK + CHAPTER DRAWER
        ===================================================================== */
     .reader-topbar {
       position: fixed;
@@ -822,12 +857,7 @@
       background: linear-gradient(180deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.65) 70%, transparent 100%);
       transition: transform 0.38s var(--ease-spring), opacity 0.34s ease;
     }
-
-    .reader-topbar.hidden {
-      transform: translateY(-100%);
-      opacity: 0;
-      pointer-events: none;
-    }
+    .reader-topbar.hidden { transform: translateY(-100%); opacity: 0; pointer-events: none; }
 
     .reader-topbar-inner {
       max-width: 660px;
@@ -852,7 +882,6 @@
       font-size: 14px;
       font-weight: 600;
     }
-
     .icon-btn:hover { background: var(--surface-3); }
 
     .reader-header-title { flex: 1; text-align: center; min-width: 0; }
@@ -868,46 +897,45 @@
       z-index: 40;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       padding: 6px 8px;
       border-radius: 99px;
-      background: rgba(18, 18, 22, 0.84);
+      background: rgba(16, 16, 21, 0.86);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
       transition: transform 0.38s var(--ease-spring), opacity 0.32s ease;
     }
-
-    .reader-dock.hidden {
-      transform: translate(-50%, 140%);
-      opacity: 0;
-      pointer-events: none;
-    }
+    .reader-dock.hidden { transform: translate(-50%, 140%); opacity: 0; pointer-events: none; }
 
     .dock-btn {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
       color: var(--text-primary);
     }
-
     .dock-btn:hover { background: var(--surface-3); }
     .dock-btn:disabled { opacity: 0.25; pointer-events: none; }
 
-    .dock-pct {
+    .dock-chapter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 99px;
+      background: var(--surface-2);
       font-family: var(--font-mono);
       font-size: 12px;
-      color: var(--text-secondary);
-      padding: 0 10px;
-      min-width: 50px;
-      text-align: center;
+      color: var(--text-primary);
     }
+    .dock-chapter-pill:hover { background: var(--surface-3); }
+    .dock-pct { color: var(--accent); font-weight: 500; }
 
-    /* Settings Sheet */
-    .settings-backdrop {
+    /* Bottom Sheets (Settings + Chapter Quick-Switcher) */
+    .sheet-backdrop {
       position: fixed;
       inset: 0;
       background: rgba(0, 0, 0, 0.72);
@@ -918,29 +946,31 @@
       pointer-events: none;
       transition: opacity 0.28s ease;
     }
-    .settings-backdrop.open { opacity: 1; pointer-events: auto; }
+    .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
 
-    .settings-sheet {
+    .bottom-sheet {
       position: fixed;
       left: 50%;
       bottom: 0;
       transform: translate(-50%, 100%);
       width: 100%;
       max-width: 520px;
+      max-height: 78vh;
+      overflow-y: auto;
       background: var(--surface-1);
       border-radius: 30px 30px 0 0;
       padding: 16px 22px calc(30px + var(--safe-bottom));
       z-index: 75;
       transition: transform 0.42s var(--ease-spring);
     }
-    .settings-sheet.open { transform: translate(-50%, 0); }
+    .bottom-sheet.open { transform: translate(-50%, 0); }
 
     .sheet-handle { width: 40px; height: 4px; border-radius: 99px; background: var(--surface-3); margin: 0 auto 20px; }
     .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; gap: 12px; }
     .setting-label { font-size: 14.5px; color: var(--text-secondary); }
     .segmented { display: inline-flex; background: var(--surface-2); padding: 4px; border-radius: 16px; gap: 4px; }
     .seg-btn { padding: 8px 13px; border-radius: 12px; font-size: 13px; font-weight: 500; color: var(--text-secondary); }
-    .seg-btn.active { background: var(--surface-3); color: #ffffff; }
+    .seg-btn.active { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
     .toggle-pill { width: 50px; height: 30px; border-radius: 99px; background: var(--surface-3); position: relative; }
     .toggle-pill.on { background: var(--accent); }
     .toggle-knob {
@@ -950,14 +980,15 @@
       width: 24px;
       height: 24px;
       border-radius: 50%;
-      background: #ffffff;
+      background: #070709;
       transition: transform 0.3s var(--ease-bounce);
     }
+    .toggle-pill:not(.on) .toggle-knob { background: #ffffff; }
     .toggle-pill.on .toggle-knob { transform: translateX(20px); }
 
     /* Reader Article */
     .reader-article {
-      padding: calc(92px + var(--safe-top)) 22px calc(108px + var(--safe-bottom));
+      padding: calc(92px + var(--safe-top)) 22px calc(114px + var(--safe-bottom));
       max-width: 640px;
       margin: 0 auto;
     }
@@ -991,25 +1022,16 @@
     .story-body.font-serif { font-family: var(--font-serif); }
     .story-body.font-mono { font-family: var(--font-mono); font-size: calc(var(--reader-size) - 2px); }
 
-    /* Silky Blur-to-Sharp & Spring Scroll Reveal */
     .story-block {
       margin-bottom: 1.38em;
       opacity: 0;
       transform: translateY(18px);
       transition: opacity 0.8s var(--ease-spring), transform 0.8s var(--ease-spring), filter 0.85s ease;
     }
-
     .story-block.story-cinematic,
-    .story-block.story-whisper {
-      filter: blur(5px);
-    }
-
+    .story-block.story-whisper { filter: blur(5px); }
     .story-block.revealed,
-    body.no-fx .story-block {
-      opacity: 1;
-      transform: translateY(0);
-      filter: blur(0);
-    }
+    body.no-fx .story-block { opacity: 1; transform: translateY(0); filter: blur(0); }
 
     .story-paragraph { text-wrap: pretty; }
     .story-dialogue { color: #ffffff; }
@@ -1037,12 +1059,7 @@
     }
 
     /* Live Oscilloscope Block */
-    .story-waveform {
-      background: var(--surface-1);
-      padding: 16px 18px 14px;
-      margin: 2.1em 0;
-      overflow: hidden;
-    }
+    .story-waveform { background: var(--surface-1); padding: 16px 18px 14px; margin: 2.1em 0; overflow: hidden; }
     .waveform-top {
       display: flex;
       align-items: center;
@@ -1068,8 +1085,8 @@
       font-size: 14px;
       line-height: 1.6;
       letter-spacing: 0.05em;
-      color: #e2e8f0;
-      background: rgba(255, 255, 255, 0.035);
+      color: #eef2ff;
+      background: rgba(198, 255, 0, 0.045);
       padding: 20px 18px;
       margin: 2em 0;
       text-align: center;
@@ -1095,7 +1112,7 @@
     .artifact-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 16px; }
     .artifact-cell-label { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; }
     .artifact-cell-val { font-family: var(--font-mono); font-size: 14.5px; font-weight: 500; color: #ffffff; }
-    .artifact-cell-val.warn { color: #fbbf24; }
+    .artifact-cell-val.warn { color: var(--accent); }
 
     /* Interactive Touch Moment Block */
     .story-interact {
@@ -1112,18 +1129,18 @@
       gap: 10px;
       padding: 13px 22px;
       border-radius: 99px;
-      background: var(--accent-soft);
-      color: #ffffff;
-      font-size: 14.5px;
-      font-weight: 500;
-    }
-    .interact-btn:hover { background: var(--accent-glow); transform: scale(1.03); }
-    .interact-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
       background: var(--accent);
-      box-shadow: 0 0 14px var(--accent);
+      color: var(--accent-ink);
+      font-size: 14.5px;
+      font-weight: 700;
+      box-shadow: 0 8px 26px rgba(198, 255, 0, 0.24);
+    }
+    .interact-btn:hover { transform: scale(1.03); }
+    .interact-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-ink);
       animation: orbBreath 1.8s infinite;
     }
     .interact-reveal {
@@ -1182,10 +1199,9 @@
     .ghost-btn:hover { background: var(--surface-2); color: #ffffff; }
 
     /* =====================================================================
-       TWEMOJI REACTIONS & EFFORTLESS COMMENTS
+       TWEMOJI REACTIONS & QUICK COMMENTS
        ===================================================================== */
     .chapter-social { margin-top: 44px; }
-
     .reactions-row { display: flex; align-items: center; gap: 8px; margin-bottom: 30px; flex-wrap: wrap; }
 
     .reaction-btn {
@@ -1199,9 +1215,8 @@
       font-size: 14px;
       color: var(--text-secondary);
     }
-
     .reaction-btn:hover { background: var(--surface-2); }
-    .reaction-btn.active { background: var(--accent-soft); color: #ffffff; }
+    .reaction-btn.active { background: var(--accent-soft); color: var(--accent); }
     .reaction-btn.pop { animation: reactionPop 0.36s var(--ease-bounce); }
 
     @keyframes reactionPop {
@@ -1219,7 +1234,6 @@
       pointer-events: none;
       animation: floatUpFade 0.85s var(--ease-spring) forwards;
     }
-
     @keyframes floatUpFade {
       0% { transform: translate(-50%, 0) scale(0.7); opacity: 1; }
       100% { transform: translate(-50%, -44px) scale(1.25); opacity: 0; }
@@ -1233,10 +1247,10 @@
     .author-chip {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       font-size: 12.5px;
       color: var(--text-secondary);
-      padding: 5px 12px;
+      padding: 6px 12px;
       border-radius: 99px;
       background: var(--surface-1);
     }
@@ -1255,7 +1269,7 @@
       font-size: 14px;
       outline: none;
     }
-    .author-inline-save { padding: 10px 15px; border-radius: 14px; background: var(--surface-2); color: #ffffff; font-size: 13px; font-weight: 500; }
+    .author-inline-save { padding: 10px 15px; border-radius: 14px; background: var(--accent); color: var(--accent-ink); font-size: 13px; font-weight: 600; }
 
     .quick-comment-bar {
       display: flex;
@@ -1288,21 +1302,17 @@
       width: 40px;
       height: 40px;
       border-radius: 50%;
-      background: #ffffff;
-      color: #000000;
+      background: var(--accent);
+      color: var(--accent-ink);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
-    .quick-send-btn:disabled { opacity: 0.26; cursor: not-allowed; }
+    .quick-send-btn:disabled { opacity: 0.24; cursor: not-allowed; }
 
     .comments-list { display: flex; flex-direction: column; gap: 10px; }
-    .comment-card {
-      background: var(--surface-1);
-      padding: 14px 16px;
-      animation: springRise 0.42s var(--ease-spring) both;
-    }
+    .comment-card { background: var(--surface-1); padding: 14px 16px; animation: springRise 0.42s var(--ease-spring) both; }
     .comment-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
     .comment-author { font-size: 13.5px; font-weight: 600; color: #ffffff; }
     .comment-meta-right { display: flex; align-items: center; gap: 10px; }
@@ -1377,8 +1387,8 @@
   <main id="app"></main>
 
   <!-- Reader Settings Sheet -->
-  <div id="settings-backdrop" class="settings-backdrop"></div>
-  <aside id="settings-sheet" class="settings-sheet" aria-label="Настройки чтения">
+  <div id="sheet-backdrop" class="sheet-backdrop"></div>
+  <aside id="settings-sheet" class="bottom-sheet" aria-label="Настройки чтения">
     <div class="sheet-handle"></div>
     <div class="setting-row">
       <span class="setting-label">Размер</span>
@@ -1404,6 +1414,13 @@
     </div>
   </aside>
 
+  <!-- Chapter Quick-Switcher Sheet -->
+  <aside id="chapters-sheet" class="bottom-sheet" aria-label="Выбор главы">
+    <div class="sheet-handle"></div>
+    <div class="section-label" id="chapters-sheet-title" style="margin-bottom:14px">Главы</div>
+    <div class="chapter-list" id="chapters-sheet-list"></div>
+  </aside>
+
   <!-- Lightbox -->
   <div id="lightbox" class="lightbox" role="dialog" aria-modal="true">
     <img id="lightbox-img" src="" alt="" />
@@ -1414,7 +1431,7 @@
 
   <script>
     // =========================================================================
-    // CONFIG, FIREBASE & TWEMOJI MAP
+    // CONFIG, FIREBASE, TWEMOJI & CUSTOM ICONS
     // =========================================================================
     const FIREBASE_DB_URL = 'https://chitalka-47c97-default-rtdb.firebaseio.com';
     const STORAGE_KEY = 'chitalka_state_v2';
@@ -1431,8 +1448,28 @@
       return `<img class="twemoji" src="${TWEMOJI_BASE}${code}.svg" alt="${alt}" draggable="false" />`;
     }
 
+    const APP_ICON_SVG = `
+      <svg width="26" height="26" viewBox="0 0 512 512" fill="none">
+        <path d="M122 132C122 118.745 132.745 108 146 108H196C229.137 108 256 134.863 256 168V404C256 379.699 236.301 360 212 360H146C132.745 360 122 349.255 122 336V132Z" fill="#C6FF00"/>
+        <path d="M390 132C390 118.745 379.255 108 366 108H316C282.863 108 256 134.863 256 168V404C256 379.699 275.699 360 300 360H366C379.255 360 390 349.255 390 336V132Z" fill="#FFFFFF" fill-opacity="0.18"/>
+        <circle cx="340" cy="186" r="26" fill="#C6FF00"/>
+      </svg>
+    `;
+
+    const ICONS = {
+      play: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7.5 4.8c0-1.2 1.3-1.9 2.3-1.3l10.8 6.8c1 .6 1 2 0 2.6L9.8 19.7c-1 .6-2.3-.1-2.3-1.3V4.8z"/></svg>`,
+      back: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>`,
+      next: `<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>`,
+      layers: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>`,
+      clock: `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`,
+      chat: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12c0 4.4-4 8-9 8-1.4 0-2.7-.3-3.9-.8L3 20.5l1.4-4.1C3.5 15.1 3 13.6 3 12c0-4.4 4-8 9-8s9 3.6 9 8z"/></svg>`,
+      list: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h12M4 17h16"/></svg>`,
+      send: `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>`,
+      edit: `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`
+    };
+
     // =========================================================================
-    // STORIES CATALOG
+    // STORIES CATALOG (6 BESPOKE ILLUSTRATIONS ACROSS 5 CHAPTERS)
     // =========================================================================
     const STORIES = [
       {
@@ -1440,9 +1477,6 @@
         title: 'Станция «Тишина»',
         category: 'Фантастика',
         genre: 'Научная фантастика · Триллер',
-        accent: '#38bdf8',
-        accentSoft: 'rgba(56, 189, 248, 0.16)',
-        accentGlow: 'rgba(56, 189, 248, 0.34)',
         cover: 'images/station-abyss.jpg',
         publishedAt: '2026-12-08',
         synopsis:
@@ -1476,7 +1510,7 @@
                 rightLabel: 'LIVE SIGNAL',
                 leftSub: 'БЕЗДНА · СЕКТОР СЕВЕР-0',
                 rightSub: 'ДИСТАНЦИЯ ~180 М',
-                color: '#38bdf8',
+                color: '#C6FF00',
                 fx: 'caustics-cyan'
               },
               {
@@ -1492,7 +1526,7 @@
               {
                 type: 'interact',
                 btnText: 'Послать ответный пинг',
-                fx: 'focus-cyan',
+                fx: 'focus-acid',
                 fog: 'brief-cyan',
                 revealText: 'Импульс ушёл в чёрную воду. Через 0,2 секунды стекло подо мной тихо завибрировало — эхо вернулось слишком быстро для дна и слишком близко для чего-то живого.'
               },
@@ -1586,7 +1620,12 @@
                 fx: 'blackout',
                 text: 'Плюс восемнадцать градусов. За бортом всегда было плюс два. Я подошёл к иллюминатору и осторожно приложил ладонь к стеклу — оно оказалось тёплым, как нагретый солнцем камень.'
               },
-              { type: 'divider' },
+              {
+                type: 'image',
+                src: 'images/station-stars.jpg',
+                alt: 'Ладонь на стекле иллюминатора на фоне перевёрнутого звёздного неба из биолюминесцентных огней',
+                caption: 'Глубина 4 020 м · внешнее свечение'
+              },
               {
                 type: 'p',
                 mood: 'void',
@@ -1611,9 +1650,6 @@
         title: 'Последний поезд в туман',
         category: 'Нуар',
         genre: 'Городское фэнтези · Нуар',
-        accent: '#f59e0b',
-        accentSoft: 'rgba(245, 158, 11, 0.16)',
-        accentGlow: 'rgba(245, 158, 11, 0.34)',
         cover: 'images/train-fog.jpg',
         publishedAt: '2026-12-08',
         synopsis:
@@ -1680,6 +1716,12 @@
                 text: 'Деревянные лавки блестели от лака, а в самом дальнем углу сидел человек в тёмном пальто и листал блокнот без обложки.'
               },
               {
+                type: 'image',
+                src: 'images/train-interior.jpg',
+                alt: 'Пустой старинный вагон с деревянными лавками, тёплым светом и одиноким пассажиром в глубине',
+                caption: 'Вагон №0 · единственный попутчик'
+              },
+              {
                 type: 'p',
                 dialogue: true,
                 text: '— Вы до конечной? — спросил он, не поднимая глаз.'
@@ -1713,6 +1755,12 @@
                 type: 'p',
                 dialogue: true,
                 text: '— Выходите на любой, где узнаете воздух, — тихо сказал попутчик и захлопнул блокнот. — Только не забудьте: обратно этот вагон приходит ровно один раз.'
+              },
+              {
+                type: 'image',
+                src: 'images/train-platform-end.jpg',
+                alt: 'Маленькая освещённая фонарями платформа в ночном тумане за стеклом поезда',
+                caption: 'Остановка по требованию · вне карты'
               },
               {
                 type: 'cinematic',
@@ -1823,12 +1871,6 @@
       toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
     }
 
-    function setAccent(color, soft, glow) {
-      document.documentElement.style.setProperty('--accent', color || '#38bdf8');
-      document.documentElement.style.setProperty('--accent-soft', soft || 'rgba(56, 189, 248, 0.16)');
-      document.documentElement.style.setProperty('--accent-glow', glow || 'rgba(56, 189, 248, 0.34)');
-    }
-
     function applyReaderSettings() {
       document.documentElement.style.setProperty('--reader-size', state.settings.size + 'px');
       document.body.classList.toggle('no-fx', !state.settings.fx);
@@ -1892,8 +1934,21 @@
       return Math.round(sum / book.chapters.length);
     }
 
+    function getLibraryStats() {
+      let total = 0;
+      let done = 0;
+      STORIES.forEach((b) => {
+        b.chapters.forEach((c) => {
+          total++;
+          const p = state.progress[`${b.id}::${c.id}`];
+          if (p && p.completed) done++;
+        });
+      });
+      return { total, done, pct: total ? Math.round((done / total) * 100) : 0 };
+    }
+
     // =========================================================================
-    // CINEMATIC FX ENGINE (CAUSTICS, FOG, FOCUS VIGNETTE, SWEEP, PARTICLES)
+    // CINEMATIC FX ENGINE
     // =========================================================================
     function setMood(mood) {
       ambientEl.className = '';
@@ -1925,14 +1980,8 @@
 
     function triggerFx(fx) {
       if (!state.settings.fx || !fx) return;
-      if (fx === 'caustics-cyan') {
-        triggerCaustics('cyan');
-        return;
-      }
-      if (fx === 'caustics-amber') {
-        triggerCaustics('amber');
-        return;
-      }
+      if (fx === 'caustics-cyan') return triggerCaustics('cyan');
+      if (fx === 'caustics-amber') return triggerCaustics('amber');
       if (fx === 'sweep') {
         sweepEl.classList.remove('playing');
         void sweepEl.offsetWidth;
@@ -1956,10 +2005,7 @@
     }
 
     function runDecryptEffect(el, finalText) {
-      if (!state.settings.fx) {
-        el.textContent = finalText;
-        return;
-      }
+      if (!state.settings.fx) { el.textContent = finalText; return; }
       const chars = '▓▒░█01#/@*+';
       let frame = 0;
       const totalFrames = 26;
@@ -1972,10 +2018,7 @@
           out += ch === ' ' || i < lockedCount ? ch : chars[Math.floor(Math.random() * chars.length)];
         }
         el.textContent = out;
-        if (frame >= totalFrames) {
-          clearInterval(timer);
-          el.textContent = finalText;
-        }
+        if (frame >= totalFrames) { clearInterval(timer); el.textContent = finalText; }
       }, 40);
     }
 
@@ -2008,9 +2051,9 @@
           if (x === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         }
-        ctx.strokeStyle = color || '#38bdf8';
+        ctx.strokeStyle = color || '#C6FF00';
         ctx.lineWidth = 2;
-        ctx.shadowColor = color || '#38bdf8';
+        ctx.shadowColor = color || '#C6FF00';
         ctx.shadowBlur = 10;
         ctx.stroke();
 
@@ -2026,10 +2069,7 @@
     let particles = [];
     let particleRaf = null;
 
-    function resizeParticles() {
-      pCanvas.width = window.innerWidth;
-      pCanvas.height = window.innerHeight;
-    }
+    function resizeParticles() { pCanvas.width = window.innerWidth; pCanvas.height = window.innerHeight; }
     window.addEventListener('resize', resizeParticles);
     resizeParticles();
 
@@ -2048,10 +2088,7 @@
 
     function renderParticles() {
       pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
-      if (particleMode === 'none' || !state.settings.fx) {
-        particleRaf = null;
-        return;
-      }
+      if (particleMode === 'none' || !state.settings.fx) { particleRaf = null; return; }
       for (const p of particles) {
         p.x += p.vx;
         p.y += p.vy;
@@ -2066,7 +2103,7 @@
         pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         pCtx.fillStyle =
           particleMode === 'biolum'
-            ? `rgba(125, 211, 252, ${a.toFixed(3)})`
+            ? `rgba(198, 255, 0, ${(a * 0.72).toFixed(3)})`
             : `rgba(253, 224, 171, ${(a * 0.7).toFixed(3)})`;
         pCtx.fill();
       }
@@ -2089,14 +2126,11 @@
     }
 
     // =========================================================================
-    // CLEANUP & ROUTER
+    // CLEANUP & SMOOTH ROUTE TRANSITIONS
     // =========================================================================
     let activeCleanup = null;
     function cleanupCurrentView() {
-      if (typeof activeCleanup === 'function') {
-        activeCleanup();
-        activeCleanup = null;
-      }
+      if (typeof activeCleanup === 'function') { activeCleanup(); activeCleanup = null; }
       while (waveformRafs.length) cancelAnimationFrame(waveformRafs.pop());
       progressTrackEl.classList.remove('visible');
       progressBarEl.style.width = '0%';
@@ -2105,29 +2139,43 @@
       setParticles('none');
       causticsEl.className = '';
       sweepEl.classList.remove('playing');
-      closeSettings();
+      closeAllSheets();
     }
 
+    let isFirstRender = true;
     function navigate(hash) {
       if (window.location.hash === hash) renderRoute();
       else window.location.hash = hash;
     }
 
     function renderRoute() {
-      cleanupCurrentView();
-      const raw = (window.location.hash || '#/').replace(/^#/, '');
-      const parts = raw.split('/').filter(Boolean);
+      const mount = () => {
+        cleanupCurrentView();
+        const raw = (window.location.hash || '#/').replace(/^#/, '');
+        const parts = raw.split('/').filter(Boolean);
 
-      if (parts[0] === 'book' && parts[1]) {
-        const book = getBook(parts[1]);
-        if (book) return renderBookView(book);
+        if (parts[0] === 'book' && parts[1]) {
+          const book = getBook(parts[1]);
+          if (book) renderBookView(book);
+          else renderHomeView();
+        } else if (parts[0] === 'read' && parts[1] && parts[2]) {
+          const book = getBook(parts[1]);
+          const chapter = getChapter(book, parts[2]);
+          if (book && chapter) renderReaderView(book, chapter);
+          else renderHomeView();
+        } else {
+          renderHomeView();
+        }
+        requestAnimationFrame(() => appEl.classList.remove('route-leaving'));
+      };
+
+      if (isFirstRender || !state.settings.fx) {
+        isFirstRender = false;
+        mount();
+      } else {
+        appEl.classList.add('route-leaving');
+        setTimeout(mount, 170);
       }
-      if (parts[0] === 'read' && parts[1] && parts[2]) {
-        const book = getBook(parts[1]);
-        const chapter = getChapter(book, parts[2]);
-        if (book && chapter) return renderReaderView(book, chapter);
-      }
-      renderHomeView();
     }
 
     window.addEventListener('hashchange', renderRoute);
@@ -2136,8 +2184,12 @@
     // VIEW 1: HOME
     // =========================================================================
     function renderHomeView() {
-      setAccent('#38bdf8', 'rgba(56, 189, 248, 0.16)', 'rgba(56, 189, 248, 0.34)');
+      setMood('acid');
       window.scrollTo(0, 0);
+
+      const stats = getLibraryStats();
+      const ringCirc = 2 * Math.PI * 8.5;
+      const ringDash = ringCirc - (stats.pct / 100) * ringCirc;
 
       let staggerIdx = 0;
       let newAlertHtml = '';
@@ -2165,13 +2217,13 @@
         newAlertHtml = `
           <button class="new-alert squircle-md stagger" style="--i:${++staggerIdx}" data-nav="${escapeHtml(targetHash)}">
             <div class="new-alert-left">
-              <span class="live-orb"></span>
+              <span class="brand-dot"></span>
               <div style="min-width:0">
                 <div class="new-alert-title">${escapeHtml(alertTitle)}</div>
                 <div class="new-alert-sub">${escapeHtml(alertSub)}</div>
               </div>
             </div>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-secondary);flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg>
+            <span style="color:var(--accent)">${ICONS.next}</span>
           </button>
         `;
       }
@@ -2195,23 +2247,26 @@
       const heroTarget = isResume ? `#/read/${heroBook.id}/${heroChapter.id}` : `#/book/${heroBook.id}`;
 
       const heroHtml = `
-        <button class="hero-card squircle-lg stagger" style="--i:${++staggerIdx};--hero-color:${heroBook.accent};--hero-accent:${heroBook.accentGlow}" data-nav="${escapeHtml(heroTarget)}">
+        <button class="hero-card squircle-lg stagger" style="--i:${++staggerIdx}" data-nav="${escapeHtml(heroTarget)}">
           <img class="hero-bg" src="${escapeHtml(heroBook.cover)}" alt="${escapeHtml(heroBook.title)}" />
           <div class="hero-scrim"></div>
           <div class="hero-glow"></div>
           <div class="hero-top-row">
             <span class="glass-pill accent">
-              <span class="live-orb" style="background:${heroBook.accent};box-shadow:0 0 8px ${heroBook.accent}"></span>
+              <span class="brand-dot"></span>
               ${isResume ? 'Продолжить чтение' : 'Выбор вечера'}
             </span>
-            <span class="glass-pill">${isResume ? `Глава ${heroChapter.number}` : `${heroBook.chapters.length} гл.`}</span>
+            <span class="glass-pill">
+              ${ICONS.layers}
+              ${isResume ? `Глава ${heroChapter.number}` : `${heroBook.chapters.length} гл.`}
+            </span>
           </div>
           <div class="hero-body">
             <h2 class="hero-title">${escapeHtml(heroBook.title)}</h2>
             <p class="hero-desc">${isResume ? `Глава ${heroChapter.number} · ${escapeHtml(heroChapter.title)}` : escapeHtml(heroBook.synopsis)}</p>
             <div class="hero-actions">
               <span class="hero-cta-pill">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                ${ICONS.play}
                 ${isResume ? 'Продолжить' : 'Читать'}
               </span>
               ${
@@ -2219,10 +2274,10 @@
                   ? `<div class="hero-progress-wrap">
                       <div class="hero-progress-label">${heroPct}% прочитано</div>
                       <div class="hero-progress-bar">
-                        <div class="hero-progress-fill" style="width:${Math.max(5, heroPct)}%"></div>
+                        <div class="hero-progress-fill" style="width:${Math.max(6, heroPct)}%"></div>
                       </div>
                     </div>`
-                  : `<span style="font-size:12.5px;color:rgba(255,255,255,0.68)">${escapeHtml(heroBook.genre)}</span>`
+                  : `<span style="font-size:12.5px;color:rgba(255,255,255,0.72)">${escapeHtml(heroBook.genre)}</span>`
               }
             </div>
           </div>
@@ -2249,7 +2304,7 @@
           const totalMin = book.chapters.reduce((acc, c) => acc + (parseInt(c.readTime, 10) || 3), 0);
 
           return `
-            <button class="book-tile squircle-lg stagger" style="--i:${filterStagger + 1 + idx};--tile-accent:${book.accent}" data-nav="#/book/${escapeHtml(book.id)}">
+            <button class="book-tile squircle-lg stagger" style="--i:${filterStagger + 1 + idx}" data-nav="#/book/${escapeHtml(book.id)}">
               <div class="book-tile-cover">
                 <img src="${escapeHtml(book.cover)}" alt="${escapeHtml(book.title)}" loading="lazy" />
                 <div class="book-tile-fade"></div>
@@ -2263,11 +2318,11 @@
                 <h3 class="book-tile-title">${escapeHtml(book.title)}</h3>
                 <p class="book-tile-syn">${escapeHtml(book.synopsis)}</p>
                 <div class="book-tile-foot">
-                  <span>${book.chapters.length} гл. · ~${totalMin} мин</span>
+                  <span class="meta-inline">${ICONS.layers} ${book.chapters.length} гл. · ${ICONS.clock} ${totalMin} м</span>
                   ${
                     prog > 0
-                      ? `<span class="tile-prog"><span>${prog}%</span><span class="tile-bar"><span style="width:${prog}%;background:${book.accent}"></span></span></span>`
-                      : `<span style="color:var(--text-secondary)">Открыть →</span>`
+                      ? `<span class="tile-prog"><span>${prog}%</span><span class="tile-bar"><span style="width:${prog}%"></span></span></span>`
+                      : `<span style="color:var(--accent);font-weight:500">Открыть →</span>`
                   }
                 </div>
               </div>
@@ -2279,20 +2334,32 @@
       appEl.innerHTML = `
         <section class="home-wrap">
           <header class="home-top stagger" style="--i:0">
-            <div>
-              <div class="home-greeting">${escapeHtml(getGreeting())}</div>
-              <h1 class="brand-title">Читалка</h1>
+            <div class="brand-lockup">
+              <div class="app-icon-mark squircle-icon">${APP_ICON_SVG}</div>
+              <div>
+                <div class="brand-name-row">
+                  <h1 class="brand-title">ЛУЧ</h1>
+                  <span class="brand-dot"></span>
+                </div>
+                <div class="home-greeting">${escapeHtml(getGreeting())}</div>
+              </div>
             </div>
-            <div class="home-pill-stat">
-              <span class="live-orb"></span>
-              <span>${STORIES.length} истории</span>
+            <div class="progress-pill">
+              <svg class="ring-mini" viewBox="0 0 22 22">
+                <circle cx="11" cy="11" r="8.5" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="2.4" />
+                <circle cx="11" cy="11" r="8.5" fill="none" stroke="#C6FF00" stroke-width="2.4" stroke-linecap="round"
+                  stroke-dasharray="${ringCirc.toFixed(2)}" stroke-dashoffset="${ringDash.toFixed(2)}" />
+              </svg>
+              <span>${stats.done}/${stats.total} гл.</span>
             </div>
           </header>
 
           ${newAlertHtml}
           ${heroHtml}
 
-          <div class="filter-row stagger" style="--i:${filterStagger}">${filtersHtml}</div>
+          <div class="filter-row stagger" style="--i:${filterStagger}">
+            <div class="filter-pills">${filtersHtml}</div>
+          </div>
           <div class="story-grid">${tilesHtml}</div>
         </section>
       `;
@@ -2314,26 +2381,20 @@
     // =========================================================================
     function renderBookView(book) {
       markBookSeen(book.id);
-      setAccent(book.accent, book.accentSoft, book.accentGlow);
+      setMood('acid');
       window.scrollTo(0, 0);
 
       let targetChapter = book.chapters[0];
       let ctaLabel = `Начать · Глава ${targetChapter.number}`;
       if (state.lastRead && state.lastRead.bookId === book.id) {
         const lastCh = getChapter(book, state.lastRead.chapterId);
-        if (lastCh) {
-          targetChapter = lastCh;
-          ctaLabel = `Продолжить · Глава ${lastCh.number}`;
-        }
+        if (lastCh) { targetChapter = lastCh; ctaLabel = `Продолжить · Глава ${lastCh.number}`; }
       } else {
         const inProgress = book.chapters.find((c) => {
           const p = state.progress[`${book.id}::${c.id}`];
           return p && !p.completed && p.percent > 3;
         });
-        if (inProgress) {
-          targetChapter = inProgress;
-          ctaLabel = `Продолжить · Глава ${inProgress.number}`;
-        }
+        if (inProgress) { targetChapter = inProgress; ctaLabel = `Продолжить · Глава ${inProgress.number}`; }
       }
 
       const chaptersHtml = book.chapters
@@ -2372,7 +2433,7 @@
             <img src="${escapeHtml(book.cover)}" alt="${escapeHtml(book.title)}" />
             <div class="book-hero-fade"></div>
             <button class="floating-back" id="btn-back-home">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+              ${ICONS.back}
               Библиотека
             </button>
           </div>
@@ -2381,7 +2442,7 @@
             <h1 class="detail-title stagger" style="--i:1">${escapeHtml(book.title)}</h1>
             <p class="detail-synopsis stagger" style="--i:2">${escapeHtml(book.synopsis)}</p>
             <button class="primary-cta squircle-md stagger" style="--i:3" id="btn-start-reading">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              ${ICONS.play}
               <span>${escapeHtml(ctaLabel)}</span>
             </button>
             <div class="section-label stagger" style="--i:3">Главы · ${book.chapters.length}</div>
@@ -2435,7 +2496,7 @@
               <span>${escapeHtml(block.label || 'SIGNAL')}</span>
               <span>${escapeHtml(block.rightLabel || 'LIVE')}</span>
             </div>
-            <canvas class="waveform-canvas" data-wave-color="${escapeHtml(block.color || '#38bdf8')}"></canvas>
+            <canvas class="waveform-canvas" data-wave-color="${escapeHtml(block.color || '#C6FF00')}"></canvas>
             <div class="waveform-sub">
               <span>${escapeHtml(block.leftSub || '')}</span>
               <span>${escapeHtml(block.rightSub || '')}</span>
@@ -2485,7 +2546,6 @@
 
     function renderReaderView(book, chapter) {
       markChapterSeen(book.id, chapter.id);
-      setAccent(book.accent, book.accentSoft, book.accentGlow);
       progressTrackEl.classList.add('visible');
 
       const chapterIndex = book.chapters.findIndex((c) => c.id === chapter.id);
@@ -2500,7 +2560,7 @@
               <div class="next-kicker">Следующая глава</div>
               <div class="next-title">${nextChapter.number}. ${escapeHtml(nextChapter.title)}</div>
             </div>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent);flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg>
+            <span style="color:var(--accent)">${ICONS.next}</span>
           </button>
         `
         : `
@@ -2509,7 +2569,7 @@
               <div class="next-kicker">Конец истории</div>
               <div class="next-title">Вернуться в библиотеку</div>
             </div>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent);flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg>
+            <span style="color:var(--accent)">${ICONS.next}</span>
           </button>
         `;
 
@@ -2529,9 +2589,7 @@
       appEl.innerHTML = `
         <header class="reader-topbar" id="reader-topbar">
           <div class="reader-topbar-inner">
-            <button class="icon-btn squircle-icon" id="btn-back-book" aria-label="К главам">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-            </button>
+            <button class="icon-btn squircle-icon" id="btn-back-book" aria-label="К главам">${ICONS.back}</button>
             <div class="reader-header-title">
               <div class="reader-header-book">${escapeHtml(book.title)}</div>
               <div class="reader-header-chapter">Глава ${chapter.number} · ${escapeHtml(chapter.title)}</div>
@@ -2541,16 +2599,14 @@
         </header>
 
         <nav class="reader-dock" id="reader-dock" aria-label="Навигация по главам">
-          <button class="dock-btn" id="dock-prev" ${prevChapter ? '' : 'disabled'} aria-label="Предыдущая глава">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          <button class="dock-btn" id="dock-prev" ${prevChapter ? '' : 'disabled'} aria-label="Предыдущая глава">${ICONS.back}</button>
+          <button class="dock-chapter-pill" id="dock-chapters" type="button">
+            ${ICONS.list}
+            <span>${chapter.number}/${book.chapters.length}</span>
+            <span class="dock-pct" id="dock-pct">0%</span>
           </button>
-          <span class="dock-pct" id="dock-pct">0%</span>
-          <button class="dock-btn" id="dock-comments" aria-label="К комментариям">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          </button>
-          <button class="dock-btn" id="dock-next" ${nextChapter ? '' : 'disabled'} aria-label="Следующая глава">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
-          </button>
+          <button class="dock-btn" id="dock-comments" aria-label="К комментариям">${ICONS.chat}</button>
+          <button class="dock-btn" id="dock-next" ${nextChapter ? '' : 'disabled'} aria-label="Следующая глава">${ICONS.next}</button>
         </nav>
 
         <article class="reader-article" id="reader-article">
@@ -2577,7 +2633,7 @@
               <h3 class="comments-title">Комментарии <span id="comments-count" style="color:var(--text-muted);font-weight:400"></span></h3>
               <button class="author-chip" id="btn-toggle-author" type="button">
                 <span id="author-chip-label">${escapeHtml(displayAuthor)}</span>
-                <span style="opacity:0.55">✎</span>
+                ${ICONS.edit}
               </button>
             </div>
 
@@ -2594,9 +2650,7 @@
                 placeholder="Написать мысль…"
                 maxlength="800"
               ></textarea>
-              <button type="submit" class="quick-send-btn" id="comment-submit" disabled aria-label="Отправить">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
-              </button>
+              <button type="submit" class="quick-send-btn" id="comment-submit" disabled aria-label="Отправить">${ICONS.send}</button>
             </form>
 
             <div class="comments-list" id="comments-list"></div>
@@ -2606,8 +2660,9 @@
 
       // Bind navigation
       document.getElementById('btn-back-book').addEventListener('click', () => navigate(`#/book/${book.id}`));
-      document.getElementById('btn-open-settings').addEventListener('click', openSettings);
+      document.getElementById('btn-open-settings').addEventListener('click', openSettingsSheet);
       document.getElementById('btn-all-chapters').addEventListener('click', () => navigate(`#/book/${book.id}`));
+      document.getElementById('dock-chapters').addEventListener('click', () => openChaptersSheet(book, chapter));
       document.getElementById('dock-comments').addEventListener('click', () => {
         document.getElementById('chapter-social').scrollIntoView({ behavior: 'smooth' });
       });
@@ -2741,8 +2796,7 @@
 
       function onStoryTap(e) {
         if (e.target.closest('button, a, input, textarea, figure, .story-interact')) return;
-        const nextHidden = !topbar.classList.contains('hidden');
-        setChromeHidden(nextHidden);
+        setChromeHidden(!topbar.classList.contains('hidden'));
       }
 
       window.addEventListener('scroll', onScroll, { passive: true });
@@ -2842,7 +2896,6 @@
           saveState();
           btn.classList.toggle('active', !wasActive);
 
-          // Spring pop + floating Twemoji burst on activate
           btn.classList.remove('pop');
           void btn.offsetWidth;
           btn.classList.add('pop');
@@ -2967,23 +3020,54 @@
     }
 
     // =========================================================================
-    // SETTINGS SHEET & LIGHTBOX
+    // BOTTOM SHEETS (SETTINGS & CHAPTER QUICK-SWITCHER) & LIGHTBOX
     // =========================================================================
-    const settingsBackdrop = document.getElementById('settings-backdrop');
+    const sheetBackdrop = document.getElementById('sheet-backdrop');
     const settingsSheet = document.getElementById('settings-sheet');
+    const chaptersSheet = document.getElementById('chapters-sheet');
 
-    function openSettings() {
+    function closeAllSheets() {
+      sheetBackdrop.classList.remove('open');
+      settingsSheet.classList.remove('open');
+      chaptersSheet.classList.remove('open');
+    }
+
+    function openSettingsSheet() {
       applyReaderSettings();
-      settingsBackdrop.classList.add('open');
+      chaptersSheet.classList.remove('open');
+      sheetBackdrop.classList.add('open');
       settingsSheet.classList.add('open');
     }
 
-    function closeSettings() {
-      settingsBackdrop.classList.remove('open');
+    function openChaptersSheet(book, currentChapter) {
       settingsSheet.classList.remove('open');
+      document.getElementById('chapters-sheet-title').textContent = `${book.title} · Главы`;
+      const listEl = document.getElementById('chapters-sheet-list');
+      listEl.innerHTML = book.chapters
+        .map((ch) => {
+          const isCur = ch.id === currentChapter.id;
+          return `
+            <button class="chapter-item squircle-md ${isCur ? 'is-completed' : ''}" data-pick-ch="${escapeHtml(ch.id)}">
+              <div class="chapter-item-left">
+                <span class="chapter-num-badge squircle-icon">${String(ch.number).padStart(2, '0')}</span>
+                <div class="chapter-name">${escapeHtml(ch.title)}</div>
+              </div>
+              <span class="chapter-status-pill ${isCur ? 'reading' : ''}">${isCur ? 'Сейчас' : escapeHtml(ch.readTime)}</span>
+            </button>
+          `;
+        })
+        .join('');
+      listEl.querySelectorAll('[data-pick-ch]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          closeAllSheets();
+          navigate(`#/read/${book.id}/${btn.dataset.pickCh}`);
+        });
+      });
+      sheetBackdrop.classList.add('open');
+      chaptersSheet.classList.add('open');
     }
 
-    settingsBackdrop.addEventListener('click', closeSettings);
+    sheetBackdrop.addEventListener('click', closeAllSheets);
 
     document.querySelectorAll('#seg-size .seg-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -3022,7 +3106,7 @@
     function closeLightbox() { lightboxEl.classList.remove('open'); }
     lightboxEl.addEventListener('click', closeLightbox);
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { closeLightbox(); closeSettings(); }
+      if (e.key === 'Escape') { closeLightbox(); closeAllSheets(); }
     });
 
     // =========================================================================
