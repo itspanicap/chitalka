@@ -1,0 +1,2807 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Читалка — тихие истории</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,300..600;1,7..72,300..500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000000;
+      --surface-1: #0b0b0c;
+      --surface-2: #141417;
+      --surface-3: #1d1d22;
+      --text-primary: #eaeaf0;
+      --text-reading: #dcdce3;
+      --text-secondary: #8a8a96;
+      --text-muted: #555560;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-reading: 'Literata', Georgia, 'Times New Roman', serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --reader-size: 19px;
+      --reader-line: 1.78;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-ui);
+      scroll-behavior: smooth;
+      overscroll-behavior-y: none;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text-primary);
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Ambient OLED Glow Layer */
+    #ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1), background 1.4s ease;
+      background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.16), transparent 62%);
+    }
+
+    #ambient-layer.active {
+      opacity: 1;
+    }
+
+    #ambient-layer.mood-cyan {
+      background: radial-gradient(ellipse 85% 45% at 50% 0%, rgba(56, 189, 248, 0.16), transparent 72%);
+    }
+
+    #ambient-layer.mood-amber {
+      background: radial-gradient(ellipse 85% 45% at 50% 0%, rgba(245, 158, 11, 0.16), transparent 72%);
+    }
+
+    #ambient-layer.mood-crimson {
+      background: radial-gradient(ellipse 85% 48% at 50% 0%, rgba(239, 68, 68, 0.18), transparent 72%);
+    }
+
+    #ambient-layer.mood-indigo {
+      background: radial-gradient(ellipse 85% 45% at 50% 0%, rgba(129, 140, 248, 0.16), transparent 72%);
+    }
+
+    #ambient-layer.mood-void {
+      background: radial-gradient(ellipse 80% 40% at 50% 0%, rgba(255, 255, 255, 0.04), transparent 70%);
+    }
+
+    /* Atmospheric Particles Canvas */
+    #particles-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 1.5s ease;
+    }
+
+    #particles-canvas.active {
+      opacity: 0.7;
+    }
+
+    /* Screen Pulse / Flicker Overlay */
+    #fx-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0;
+    }
+
+    #fx-overlay.fx-pulse-cyan {
+      animation: screenPulseCyan 1.6s ease-out forwards;
+    }
+
+    #fx-overlay.fx-pulse-amber {
+      animation: screenPulseAmber 1.6s ease-out forwards;
+    }
+
+    #fx-overlay.fx-flicker {
+      animation: powerFlicker 0.85s steps(1, end) forwards;
+    }
+
+    @keyframes screenPulseCyan {
+      0% { opacity: 0; box-shadow: inset 0 0 0px rgba(56, 189, 248, 0); }
+      25% { opacity: 1; box-shadow: inset 0 0 110px rgba(56, 189, 248, 0.28); }
+      100% { opacity: 0; box-shadow: inset 0 0 40px rgba(56, 189, 248, 0); }
+    }
+
+    @keyframes screenPulseAmber {
+      0% { opacity: 0; box-shadow: inset 0 0 0px rgba(245, 158, 11, 0); }
+      25% { opacity: 1; box-shadow: inset 0 0 110px rgba(245, 158, 11, 0.28); }
+      100% { opacity: 0; box-shadow: inset 0 0 40px rgba(245, 158, 11, 0); }
+    }
+
+    @keyframes powerFlicker {
+      0% { opacity: 0; background: #000; }
+      12% { opacity: 0.92; background: #000; }
+      22% { opacity: 0.1; background: #000; }
+      35% { opacity: 0.96; background: #000; }
+      48% { opacity: 0.25; background: rgba(239, 68, 68, 0.12); }
+      62% { opacity: 0.88; background: #000; }
+      100% { opacity: 0; background: transparent; }
+    }
+
+    .fx-shake {
+      animation: microShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes microShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      18% { transform: translate3d(-3px, 1px, 0); }
+      36% { transform: translate3d(3px, -2px, 0); }
+      54% { transform: translate3d(-2px, 2px, 0); }
+      72% { transform: translate3d(2px, -1px, 0); }
+    }
+
+    /* Hairline Reading Progress Bar */
+    #reading-progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      z-index: 60;
+      background: transparent;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    #reading-progress-track.visible {
+      opacity: 1;
+    }
+
+    #reading-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      transition: width 0.12s linear;
+    }
+
+    /* Main App Container */
+    #app {
+      position: relative;
+      z-index: 2;
+      max-width: 680px;
+      margin: 0 auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+
+    /* Smooth View Entrance */
+    .view-enter {
+      animation: viewFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Shared Button Reset */
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+      outline: none;
+      user-select: none;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    /* ================= HOME VIEW ================= */
+    .home-wrap {
+      padding: calc(24px + var(--safe-top)) 20px calc(56px + var(--safe-bottom));
+    }
+
+    .home-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+
+    .brand-title {
+      font-family: var(--font-reading);
+      font-size: 26px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+
+    /* New Update Pill */
+    .new-alert {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-1);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      width: 100%;
+      text-align: left;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .new-alert:hover {
+      background: var(--surface-2);
+    }
+
+    .new-alert-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      flex-shrink: 0;
+      animation: dotPulse 2.2s infinite ease-in-out;
+    }
+
+    @keyframes dotPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+
+    .new-alert-text {
+      font-size: 14px;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .new-alert-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Resume Reading Card */
+    .resume-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      width: 100%;
+      padding: 14px;
+      border-radius: 22px;
+      background: var(--surface-1);
+      margin-bottom: 32px;
+      text-align: left;
+      overflow: hidden;
+      transition: background 0.25s ease, transform 0.2s ease;
+    }
+
+    .resume-card:hover {
+      background: var(--surface-2);
+    }
+
+    .resume-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 14px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #000;
+    }
+
+    .resume-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .resume-kicker {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .resume-title {
+      font-family: var(--font-reading);
+      font-size: 17px;
+      font-weight: 500;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .resume-meta {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .resume-progress-track {
+      height: 3px;
+      background: var(--surface-3);
+      border-radius: 99px;
+      margin-top: 10px;
+      overflow: hidden;
+    }
+
+    .resume-progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--accent);
+    }
+
+    .resume-arrow {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    /* Section Label */
+    .section-label {
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    /* Book Feed */
+    .book-feed {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .book-card {
+      position: relative;
+      width: 100%;
+      border-radius: 24px;
+      background: var(--surface-1);
+      overflow: hidden;
+      text-align: left;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+    }
+
+    .book-card:hover {
+      background: var(--surface-2);
+    }
+
+    .book-card:active {
+      transform: scale(0.985);
+    }
+
+    .book-cover-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      overflow: hidden;
+    }
+
+    .book-cover-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .book-card:hover .book-cover-img {
+      transform: scale(1.03);
+    }
+
+    .book-cover-fade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.08) 0%, rgba(11,11,12,0.18) 45%, #0b0b0c 100%);
+      pointer-events: none;
+    }
+
+    .book-badge-row {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      display: flex;
+      gap: 8px;
+      z-index: 2;
+    }
+
+    .pill-badge {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 99px;
+      background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--text-primary);
+      letter-spacing: 0.02em;
+    }
+
+    .pill-badge.is-new {
+      background: rgba(56, 189, 248, 0.22);
+      color: #bae6fd;
+    }
+
+    .book-card-body {
+      padding: 6px 20px 22px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .book-genre {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .book-title {
+      font-family: var(--font-reading);
+      font-size: 23px;
+      font-weight: 500;
+      line-height: 1.24;
+      color: #ffffff;
+      margin-bottom: 10px;
+      letter-spacing: -0.015em;
+    }
+
+    .book-synopsis {
+      font-size: 14.5px;
+      line-height: 1.58;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .book-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .book-progress-mini {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+    }
+
+    .mini-bar {
+      width: 52px;
+      height: 3px;
+      border-radius: 99px;
+      background: var(--surface-3);
+      overflow: hidden;
+    }
+
+    .mini-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+    }
+
+    /* ================= BOOK DETAIL VIEW ================= */
+    .book-detail-wrap {
+      padding-bottom: calc(64px + var(--safe-bottom));
+    }
+
+    .book-hero {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      max-height: 340px;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .book-hero img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .book-hero-fade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.12) 38%, #000000 100%);
+    }
+
+    .floating-back {
+      position: absolute;
+      top: calc(16px + var(--safe-top));
+      left: 16px;
+      z-index: 10;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px 9px 10px;
+      border-radius: 99px;
+      background: rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-size: 14px;
+      font-weight: 500;
+      color: #fff;
+    }
+
+    .book-detail-content {
+      padding: 0 22px;
+      margin-top: -28px;
+      position: relative;
+      z-index: 3;
+    }
+
+    .detail-genre {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .detail-title {
+      font-family: var(--font-reading);
+      font-size: 30px;
+      font-weight: 500;
+      line-height: 1.18;
+      color: #fff;
+      letter-spacing: -0.02em;
+      margin-bottom: 14px;
+    }
+
+    .detail-synopsis {
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+    }
+
+    .primary-cta {
+      width: 100%;
+      padding: 16px 20px;
+      border-radius: 18px;
+      background: #ffffff;
+      color: #000000;
+      font-size: 15.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 36px;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .primary-cta:hover {
+      opacity: 0.92;
+    }
+
+    .chapter-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chapter-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: var(--surface-1);
+      text-align: left;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .chapter-item:hover {
+      background: var(--surface-2);
+    }
+
+    .chapter-item-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .chapter-num {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      width: 24px;
+      flex-shrink: 0;
+    }
+
+    .chapter-item.is-completed .chapter-num {
+      color: var(--accent);
+    }
+
+    .chapter-info {
+      min-width: 0;
+    }
+
+    .chapter-name {
+      font-family: var(--font-reading);
+      font-size: 17px;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .chapter-sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chapter-new-tag {
+      font-size: 11px;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .chapter-status-pill {
+      font-size: 12px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .chapter-status-pill.reading {
+      color: var(--accent);
+    }
+
+    /* ================= READER VIEW ================= */
+    .reader-topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      padding: calc(12px + var(--safe-top)) 16px 12px;
+      background: linear-gradient(180deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.68) 72%, transparent 100%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+    }
+
+    .reader-topbar.hidden {
+      transform: translateY(-100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .reader-topbar-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(20, 20, 23, 0.8);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      flex-shrink: 0;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-3);
+    }
+
+    .reader-header-title {
+      flex: 1;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .reader-header-book {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .reader-header-chapter {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Reader Settings Sheet */
+    .settings-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 70;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .settings-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .settings-sheet {
+      position: fixed;
+      left: 50%;
+      bottom: 0;
+      transform: translate(-50%, 100%);
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface-1);
+      border-radius: 26px 26px 0 0;
+      padding: 16px 22px calc(28px + var(--safe-bottom));
+      z-index: 75;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .settings-sheet.open {
+      transform: translate(-50%, 0);
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--surface-3);
+      margin: 0 auto 20px;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+    }
+
+    .setting-label {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 14px;
+      gap: 4px;
+    }
+
+    .seg-btn {
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--surface-3);
+      color: #ffffff;
+      font-weight: 500;
+    }
+
+    .toggle-pill {
+      width: 48px;
+      height: 28px;
+      border-radius: 99px;
+      background: var(--surface-3);
+      position: relative;
+      transition: background 0.25s ease;
+    }
+
+    .toggle-pill.on {
+      background: var(--accent);
+    }
+
+    .toggle-knob {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toggle-pill.on .toggle-knob {
+      transform: translateX(20px);
+    }
+
+    /* Reader Article Body */
+    .reader-article {
+      padding: calc(92px + var(--safe-top)) 22px calc(72px + var(--safe-bottom));
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .chapter-opening {
+      margin-bottom: 44px;
+      padding-top: 12px;
+    }
+
+    .chapter-opening-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .chapter-opening-title {
+      font-family: var(--font-reading);
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1.2;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .chapter-opening-meta {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* Story Blocks */
+    .story-body {
+      font-family: var(--font-reading);
+      font-size: var(--reader-size);
+      line-height: var(--reader-line);
+      color: var(--text-reading);
+    }
+
+    .story-body.font-sans {
+      font-family: var(--font-ui);
+    }
+
+    .story-block {
+      margin-bottom: 1.38em;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .story-block.revealed,
+    body.no-fx .story-block {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .story-paragraph {
+      text-wrap: pretty;
+    }
+
+    .story-dialogue {
+      color: #f3f3f8;
+    }
+
+    .story-whisper {
+      text-align: center;
+      font-style: italic;
+      font-size: 1.04em;
+      letter-spacing: 0.04em;
+      color: #a1a1b5;
+      padding: 26px 12px;
+      margin: 1.8em 0;
+    }
+
+    .story-terminal {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #7dd3fc;
+      background: rgba(14, 165, 233, 0.06);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin: 2em 0;
+      white-space: pre-wrap;
+    }
+
+    .story-terminal.amber {
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.07);
+    }
+
+    .terminal-cursor {
+      display: inline-block;
+      width: 7px;
+      height: 14px;
+      background: currentColor;
+      vertical-align: middle;
+      margin-left: 4px;
+      animation: blinkCursor 1s steps(1) infinite;
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Glitch Text Beat */
+    .story-glitch {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      letter-spacing: 0.06em;
+      color: #e2e8f0;
+      text-align: center;
+      padding: 22px 14px;
+      margin: 1.9em 0;
+      position: relative;
+    }
+
+    .story-glitch.glitch-active {
+      animation: textGlitch 0.55s ease-in-out 2;
+    }
+
+    @keyframes textGlitch {
+      0%, 100% { text-shadow: none; transform: translate(0); opacity: 1; }
+      20% { text-shadow: -2px 0 rgba(56, 189, 248, 0.8), 2px 0 rgba(239, 68, 68, 0.8); transform: translate(-1px, 0); }
+      40% { text-shadow: 2px 0 rgba(56, 189, 248, 0.7), -2px 0 rgba(245, 158, 11, 0.8); transform: translate(2px, 0); opacity: 0.75; }
+      60% { text-shadow: -1px 0 rgba(239, 68, 68, 0.8), 1px 0 rgba(56, 189, 248, 0.8); transform: translate(0, 1px); }
+      80% { text-shadow: none; opacity: 0.9; }
+    }
+
+    .story-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 22px 0;
+      margin: 1.4em 0;
+    }
+
+    .story-divider span {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      opacity: 0.6;
+    }
+
+    /* Atmospheric Inline Illustration */
+    .story-figure {
+      margin: 2.3em -22px;
+      position: relative;
+      cursor: zoom-in;
+    }
+
+    @media (min-width: 680px) {
+      .story-figure {
+        margin: 2.6em -10px;
+      }
+    }
+
+    .story-figure-frame {
+      position: relative;
+      overflow: hidden;
+      background: #000;
+      border-radius: 4px;
+    }
+
+    .story-figure img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transform: scale(1.04);
+      transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.1s ease;
+    }
+
+    .story-block.revealed .story-figure img,
+    body.no-fx .story-figure img {
+      transform: scale(1);
+    }
+
+    .story-figure-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, #000000 0%, transparent 18%, transparent 80%, #000000 100%),
+        linear-gradient(90deg, rgba(0,0,0,0.45) 0%, transparent 12%, transparent 88%, rgba(0,0,0,0.45) 100%);
+    }
+
+    .story-figcaption {
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 10px 24px 0;
+      letter-spacing: 0.01em;
+    }
+
+    /* Chapter End Navigation */
+    .chapter-end-nav {
+      margin-top: 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .next-chapter-card {
+      width: 100%;
+      padding: 20px 22px;
+      border-radius: 22px;
+      background: var(--surface-1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      text-align: left;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .next-chapter-card:hover {
+      background: var(--surface-2);
+    }
+
+    .next-kicker {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .next-title {
+      font-family: var(--font-reading);
+      font-size: 20px;
+      color: #ffffff;
+    }
+
+    .chapter-end-secondary {
+      display: flex;
+      gap: 10px;
+    }
+
+    .ghost-btn {
+      flex: 1;
+      padding: 13px 16px;
+      border-radius: 16px;
+      background: var(--surface-1);
+      color: var(--text-secondary);
+      font-size: 13.5px;
+      font-weight: 500;
+      text-align: center;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .ghost-btn:hover {
+      background: var(--surface-2);
+      color: #fff;
+    }
+
+    /* ================= REACTIONS & COMMENTS (FIREBASE) ================= */
+    .chapter-social {
+      margin-top: 44px;
+      padding-top: 8px;
+    }
+
+    .reactions-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 34px;
+      flex-wrap: wrap;
+    }
+
+    .reaction-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 99px;
+      background: var(--surface-1);
+      font-size: 14px;
+      color: var(--text-secondary);
+      transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+
+    .reaction-btn:hover {
+      background: var(--surface-2);
+    }
+
+    .reaction-btn.active {
+      background: var(--accent-soft);
+      color: #ffffff;
+    }
+
+    .reaction-count {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+    }
+
+    .comments-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .comments-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: #ffffff;
+    }
+
+    .comments-status {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .comment-form {
+      background: var(--surface-1);
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .comment-input,
+    .comment-textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: none;
+      border-radius: 13px;
+      padding: 11px 14px;
+      color: #ffffff;
+      font-family: var(--font-ui);
+      font-size: 14.5px;
+      outline: none;
+      transition: background 0.2s ease;
+    }
+
+    .comment-input:focus,
+    .comment-textarea:focus {
+      background: var(--surface-3);
+    }
+
+    .comment-input::placeholder,
+    .comment-textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .comment-textarea {
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    .comment-form-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .comment-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .comment-submit {
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: #ffffff;
+      color: #000000;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: opacity 0.2s ease;
+    }
+
+    .comment-submit:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .comments-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .comment-card {
+      background: var(--surface-1);
+      border-radius: 18px;
+      padding: 14px 16px;
+    }
+
+    .comment-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .comment-author {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #ffffff;
+    }
+
+    .comment-meta-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .comment-time {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .comment-delete {
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 2px 6px;
+      border-radius: 8px;
+    }
+
+    .comment-delete:hover {
+      color: #f87171;
+      background: rgba(248, 113, 113, 0.1);
+    }
+
+    .comment-text {
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--text-reading);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .comments-empty {
+      text-align: center;
+      padding: 22px 12px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    /* ================= LIGHTBOX ================= */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(0, 0, 0, 0.96);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .lightbox.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .lightbox img {
+      max-width: 100%;
+      max-height: 80vh;
+      border-radius: 12px;
+      object-fit: contain;
+    }
+
+    .lightbox-caption {
+      margin-top: 14px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      text-align: center;
+      max-width: 520px;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(24px + var(--safe-bottom));
+      transform: translate(-50%, 16px);
+      background: var(--surface-2);
+      color: #fff;
+      font-size: 13.5px;
+      padding: 11px 18px;
+      border-radius: 99px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+  <div id="ambient-layer" aria-hidden="true"></div>
+  <canvas id="particles-canvas" aria-hidden="true"></canvas>
+  <div id="fx-overlay" aria-hidden="true"></div>
+  <div id="reading-progress-track" aria-hidden="true">
+    <div id="reading-progress-bar"></div>
+  </div>
+
+  <main id="app"></main>
+
+  <!-- Reader Settings Bottom Sheet -->
+  <div id="settings-backdrop" class="settings-backdrop"></div>
+  <aside id="settings-sheet" class="settings-sheet" aria-label="Настройки чтения">
+    <div class="sheet-handle"></div>
+    <div class="setting-row">
+      <span class="setting-label">Размер текста</span>
+      <div class="segmented" id="seg-size">
+        <button class="seg-btn" data-size="16">A-</button>
+        <button class="seg-btn" data-size="19">A</button>
+        <button class="seg-btn" data-size="22">A+</button>
+      </div>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">Шрифт</span>
+      <div class="segmented" id="seg-font">
+        <button class="seg-btn" data-font="serif">Literata</button>
+        <button class="seg-btn" data-font="sans">Inter</button>
+      </div>
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">Эффекты и атмосфера</span>
+      <button id="toggle-fx" class="toggle-pill on" aria-label="Переключить эффекты">
+        <span class="toggle-knob"></span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Image Lightbox -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true">
+    <img id="lightbox-img" src="" alt="" />
+    <div id="lightbox-caption" class="lightbox-caption"></div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIG & FIREBASE RTDB
+    // =========================================================================
+    const FIREBASE_DB_URL = 'https://chitalka-47c97-default-rtdb.firebaseio.com';
+    const STORAGE_KEY = 'chitalka_state_v1';
+
+    // =========================================================================
+    // STORIES CATALOG (Easily extendable: add books/chapters here)
+    // Supported block types:
+    //   p        — regular paragraph (optional: mood, fx, particles, dialogue)
+    //   whisper  — centered atmospheric italic line
+    //   terminal — monospace readout (optional: theme: 'cyan'|'amber')
+    //   glitch   — corrupted transmission with subtle chromatic glitch on reveal
+    //   image    — full-bleed OLED-blended illustration (src, caption, alt)
+    //   divider  — minimal three-dot scene break
+    // Effects (fx): 'pulse-cyan' | 'pulse-amber' | 'flicker' | 'shake'
+    // Moods: 'cyan' | 'amber' | 'crimson' | 'indigo' | 'void' | 'none'
+    // Particles: 'biolum' | 'mist' | 'none'
+    // =========================================================================
+    const STORIES = [
+      {
+        id: 'station-silence',
+        title: 'Станция «Тишина»',
+        genre: 'Научная фантастика · Триллер',
+        accent: '#38bdf8',
+        accentSoft: 'rgba(56, 189, 248, 0.16)',
+        cover: 'images/station-abyss.jpg',
+        publishedAt: '2026-12-08',
+        synopsis:
+          'На глубине четырёх километров, где давление превращает сталь в бумагу, акустик-одиночка принимает ритмичный сигнал из пустоты. Проблема в том, что сигнал начинает отвечать раньше, чем он задаёт вопрос.',
+        chapters: [
+          {
+            id: 'ch-1',
+            number: 1,
+            title: 'Белый шум',
+            readTime: '3 мин',
+            publishedAt: '2026-12-08',
+            blocks: [
+              {
+                type: 'p',
+                mood: 'cyan',
+                particles: 'biolum',
+                text: 'На глубине четырёх тысяч метров океан не бывает тихим. Он скрипит, как старый дом на ветру: где-то далеко сползает ил, лопаются пузыри метана, а титановый корпус «Кедра-9» раз в час едва слышно вздыхает под толщей чёрной воды.'
+              },
+              {
+                type: 'p',
+                text: 'Я привык к этому гулу за восемь месяцев смены. В наушниках он звучал почти уютно — как дождь за окном, если очень сильно постараться забыть, что за этим окном нет ни неба, ни берега.'
+              },
+              {
+                type: 'p',
+                text: 'В 03:14 осциллограф дёрнулся. Не резко — всего на пару миллиметров. Зелёная нить, которая неделями рисовала ровный мелкий песок, вдруг сложилась в три чистых, идеально симметричных гребня.'
+              },
+              {
+                type: 'image',
+                src: 'images/station-abyss.jpg',
+                alt: 'Панорамное окно глубоководной станции и отражение звуковой волны',
+                caption: 'Гидрофон №4 · сектор «Север-0» · 03:14'
+              },
+              {
+                type: 'p',
+                text: 'Я потянулся к регулятору усиления, сбрасывая фильтры. Вода за панорамным стеклом оставалась непроглядной, только редкие искры планктона медленно плыли вверх, будто снег, падающий наоборот.'
+              },
+              {
+                type: 'terminal',
+                theme: 'cyan',
+                text: 'HYDROPHONE_04 // FREQ: 432.00 Hz\nPATTERN: [0.8s] — [0.8s] — [1.6s]\nDISTANCE: ~180 m (BEARING 012°)\nMATCH IN ARCHIVE: NONE'
+              },
+              {
+                type: 'p',
+                text: 'Сто восемьдесят метров. В радиусе шестидесяти миль не было ни одного судна, ни одного автономного дрона. Даже кабель связи проходил по другому склону впадины.'
+              },
+              {
+                type: 'p',
+                fx: 'pulse-cyan',
+                text: 'Я нажал на тангенту и пустил в воду короткий ответный импульс — стандартный калибровочный «пинг», который обычно растворяется в бездне без следа. В ту же секунду стекло подо мной едва заметно завибрировало.'
+              },
+              {
+                type: 'whisper',
+                text: 'Эхо пришло через 0,2 секунды. Слишком быстро для дна. Слишком близко для чего-то живого.'
+              }
+            ]
+          },
+          {
+            id: 'ch-2',
+            number: 2,
+            title: 'Эхо на частоте 432',
+            readTime: '3 мин',
+            publishedAt: '2026-12-08',
+            blocks: [
+              {
+                type: 'p',
+                mood: 'cyan',
+                particles: 'biolum',
+                text: 'Первые десять минут я пытался убедить себя, что это сбой пьезодатчика. Перезагрузил стойку, переключился на резервный контур. Нить на экране на мгновение погасла, а потом вернулась — уже ярче.'
+              },
+              {
+                type: 'p',
+                text: 'Ритм изменился. Теперь импульсы не повторяли мой сигнал — они подстраивались под частоту моего дыхания. Стоило мне задержать воздух, и линия вытягивалась в ровную, напряжённую струну.'
+              },
+              {
+                type: 'glitch',
+                text: '03:21 // ДЕКОДЕР РЕЧИ: «...НЕ ВЫКЛЮЧАЙ... СВЕТ...»'
+              },
+              {
+                type: 'p',
+                mood: 'amber',
+                particles: 'none',
+                text: 'Я сорвал наушники. В рубке стало оглушительно тихо — только вентиляция шуршала под потолком. А потом что-то снаружи вспыхнуло мягким янтарным светом.'
+              },
+              {
+                type: 'image',
+                src: 'images/station-signal.jpg',
+                alt: 'Светящиеся янтарные кольца сигнала в темноте за круглым иллюминатором',
+                caption: 'Визуальный контакт · дистанция меньше сорока метров'
+              },
+              {
+                type: 'p',
+                fx: 'pulse-amber',
+                text: 'Оно не было похоже ни на прожектор, ни на биолюминесценцию. В чёрной воде висели тонкие концентрические кольца света — как рябь на поверхности пруда, только объёмная и неподвижная.'
+              },
+              {
+                type: 'p',
+                dialogue: true,
+                text: '— Кто здесь? — произнёс я вслух, хотя внешний микрофон был выключен.'
+              },
+              {
+                type: 'p',
+                text: 'Кольца дрогнули и мягко сжались к центру. На терминале позади меня строка декодера мигнула снова, хотя никто не касался клавиатуры.'
+              },
+              {
+                type: 'whisper',
+                text: 'Свет снаружи повторял форму моего собственного голоса.'
+              }
+            ]
+          },
+          {
+            id: 'ch-3',
+            number: 3,
+            title: 'Отключение',
+            readTime: '3 мин',
+            publishedAt: '2026-12-08',
+            blocks: [
+              {
+                type: 'p',
+                mood: 'crimson',
+                fx: 'flicker',
+                text: 'Главный автомат выбило без щелчка — просто в одну долю секунды исчезли все экраны, погас потолочный светильник, и рубка провалилась в абсолютную, плотную темноту.'
+              },
+              {
+                type: 'p',
+                fx: 'shake',
+                text: 'Корпус качнулся. Не от удара — скорее так, будто огромное течение мягко прижало станцию к скале и тут же отпустило.'
+              },
+              {
+                type: 'terminal',
+                theme: 'amber',
+                text: 'BACKUP POWER: 14%\nHULL INTEGRITY: 100%\nEXTERNAL TEMP: +18.4°C  [ANOMALY]'
+              },
+              {
+                type: 'p',
+                text: 'Плюс восемнадцать градусов. За бортом всегда было плюс два. Я подошёл к иллюминатору и осторожно приложил ладонь к стеклу — оно оказалось тёплым, как нагретый солнцем камень.'
+              },
+              {
+                type: 'divider'
+              },
+              {
+                type: 'p',
+                mood: 'void',
+                particles: 'biolum',
+                text: 'Янтарные кольца исчезли. Вместо них в глубине медленно раскрывалась россыпь мелких бирюзовых огней — будто кто-то перевернул ночное небо и опустил его на самое дно океана.'
+              },
+              {
+                type: 'p',
+                text: 'Когда через три минуты вернулось основное питание, журнал записи оказался пуст. Ни одной аномалии, ни одной строки в декодере. Только на стекле, прямо напротив моей ладони, ещё минуту держалось слабое тёплое пятно конденсата.'
+              },
+              {
+                type: 'whisper',
+                text: 'На следующую ночь я сам выключил свет в 03:14. И стал ждать.'
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'last-train-fog',
+        title: 'Последний поезд в туман',
+        genre: 'Городское фэнтези · Нуар',
+        accent: '#f59e0b',
+        accentSoft: 'rgba(245, 158, 11, 0.16)',
+        cover: 'images/train-fog.jpg',
+        publishedAt: '2026-12-08',
+        synopsis:
+          'После полуночи на окраинной платформе иногда останавливается состав без номера маршрута. В него садятся только те, кто устал возвращаться в один и тот же завтрашний день.',
+        chapters: [
+          {
+            id: 'ch-1',
+            number: 1,
+            title: 'Платформа 0',
+            readTime: '3 мин',
+            publishedAt: '2026-12-08',
+            blocks: [
+              {
+                type: 'p',
+                mood: 'amber',
+                particles: 'mist',
+                text: 'Дождь закончился около полуночи, оставив после себя мокрый гранит и туман такой плотности, что соседний фонарь казался не лампой, а размытым жёлтым пятном на чёрной бумаге.'
+              },
+              {
+                type: 'p',
+                text: 'Электронное табло над путями погасло ещё полчаса назад. Последняя электричка ушла без меня — я видел только её красные хвостовые огни, когда выбегал из перехода.'
+              },
+              {
+                type: 'p',
+                text: 'Домой идти пешком было сорок минут. Я уже собирался убрать телефон в карман и повернуть к лестнице, когда рельсы под ногами тихо запели.'
+              },
+              {
+                type: 'image',
+                src: 'images/train-fog.jpg',
+                alt: 'Старинный вагон с тёплыми светящимися окнами на пустой ночной платформе в тумане',
+                caption: 'Состав без номера · 00:41'
+              },
+              {
+                type: 'p',
+                text: 'Он выплыл из тумана почти бесшумно — один-единственный тёмный вагон, без локомотива впереди и без рекламы на бортах. Внутри горел мягкий, непривычно тёплый янтарный свет.'
+              },
+              {
+                type: 'p',
+                fx: 'pulse-amber',
+                text: 'Вагон остановился точно напротив меня. Дверь в тамбур плавно отъехала в сторону, выпустив тонкое облако пара с запахом сухого кедра и старых бумажных билетов.'
+              },
+              {
+                type: 'whisper',
+                text: 'Над дверью не было маршрута — только аккуратная латунная табличка с цифрой «0».'
+              }
+            ]
+          },
+          {
+            id: 'ch-2',
+            number: 2,
+            title: 'Безбилетник',
+            readTime: '3 мин',
+            publishedAt: '2026-12-08',
+            blocks: [
+              {
+                type: 'p',
+                mood: 'amber',
+                particles: 'mist',
+                text: 'Внутри пахло теплом, как в пустой кофейне перед самым закрытием. Деревянные лавки блестели от лака, а в самом дальнем углу сидел человек в тёмном пальто и листал блокнот без обложки.'
+              },
+              {
+                type: 'p',
+                dialogue: true,
+                text: '— Вы до конечной? — спросил он, не поднимая глаз.'
+              },
+              {
+                type: 'p',
+                dialogue: true,
+                text: '— Я даже не знаю, куда он идёт, — честно ответил я, садясь у окна.'
+              },
+              {
+                type: 'p',
+                text: 'Поезд тронулся так мягко, что я понял это только по туману, поплывшему за стеклом. Город исчез почти сразу — вместо многоэтажек и путепроводов снаружи тянулась ровная чёрная полоса, в которой изредка вспыхивали далёкие одинокие огни.'
+              },
+              {
+                type: 'p',
+                fx: 'flicker',
+                text: 'Лампы под потолком на долю секунды мигнули. Когда свет выровнялся, напротив моего сиденья уже лежал маленький картонный билет без даты.'
+              },
+              {
+                type: 'p',
+                dialogue: true,
+                text: '— Выходите на любой, где узнаете воздух, — тихо сказал попутчик и захлопнул блокнот. — Только не забудьте: обратно этот вагон приходит ровно один раз.'
+              },
+              {
+                type: 'whisper',
+                text: 'За окном в темноте показалась маленькая освещённая платформа, которой не было ни на одной карте города.'
+              }
+            ]
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // STATE MANAGEMENT (localStorage wrapped in try/catch)
+    // =========================================================================
+    function createClientId() {
+      return 'u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+    }
+
+    function defaultState() {
+      return {
+        clientId: createClientId(),
+        authorName: '',
+        settings: {
+          size: 19,
+          font: 'serif',
+          fx: true
+        },
+        lastRead: null, // { bookId, chapterId, scrollPercent, updatedAt }
+        progress: {},   // { "bookId::chapterId": { percent, scrollY, completed } }
+        knownBooks: [],
+        knownChapters: [],
+        myReactions: {} // { "bookId::chapterId::emoji": true }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState(),
+          ...parsed,
+          settings: { ...defaultState().settings, ...(parsed.settings || {}) }
+        };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage quota or sandbox restrictions
+      }
+    }
+
+    const state = loadState();
+
+    // Detect newly added books or chapters since previous visit
+    const newlyAddedBooks = new Set();
+    const newlyAddedChapters = new Set();
+    (function syncKnownCatalog() {
+      const isFirstVisit = state.knownBooks.length === 0 && state.knownChapters.length === 0;
+      const allBookIds = STORIES.map((b) => b.id);
+      const allChapterKeys = [];
+      STORIES.forEach((b) => b.chapters.forEach((c) => allChapterKeys.push(`${b.id}::${c.id}`)));
+
+      if (isFirstVisit) {
+        state.knownBooks = allBookIds;
+        state.knownChapters = allChapterKeys;
+        saveState();
+      } else {
+        allBookIds.forEach((id) => {
+          if (!state.knownBooks.includes(id)) newlyAddedBooks.add(id);
+        });
+        allChapterKeys.forEach((key) => {
+          if (!state.knownChapters.includes(key)) newlyAddedChapters.add(key);
+        });
+      }
+    })();
+
+    function markBookSeen(bookId) {
+      if (!state.knownBooks.includes(bookId)) {
+        state.knownBooks.push(bookId);
+        newlyAddedBooks.delete(bookId);
+        saveState();
+      }
+    }
+
+    function markChapterSeen(bookId, chapterId) {
+      const key = `${bookId}::${chapterId}`;
+      markBookSeen(bookId);
+      if (!state.knownChapters.includes(key)) {
+        state.knownChapters.push(key);
+        newlyAddedChapters.delete(key);
+        saveState();
+      }
+    }
+
+    // =========================================================================
+    // HELPERS & ACCENT / SETTINGS APPLICATION
+    // =========================================================================
+    const appEl = document.getElementById('app');
+    const ambientEl = document.getElementById('ambient-layer');
+    const fxOverlayEl = document.getElementById('fx-overlay');
+    const progressTrackEl = document.getElementById('reading-progress-track');
+    const progressBarEl = document.getElementById('reading-progress-bar');
+    const toastEl = document.getElementById('toast');
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+    }
+
+    function setAccent(color, soft) {
+      document.documentElement.style.setProperty('--accent', color || '#38bdf8');
+      document.documentElement.style.setProperty('--accent-soft', soft || 'rgba(56, 189, 248, 0.14)');
+    }
+
+    function applyReaderSettings() {
+      document.documentElement.style.setProperty('--reader-size', state.settings.size + 'px');
+      document.body.classList.toggle('no-fx', !state.settings.fx);
+      const body = document.querySelector('.story-body');
+      if (body) {
+        body.classList.toggle('font-sans', state.settings.font === 'sans');
+      }
+      if (!state.settings.fx) {
+        setMood('none');
+        setParticles('none');
+      }
+      // Update active controls in settings sheet
+      document.querySelectorAll('#seg-size .seg-btn').forEach((btn) => {
+        btn.classList.toggle('active', Number(btn.dataset.size) === state.settings.size);
+      });
+      document.querySelectorAll('#seg-font .seg-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.font === state.settings.font);
+      });
+      document.getElementById('toggle-fx').classList.toggle('on', !!state.settings.fx);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function formatRelativeTime(ts) {
+      if (!ts) return '';
+      const diff = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (diff < 60) return 'только что';
+      if (diff < 3600) return `${Math.floor(diff / 60)} мин назад`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)} ч назад`;
+      const d = new Date(ts);
+      return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+    }
+
+    function getBook(bookId) {
+      return STORIES.find((b) => b.id === bookId) || null;
+    }
+
+    function getChapter(book, chapterId) {
+      if (!book) return null;
+      return book.chapters.find((c) => c.id === chapterId) || null;
+    }
+
+    function getBookProgress(book) {
+      if (!book.chapters.length) return 0;
+      let sum = 0;
+      book.chapters.forEach((ch) => {
+        const p = state.progress[`${book.id}::${ch.id}`];
+        if (p) sum += p.completed ? 100 : (p.percent || 0);
+      });
+      return Math.round(sum / book.chapters.length);
+    }
+
+    // =========================================================================
+    // AMBIENT MOOD, SCREEN FX & PARTICLES ENGINE
+    // =========================================================================
+    function setMood(mood) {
+      ambientEl.className = '';
+      if (!state.settings.fx || !mood || mood === 'none') return;
+      ambientEl.classList.add('active', 'mood-' + mood);
+    }
+
+    function triggerFx(fx) {
+      if (!state.settings.fx || !fx) return;
+      if (fx === 'shake') {
+        appEl.classList.remove('fx-shake');
+        void appEl.offsetWidth;
+        appEl.classList.add('fx-shake');
+        if (navigator.vibrate) {
+          try { navigator.vibrate([25, 30, 35]); } catch (e) {}
+        }
+        return;
+      }
+      fxOverlayEl.className = '';
+      void fxOverlayEl.offsetWidth;
+      fxOverlayEl.classList.add('fx-' + fx);
+      if (navigator.vibrate) {
+        try { navigator.vibrate(fx === 'flicker' ? [18, 40, 18] : 22); } catch (e) {}
+      }
+    }
+
+    // Subtle Canvas Particles (bioluminescence or drifting fog motes)
+    const pCanvas = document.getElementById('particles-canvas');
+    const pCtx = pCanvas.getContext('2d');
+    let particleMode = 'none';
+    let particles = [];
+    let particleRaf = null;
+
+    function resizeParticles() {
+      pCanvas.width = window.innerWidth;
+      pCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeParticles);
+    resizeParticles();
+
+    function spawnParticles(mode) {
+      const count = mode === 'mist' ? 22 : 28;
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * pCanvas.width,
+        y: Math.random() * pCanvas.height,
+        r: mode === 'mist' ? 1.2 + Math.random() * 2.2 : 0.8 + Math.random() * 1.8,
+        vx: mode === 'mist' ? 0.15 + Math.random() * 0.25 : (Math.random() - 0.5) * 0.18,
+        vy: mode === 'mist' ? (Math.random() - 0.5) * 0.12 : -(0.12 + Math.random() * 0.28),
+        alpha: 0.12 + Math.random() * 0.45,
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+
+    function renderParticles() {
+      pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+      if (particleMode === 'none' || !state.settings.fx) {
+        particleRaf = null;
+        return;
+      }
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.phase += 0.015;
+        if (p.y < -10) p.y = pCanvas.height + 10;
+        if (p.y > pCanvas.height + 10) p.y = -10;
+        if (p.x > pCanvas.width + 10) p.x = -10;
+        if (p.x < -10) p.x = pCanvas.width + 10;
+
+        const a = p.alpha * (0.65 + 0.35 * Math.sin(p.phase));
+        pCtx.beginPath();
+        pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        pCtx.fillStyle =
+          particleMode === 'biolum'
+            ? `rgba(125, 211, 252, ${a.toFixed(3)})`
+            : `rgba(253, 224, 171, ${(a * 0.65).toFixed(3)})`;
+        pCtx.fill();
+      }
+      particleRaf = requestAnimationFrame(renderParticles);
+    }
+
+    function setParticles(mode) {
+      if (!state.settings.fx) mode = 'none';
+      if (mode === particleMode) return;
+      particleMode = mode;
+      if (mode === 'none') {
+        pCanvas.classList.remove('active');
+        if (particleRaf) {
+          cancelAnimationFrame(particleRaf);
+          particleRaf = null;
+        }
+        pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+      } else {
+        spawnParticles(mode);
+        pCanvas.classList.add('active');
+        if (!particleRaf) renderParticles();
+      }
+    }
+
+    // =========================================================================
+    // CLEANUP HOOKS BETWEEN VIEWS
+    // =========================================================================
+    let activeCleanup = null;
+    function cleanupCurrentView() {
+      if (typeof activeCleanup === 'function') {
+        activeCleanup();
+        activeCleanup = null;
+      }
+      progressTrackEl.classList.remove('visible');
+      progressBarEl.style.width = '0%';
+      setMood('none');
+      setParticles('none');
+      closeSettings();
+    }
+
+    // =========================================================================
+    // ROUTER
+    // =========================================================================
+    function navigate(hash) {
+      if (window.location.hash === hash) {
+        renderRoute();
+      } else {
+        window.location.hash = hash;
+      }
+    }
+
+    function renderRoute() {
+      cleanupCurrentView();
+      const raw = (window.location.hash || '#/').replace(/^#/, '');
+      const parts = raw.split('/').filter(Boolean);
+
+      if (parts[0] === 'book' && parts[1]) {
+        const book = getBook(parts[1]);
+        if (book) {
+          renderBookView(book);
+          return;
+        }
+      }
+
+      if (parts[0] === 'read' && parts[1] && parts[2]) {
+        const book = getBook(parts[1]);
+        const chapter = getChapter(book, parts[2]);
+        if (book && chapter) {
+          renderReaderView(book, chapter);
+          return;
+        }
+      }
+
+      renderHomeView();
+    }
+
+    window.addEventListener('hashchange', renderRoute);
+
+    // =========================================================================
+    // VIEW 1: HOME (LIBRARY FEED)
+    // =========================================================================
+    function renderHomeView() {
+      setAccent('#38bdf8', 'rgba(56, 189, 248, 0.14)');
+      window.scrollTo(0, 0);
+
+      // Build "What's new" alert if new books or chapters appeared since last visit
+      let newAlertHtml = '';
+      if (newlyAddedChapters.size > 0 || newlyAddedBooks.size > 0) {
+        let targetHash = '#/';
+        let alertTitle = 'Появилось обновление';
+        let alertSub = 'Нажмите, чтобы открыть';
+        if (newlyAddedBooks.size > 0) {
+          const bId = Array.from(newlyAddedBooks)[0];
+          const b = getBook(bId);
+          if (b) {
+            targetHash = `#/book/${b.id}`;
+            alertTitle = `Новая история: ${b.title}`;
+            alertSub = `${b.chapters.length} гл. · ${b.genre}`;
+          }
+        } else {
+          const [bId, cId] = Array.from(newlyAddedChapters)[0].split('::');
+          const b = getBook(bId);
+          const c = getChapter(b, cId);
+          if (b && c) {
+            targetHash = `#/read/${b.id}/${c.id}`;
+            alertTitle = `Новая глава: «${c.title}»`;
+            alertSub = `${b.title} · Глава ${c.number}`;
+          }
+        }
+        newAlertHtml = `
+          <button class="new-alert" data-nav="${escapeHtml(targetHash)}">
+            <div class="new-alert-left">
+              <span class="pulse-dot"></span>
+              <div style="min-width:0">
+                <div class="new-alert-text">${escapeHtml(alertTitle)}</div>
+                <div class="new-alert-sub">${escapeHtml(alertSub)}</div>
+              </div>
+            </div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted);flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        `;
+      }
+
+      // Build "Continue reading" quick-resume card
+      let resumeHtml = '';
+      if (state.lastRead) {
+        const b = getBook(state.lastRead.bookId);
+        const c = getChapter(b, state.lastRead.chapterId);
+        if (b && c) {
+          const pct = Math.min(100, Math.max(0, Math.round(state.lastRead.scrollPercent || 0)));
+          resumeHtml = `
+            <button class="resume-card" data-nav="#/read/${escapeHtml(b.id)}/${escapeHtml(c.id)}" style="--accent:${b.accent}">
+              <img class="resume-thumb" src="${escapeHtml(b.cover)}" alt="${escapeHtml(b.title)}" />
+              <div class="resume-body">
+                <div class="resume-kicker">Продолжить чтение</div>
+                <div class="resume-title">${escapeHtml(b.title)}</div>
+                <div class="resume-meta">Глава ${c.number} · ${escapeHtml(c.title)} · ${pct}%</div>
+                <div class="resume-progress-track">
+                  <div class="resume-progress-fill" style="width:${Math.max(4, pct)}%;background:${b.accent}"></div>
+                </div>
+              </div>
+              <div class="resume-arrow">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              </div>
+            </button>
+          `;
+        }
+      }
+
+      // Book cards
+      const booksHtml = STORIES.map((book) => {
+        const prog = getBookProgress(book);
+        const hasNewBook = newlyAddedBooks.has(book.id);
+        const hasNewChapter = book.chapters.some((c) => newlyAddedChapters.has(`${book.id}::${c.id}`));
+        const totalMin = book.chapters.reduce((acc, c) => acc + (parseInt(c.readTime, 10) || 3), 0);
+
+        return `
+          <button class="book-card" data-nav="#/book/${escapeHtml(book.id)}">
+            <div class="book-cover-wrap">
+              <img class="book-cover-img" src="${escapeHtml(book.cover)}" alt="${escapeHtml(book.title)}" loading="lazy" />
+              <div class="book-cover-fade"></div>
+              <div class="book-badge-row">
+                ${hasNewBook ? `<span class="pill-badge is-new">Новая книга</span>` : ''}
+                ${!hasNewBook && hasNewChapter ? `<span class="pill-badge is-new">Новая глава</span>` : ''}
+              </div>
+            </div>
+            <div class="book-card-body">
+              <div class="book-genre">${escapeHtml(book.genre)}</div>
+              <h2 class="book-title">${escapeHtml(book.title)}</h2>
+              <p class="book-synopsis">${escapeHtml(book.synopsis)}</p>
+              <div class="book-footer">
+                <span>${book.chapters.length} гл. · ~${totalMin} мин</span>
+                ${
+                  prog > 0
+                    ? `<span class="book-progress-mini">
+                        <span>${prog}%</span>
+                        <span class="mini-bar"><span class="mini-bar-fill" style="width:${prog}%;background:${book.accent}"></span></span>
+                      </span>`
+                    : `<span style="color:var(--text-secondary)">Открыть →</span>`
+                }
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      appEl.innerHTML = `
+        <section class="home-wrap view-enter">
+          <header class="home-header">
+            <h1 class="brand-title">Читалка</h1>
+            <span class="brand-sub">${STORIES.length} истории</span>
+          </header>
+          ${newAlertHtml}
+          ${resumeHtml}
+          <div class="section-label">Библиотека</div>
+          <div class="book-feed">${booksHtml}</div>
+        </section>
+      `;
+
+      appEl.querySelectorAll('[data-nav]').forEach((el) => {
+        el.addEventListener('click', () => navigate(el.dataset.nav));
+      });
+    }
+
+    // =========================================================================
+    // VIEW 2: BOOK DETAIL & CHAPTER LIST
+    // =========================================================================
+    function renderBookView(book) {
+      markBookSeen(book.id);
+      setAccent(book.accent, book.accentSoft);
+      window.scrollTo(0, 0);
+
+      // Determine primary CTA chapter (continue where left off in this book, or first unread, or ch 1)
+      let targetChapter = book.chapters[0];
+      let ctaLabel = `Начать · Глава ${targetChapter.number}`;
+      if (state.lastRead && state.lastRead.bookId === book.id) {
+        const lastCh = getChapter(book, state.lastRead.chapterId);
+        if (lastCh) {
+          targetChapter = lastCh;
+          ctaLabel = `Продолжить · Глава ${lastCh.number}`;
+        }
+      } else {
+        const inProgress = book.chapters.find((c) => {
+          const p = state.progress[`${book.id}::${c.id}`];
+          return p && !p.completed && p.percent > 3;
+        });
+        if (inProgress) {
+          targetChapter = inProgress;
+          ctaLabel = `Продолжить · Глава ${inProgress.number}`;
+        }
+      }
+
+      const chaptersHtml = book.chapters
+        .map((ch) => {
+          const key = `${book.id}::${ch.id}`;
+          const p = state.progress[key];
+          const isNew = newlyAddedChapters.has(key);
+          const isCompleted = p && p.completed;
+          const pct = p ? Math.round(p.percent || 0) : 0;
+
+          let statusHtml = `<span class="chapter-status-pill">${escapeHtml(ch.readTime)}</span>`;
+          if (isCompleted) {
+            statusHtml = `<span class="chapter-status-pill reading">Прочитано</span>`;
+          } else if (pct > 3) {
+            statusHtml = `<span class="chapter-status-pill reading">${pct}%</span>`;
+          }
+
+          return `
+            <button class="chapter-item ${isCompleted ? 'is-completed' : ''}" data-chapter="${escapeHtml(ch.id)}">
+              <div class="chapter-item-left">
+                <span class="chapter-num">${String(ch.number).padStart(2, '0')}</span>
+                <div class="chapter-info">
+                  <div class="chapter-name">${escapeHtml(ch.title)}</div>
+                  <div class="chapter-sub">
+                    <span>Глава ${ch.number}</span>
+                    ${isNew ? `<span class="chapter-new-tag">• Новая</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              ${statusHtml}
+            </button>
+          `;
+        })
+        .join('');
+
+      appEl.innerHTML = `
+        <section class="book-detail-wrap view-enter">
+          <div class="book-hero">
+            <img src="${escapeHtml(book.cover)}" alt="${escapeHtml(book.title)}" />
+            <div class="book-hero-fade"></div>
+            <button class="floating-back" id="btn-back-home">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+              Библиотека
+            </button>
+          </div>
+          <div class="book-detail-content">
+            <div class="detail-genre">${escapeHtml(book.genre)}</div>
+            <h1 class="detail-title">${escapeHtml(book.title)}</h1>
+            <p class="detail-synopsis">${escapeHtml(book.synopsis)}</p>
+            <button class="primary-cta" id="btn-start-reading">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              <span>${escapeHtml(ctaLabel)}</span>
+            </button>
+            <div class="section-label">Главы · ${book.chapters.length}</div>
+            <div class="chapter-list">${chaptersHtml}</div>
+          </div>
+        </section>
+      `;
+
+      document.getElementById('btn-back-home').addEventListener('click', () => navigate('#/'));
+      document.getElementById('btn-start-reading').addEventListener('click', () => {
+        navigate(`#/read/${book.id}/${targetChapter.id}`);
+      });
+      appEl.querySelectorAll('[data-chapter]').forEach((el) => {
+        el.addEventListener('click', () => navigate(`#/read/${book.id}/${el.dataset.chapter}`));
+      });
+    }
+
+    // =========================================================================
+    // VIEW 3: READER (IMMERSIVE OLED READING + FX + FIREBASE COMMENTS)
+    // =========================================================================
+    function renderBlockHtml(block, idx) {
+      const attrs = [
+        `data-idx="${idx}"`,
+        block.mood ? `data-mood="${escapeHtml(block.mood)}"` : '',
+        block.fx ? `data-fx="${escapeHtml(block.fx)}"` : '',
+        block.particles ? `data-particles="${escapeHtml(block.particles)}"` : ''
+      ]
+        .filter(Boolean)
+        .join(' ');
+
+      if (block.type === 'image') {
+        return `
+          <div class="story-block" ${attrs}>
+            <figure class="story-figure" data-lightbox-src="${escapeHtml(block.src)}" data-lightbox-caption="${escapeHtml(block.caption || '')}">
+              <div class="story-figure-frame">
+                <img src="${escapeHtml(block.src)}" alt="${escapeHtml(block.alt || '')}" loading="lazy" />
+                <div class="story-figure-vignette"></div>
+              </div>
+              ${block.caption ? `<figcaption class="story-figcaption">${escapeHtml(block.caption)}</figcaption>` : ''}
+            </figure>
+          </div>
+        `;
+      }
+
+      if (block.type === 'whisper') {
+        return `<p class="story-block story-whisper" ${attrs}>${escapeHtml(block.text)}</p>`;
+      }
+
+      if (block.type === 'terminal') {
+        const themeCls = block.theme === 'amber' ? ' amber' : '';
+        return `<div class="story-block story-terminal${themeCls}" ${attrs}>${escapeHtml(block.text)}<span class="terminal-cursor"></span></div>`;
+      }
+
+      if (block.type === 'glitch') {
+        return `<div class="story-block story-glitch" ${attrs}>${escapeHtml(block.text)}</div>`;
+      }
+
+      if (block.type === 'divider') {
+        return `<div class="story-block story-divider" ${attrs}><span></span><span></span><span></span></div>`;
+      }
+
+      return `<p class="story-block story-paragraph ${block.dialogue ? 'story-dialogue' : ''}" ${attrs}>${escapeHtml(block.text)}</p>`;
+    }
+
+    function renderReaderView(book, chapter) {
+      markChapterSeen(book.id, chapter.id);
+      setAccent(book.accent, book.accentSoft);
+      progressTrackEl.classList.add('visible');
+
+      const chapterIndex = book.chapters.findIndex((c) => c.id === chapter.id);
+      const prevChapter = chapterIndex > 0 ? book.chapters[chapterIndex - 1] : null;
+      const nextChapter = chapterIndex < book.chapters.length - 1 ? book.chapters[chapterIndex + 1] : null;
+
+      const blocksHtml = chapter.blocks.map((b, i) => renderBlockHtml(b, i)).join('');
+
+      const nextCardHtml = nextChapter
+        ? `
+          <button class="next-chapter-card" id="btn-next-chapter">
+            <div>
+              <div class="next-kicker">Следующая глава</div>
+              <div class="next-title">${nextChapter.number}. ${escapeHtml(nextChapter.title)}</div>
+            </div>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent);flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        `
+        : `
+          <button class="next-chapter-card" id="btn-finish-book">
+            <div>
+              <div class="next-kicker">Конец истории</div>
+              <div class="next-title">Вернуться в библиотеку</div>
+            </div>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent);flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        `;
+
+      const reactionEmojis = ['🔥', '🖤', '😮', '✨'];
+
+      appEl.innerHTML = `
+        <header class="reader-topbar" id="reader-topbar">
+          <div class="reader-topbar-inner">
+            <button class="icon-btn" id="btn-back-book" aria-label="К главам">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div class="reader-header-title">
+              <div class="reader-header-book">${escapeHtml(book.title)}</div>
+              <div class="reader-header-chapter">Глава ${chapter.number} · ${escapeHtml(chapter.title)}</div>
+            </div>
+            <button class="icon-btn" id="btn-open-settings" aria-label="Настройки текста">Aa</button>
+          </div>
+        </header>
+
+        <article class="reader-article view-enter" id="reader-article">
+          <div class="chapter-opening">
+            <div class="chapter-opening-num">Глава ${chapter.number}</div>
+            <h1 class="chapter-opening-title">${escapeHtml(chapter.title)}</h1>
+            <div class="chapter-opening-meta">${escapeHtml(book.title)} · ${escapeHtml(chapter.readTime)}</div>
+          </div>
+
+          <div class="story-body ${state.settings.font === 'sans' ? 'font-sans' : ''}" id="story-body">
+            ${blocksHtml}
+          </div>
+
+          <nav class="chapter-end-nav">
+            ${nextCardHtml}
+            <div class="chapter-end-secondary">
+              ${prevChapter ? `<button class="ghost-btn" id="btn-prev-chapter">← Глава ${prevChapter.number}</button>` : ''}
+              <button class="ghost-btn" id="btn-all-chapters">Список глав</button>
+            </div>
+          </nav>
+
+          <section class="chapter-social" id="chapter-social">
+            <div class="reactions-row" id="reactions-row">
+              ${reactionEmojis
+                .map((emoji) => {
+                  const active = state.myReactions[`${book.id}::${chapter.id}::${emoji}`] ? ' active' : '';
+                  return `<button class="reaction-btn${active}" data-emoji="${emoji}"><span>${emoji}</span><span class="reaction-count" data-emoji-count="${emoji}">0</span></button>`;
+                })
+                .join('')}
+            </div>
+
+            <div class="comments-header">
+              <h3 class="comments-title">Комментарии</h3>
+              <span class="comments-status" id="comments-status">Загрузка…</span>
+            </div>
+
+            <form class="comment-form" id="comment-form">
+              <input
+                type="text"
+                class="comment-input"
+                id="comment-author"
+                placeholder="Имя (можно оставить пустым)"
+                maxlength="32"
+                value="${escapeHtml(state.authorName || '')}"
+              />
+              <textarea
+                class="comment-textarea"
+                id="comment-text"
+                placeholder="Поделитесь впечатлением от главы…"
+                maxlength="800"
+                required
+              ></textarea>
+              <div class="comment-form-footer">
+                <span class="comment-hint">Сохраняется в Firebase</span>
+                <button type="submit" class="comment-submit" id="comment-submit">Отправить</button>
+              </div>
+            </form>
+
+            <div class="comments-list" id="comments-list"></div>
+          </section>
+        </article>
+      `;
+
+      // Bind navigation buttons
+      document.getElementById('btn-back-book').addEventListener('click', () => navigate(`#/book/${book.id}`));
+      document.getElementById('btn-open-settings').addEventListener('click', openSettings);
+      document.getElementById('btn-all-chapters').addEventListener('click', () => navigate(`#/book/${book.id}`));
+      if (prevChapter) {
+        document.getElementById('btn-prev-chapter').addEventListener('click', () =>
+          navigate(`#/read/${book.id}/${prevChapter.id}`)
+        );
+      }
+      if (nextChapter) {
+        document.getElementById('btn-next-chapter').addEventListener('click', () =>
+          navigate(`#/read/${book.id}/${nextChapter.id}`)
+        );
+      } else {
+        document.getElementById('btn-finish-book').addEventListener('click', () => navigate('#/'));
+      }
+
+      // Lightbox on story illustrations
+      appEl.querySelectorAll('.story-figure').forEach((fig) => {
+        fig.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openLightbox(fig.dataset.lightboxSrc, fig.dataset.lightboxCaption);
+        });
+      });
+
+      // Restore saved scroll position for this chapter if any
+      const progressKey = `${book.id}::${chapter.id}`;
+      const savedProg = state.progress[progressKey];
+      if (savedProg && savedProg.scrollY > 80 && !savedProg.completed) {
+        requestAnimationFrame(() => {
+          window.scrollTo({ top: savedProg.scrollY, behavior: 'instant' });
+        });
+      } else {
+        window.scrollTo(0, 0);
+      }
+
+      // Save initial lastRead immediately
+      state.lastRead = {
+        bookId: book.id,
+        chapterId: chapter.id,
+        scrollPercent: savedProg ? savedProg.percent || 0 : 0,
+        updatedAt: Date.now()
+      };
+      saveState();
+
+      // IntersectionObserver for smooth reveals, mood shifts, particles, and one-shot FX
+      const triggeredFx = new Set();
+      const blocks = Array.from(document.querySelectorAll('.story-block'));
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target;
+            el.classList.add('revealed');
+
+            if (el.dataset.mood) setMood(el.dataset.mood);
+            if (el.dataset.particles) setParticles(el.dataset.particles);
+
+            const idx = el.dataset.idx;
+            if (el.classList.contains('story-glitch') && !triggeredFx.has('g_' + idx)) {
+              triggeredFx.add('g_' + idx);
+              el.classList.add('glitch-active');
+            }
+            if (el.dataset.fx && !triggeredFx.has('fx_' + idx)) {
+              triggeredFx.add('fx_' + idx);
+              triggerFx(el.dataset.fx);
+            }
+          });
+        },
+        { threshold: 0.25, rootMargin: '0px 0px -10% 0px' }
+      );
+
+      blocks.forEach((b) => observer.observe(b));
+
+      // Auto-hide top bar on scroll down, show on scroll up or tap on text
+      const topbar = document.getElementById('reader-topbar');
+      const storyBody = document.getElementById('story-body');
+      let lastScrollY = window.scrollY;
+      let saveScrollTimer = null;
+
+      function updateReadingProgress() {
+        const storyEnd = storyBody.offsetTop + storyBody.offsetHeight;
+        const maxScroll = Math.max(1, storyEnd - window.innerHeight * 0.78);
+        const pct = Math.min(100, Math.max(0, Math.round((window.scrollY / maxScroll) * 100)));
+        progressBarEl.style.width = pct + '%';
+
+        const prev = state.progress[progressKey] || {};
+        const completed = prev.completed || pct >= 94;
+        state.progress[progressKey] = {
+          percent: Math.max(prev.percent || 0, pct),
+          scrollY: Math.round(window.scrollY),
+          completed
+        };
+        state.lastRead = {
+          bookId: book.id,
+          chapterId: chapter.id,
+          scrollPercent: pct,
+          updatedAt: Date.now()
+        };
+
+        clearTimeout(saveScrollTimer);
+        saveScrollTimer = setTimeout(saveState, 320);
+      }
+
+      function onScroll() {
+        const y = window.scrollY;
+        if (y > 90 && y > lastScrollY + 8) {
+          topbar.classList.add('hidden');
+        } else if (y < lastScrollY - 8 || y < 50) {
+          topbar.classList.remove('hidden');
+        }
+        lastScrollY = y;
+        updateReadingProgress();
+      }
+
+      function onStoryTap(e) {
+        if (e.target.closest('button, a, input, textarea, figure')) return;
+        topbar.classList.toggle('hidden');
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      storyBody.addEventListener('click', onStoryTap);
+      updateReadingProgress();
+
+      // Load Firebase comments & reactions for this chapter
+      let isMounted = true;
+      initChapterSocial(book.id, chapter.id, () => isMounted);
+
+      activeCleanup = () => {
+        isMounted = false;
+        observer.disconnect();
+        window.removeEventListener('scroll', onScroll);
+        storyBody.removeEventListener('click', onStoryTap);
+        clearTimeout(saveScrollTimer);
+        saveState();
+      };
+    }
+
+    // =========================================================================
+    // FIREBASE REALTIME DATABASE — COMMENTS & REACTIONS
+    // =========================================================================
+    async function fbRequest(path, options = {}) {
+      const res = await fetch(`${FIREBASE_DB_URL}${path}.json`, {
+        headers: { 'Content-Type': 'application/json' },
+        ...options
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }
+
+    function initChapterSocial(bookId, chapterId, isMounted) {
+      const commentsPath = `/comments/${bookId}/${chapterId}`;
+      const reactionsPath = `/reactions/${bookId}/${chapterId}`;
+
+      const statusEl = document.getElementById('comments-status');
+      const listEl = document.getElementById('comments-list');
+      const formEl = document.getElementById('comment-form');
+      const authorInput = document.getElementById('comment-author');
+      const textInput = document.getElementById('comment-text');
+      const submitBtn = document.getElementById('comment-submit');
+
+      let reactionCounts = {};
+
+      async function loadReactions() {
+        try {
+          const data = (await fbRequest(reactionsPath)) || {};
+          if (!isMounted()) return;
+          reactionCounts = data;
+          document.querySelectorAll('[data-emoji-count]').forEach((el) => {
+            const em = el.dataset.emojiCount;
+            el.textContent = Math.max(0, Number(reactionCounts[em] || 0));
+          });
+        } catch (e) {
+          // Silent fallback
+        }
+      }
+
+      document.querySelectorAll('#reactions-row .reaction-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const emoji = btn.dataset.emoji;
+          const rKey = `${bookId}::${chapterId}::${emoji}`;
+          const wasActive = !!state.myReactions[rKey];
+          const delta = wasActive ? -1 : 1;
+
+          state.myReactions[rKey] = !wasActive;
+          saveState();
+          btn.classList.toggle('active', !wasActive);
+
+          const nextVal = Math.max(0, Number(reactionCounts[emoji] || 0) + delta);
+          reactionCounts[emoji] = nextVal;
+          const countEl = btn.querySelector('[data-emoji-count]');
+          if (countEl) countEl.textContent = nextVal;
+
+          try {
+            await fbRequest(reactionsPath, {
+              method: 'PATCH',
+              body: JSON.stringify({ [emoji]: nextVal })
+            });
+          } catch (e) {
+            showToast('Не удалось сохранить реакцию');
+          }
+        });
+      });
+
+      async function loadComments() {
+        try {
+          const data = await fbRequest(commentsPath);
+          if (!isMounted()) return;
+          const items = data
+            ? Object.entries(data)
+                .map(([key, val]) => ({ key, ...val }))
+                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+            : [];
+
+          statusEl.textContent = items.length ? `${items.length}` : 'Пока пусто';
+
+          if (!items.length) {
+            listEl.innerHTML = `<div class="comments-empty">Оставьте первую заметку к этой главе</div>`;
+            return;
+          }
+
+          listEl.innerHTML = items
+            .map((item) => {
+              const isOwn = item.clientId && item.clientId === state.clientId;
+              return `
+                <div class="comment-card">
+                  <div class="comment-meta">
+                    <span class="comment-author">${escapeHtml(item.author || 'Читатель')}</span>
+                    <div class="comment-meta-right">
+                      <span class="comment-time">${escapeHtml(formatRelativeTime(item.createdAt))}</span>
+                      ${isOwn ? `<button class="comment-delete" data-del-key="${escapeHtml(item.key)}">Удалить</button>` : ''}
+                    </div>
+                  </div>
+                  <div class="comment-text">${escapeHtml(item.text || '')}</div>
+                </div>
+              `;
+            })
+            .join('');
+
+          listEl.querySelectorAll('[data-del-key]').forEach((delBtn) => {
+            delBtn.addEventListener('click', async () => {
+              const key = delBtn.dataset.delKey;
+              delBtn.disabled = true;
+              try {
+                await fbRequest(`${commentsPath}/${key}`, { method: 'DELETE' });
+                showToast('Комментарий удалён');
+                loadComments();
+              } catch (e) {
+                showToast('Ошибка удаления');
+                delBtn.disabled = false;
+              }
+            });
+          });
+        } catch (e) {
+          if (!isMounted()) return;
+          statusEl.textContent = 'Офлайн';
+          listEl.innerHTML = `<div class="comments-empty">Не удалось подключиться к комментариям</div>`;
+        }
+      }
+
+      formEl.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const text = textInput.value.trim();
+        if (!text) return;
+        const author = authorInput.value.trim() || 'Читатель';
+        state.authorName = authorInput.value.trim();
+        saveState();
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Отправка…';
+        try {
+          await fbRequest(commentsPath, {
+            method: 'POST',
+            body: JSON.stringify({
+              author,
+              text,
+              createdAt: Date.now(),
+              clientId: state.clientId
+            })
+          });
+          textInput.value = '';
+          showToast('Комментарий добавлен');
+          await loadComments();
+        } catch (err) {
+          showToast('Не удалось отправить комментарий');
+        } finally {
+          if (isMounted()) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Отправить';
+          }
+        }
+      });
+
+      loadReactions();
+      loadComments();
+    }
+
+    // =========================================================================
+    // SETTINGS SHEET & LIGHTBOX CONTROLS
+    // =========================================================================
+    const settingsBackdrop = document.getElementById('settings-backdrop');
+    const settingsSheet = document.getElementById('settings-sheet');
+
+    function openSettings() {
+      applyReaderSettings();
+      settingsBackdrop.classList.add('open');
+      settingsSheet.classList.add('open');
+    }
+
+    function closeSettings() {
+      settingsBackdrop.classList.remove('open');
+      settingsSheet.classList.remove('open');
+    }
+
+    settingsBackdrop.addEventListener('click', closeSettings);
+
+    document.querySelectorAll('#seg-size .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.settings.size = Number(btn.dataset.size);
+        saveState();
+        applyReaderSettings();
+      });
+    });
+
+    document.querySelectorAll('#seg-font .seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.settings.font = btn.dataset.font;
+        saveState();
+        applyReaderSettings();
+      });
+    });
+
+    document.getElementById('toggle-fx').addEventListener('click', () => {
+      state.settings.fx = !state.settings.fx;
+      saveState();
+      applyReaderSettings();
+      showToast(state.settings.fx ? 'Эффекты включены' : 'Эффекты отключены');
+    });
+
+    // Lightbox
+    const lightboxEl = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    const lightboxCap = document.getElementById('lightbox-caption');
+
+    function openLightbox(src, caption) {
+      lightboxImg.src = src;
+      lightboxImg.alt = caption || '';
+      lightboxCap.textContent = caption || '';
+      lightboxEl.classList.add('open');
+    }
+
+    function closeLightbox() {
+      lightboxEl.classList.remove('open');
+    }
+
+    lightboxEl.addEventListener('click', closeLightbox);
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeLightbox();
+        closeSettings();
+      }
+    });
+
+    // =========================================================================
+    // INIT
+    // =========================================================================
+    applyReaderSettings();
+    renderRoute();
+  </script>
+</body>
+</html>
