@@ -9,26 +9,31 @@
   <title>Читалка — тихие истории</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,300..600;1,7..72,300..500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,500;1,400&family=Onest:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #000000;
-      --surface-1: #0b0b0c;
-      --surface-2: #141417;
-      --surface-3: #1d1d22;
-      --text-primary: #eaeaf0;
-      --text-reading: #dcdce3;
-      --text-secondary: #8a8a96;
-      --text-muted: #555560;
+      --surface-1: #0c0c0f;
+      --surface-2: #15151a;
+      --surface-3: #202028;
+      --glass: rgba(18, 18, 22, 0.72);
+      --text-primary: #f4f4f8;
+      --text-reading: #e3e3ec;
+      --text-secondary: #8f909e;
+      --text-muted: #525360;
       --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.14);
-      --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --font-reading: 'Literata', Georgia, 'Times New Roman', serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-      --reader-size: 19px;
-      --reader-line: 1.78;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --accent-glow: rgba(56, 189, 248, 0.32);
+      --font-ui: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-serif: 'Lora', Georgia, serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+      --reader-size: 18px;
+      --reader-line: 1.74;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --squircle-lg: 30px;
+      --squircle-md: 22px;
+      --squircle-sm: 16px;
     }
 
     * {
@@ -56,159 +61,6 @@
       -moz-osx-font-smoothing: grayscale;
     }
 
-    /* Ambient OLED Glow Layer */
-    #ambient-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0;
-      transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1), background 1.4s ease;
-      background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.16), transparent 62%);
-    }
-
-    #ambient-layer.active {
-      opacity: 1;
-    }
-
-    #ambient-layer.mood-cyan {
-      background: radial-gradient(ellipse 85% 45% at 50% 0%, rgba(56, 189, 248, 0.16), transparent 72%);
-    }
-
-    #ambient-layer.mood-amber {
-      background: radial-gradient(ellipse 85% 45% at 50% 0%, rgba(245, 158, 11, 0.16), transparent 72%);
-    }
-
-    #ambient-layer.mood-crimson {
-      background: radial-gradient(ellipse 85% 48% at 50% 0%, rgba(239, 68, 68, 0.18), transparent 72%);
-    }
-
-    #ambient-layer.mood-indigo {
-      background: radial-gradient(ellipse 85% 45% at 50% 0%, rgba(129, 140, 248, 0.16), transparent 72%);
-    }
-
-    #ambient-layer.mood-void {
-      background: radial-gradient(ellipse 80% 40% at 50% 0%, rgba(255, 255, 255, 0.04), transparent 70%);
-    }
-
-    /* Atmospheric Particles Canvas */
-    #particles-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 1;
-      opacity: 0;
-      transition: opacity 1.5s ease;
-    }
-
-    #particles-canvas.active {
-      opacity: 0.7;
-    }
-
-    /* Screen Pulse / Flicker Overlay */
-    #fx-overlay {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 50;
-      opacity: 0;
-    }
-
-    #fx-overlay.fx-pulse-cyan {
-      animation: screenPulseCyan 1.6s ease-out forwards;
-    }
-
-    #fx-overlay.fx-pulse-amber {
-      animation: screenPulseAmber 1.6s ease-out forwards;
-    }
-
-    #fx-overlay.fx-flicker {
-      animation: powerFlicker 0.85s steps(1, end) forwards;
-    }
-
-    @keyframes screenPulseCyan {
-      0% { opacity: 0; box-shadow: inset 0 0 0px rgba(56, 189, 248, 0); }
-      25% { opacity: 1; box-shadow: inset 0 0 110px rgba(56, 189, 248, 0.28); }
-      100% { opacity: 0; box-shadow: inset 0 0 40px rgba(56, 189, 248, 0); }
-    }
-
-    @keyframes screenPulseAmber {
-      0% { opacity: 0; box-shadow: inset 0 0 0px rgba(245, 158, 11, 0); }
-      25% { opacity: 1; box-shadow: inset 0 0 110px rgba(245, 158, 11, 0.28); }
-      100% { opacity: 0; box-shadow: inset 0 0 40px rgba(245, 158, 11, 0); }
-    }
-
-    @keyframes powerFlicker {
-      0% { opacity: 0; background: #000; }
-      12% { opacity: 0.92; background: #000; }
-      22% { opacity: 0.1; background: #000; }
-      35% { opacity: 0.96; background: #000; }
-      48% { opacity: 0.25; background: rgba(239, 68, 68, 0.12); }
-      62% { opacity: 0.88; background: #000; }
-      100% { opacity: 0; background: transparent; }
-    }
-
-    .fx-shake {
-      animation: microShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-    }
-
-    @keyframes microShake {
-      0%, 100% { transform: translate3d(0, 0, 0); }
-      18% { transform: translate3d(-3px, 1px, 0); }
-      36% { transform: translate3d(3px, -2px, 0); }
-      54% { transform: translate3d(-2px, 2px, 0); }
-      72% { transform: translate3d(2px, -1px, 0); }
-    }
-
-    /* Hairline Reading Progress Bar */
-    #reading-progress-track {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 2px;
-      z-index: 60;
-      background: transparent;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-    }
-
-    #reading-progress-track.visible {
-      opacity: 1;
-    }
-
-    #reading-progress-bar {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-      box-shadow: 0 0 10px var(--accent);
-      transition: width 0.12s linear;
-    }
-
-    /* Main App Container */
-    #app {
-      position: relative;
-      z-index: 2;
-      max-width: 680px;
-      margin: 0 auto;
-      min-height: 100vh;
-      min-height: 100dvh;
-    }
-
-    /* Smooth View Entrance */
-    .view-enter {
-      animation: viewFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    @keyframes viewFadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Shared Button Reset */
     button {
       font-family: inherit;
       color: inherit;
@@ -220,52 +72,357 @@
     }
 
     button:active {
-      transform: scale(0.97);
+      transform: scale(0.965);
     }
 
-    /* ================= HOME VIEW ================= */
-    .home-wrap {
-      padding: calc(24px + var(--safe-top)) 20px calc(56px + var(--safe-bottom));
+    /* True Squircle Utility (progressive corner-shape + smooth radius) */
+    .squircle-lg {
+      border-radius: var(--squircle-lg);
+      corner-shape: squircle;
     }
 
-    .home-header {
+    .squircle-md {
+      border-radius: var(--squircle-md);
+      corner-shape: squircle;
+    }
+
+    .squircle-sm {
+      border-radius: var(--squircle-sm);
+      corner-shape: squircle;
+    }
+
+    .squircle-icon {
+      clip-path: url(#squircle-clip);
+    }
+
+    /* =====================================================================
+       CINEMATIC ATMOSPHERE LAYERS (OLED-FIRST)
+       ===================================================================== */
+    #ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      transition: opacity 1.4s cubic-bezier(0.22, 1, 0.36, 1), background 1.4s ease;
+    }
+
+    #ambient-layer.active { opacity: 1; }
+    #ambient-layer.mood-cyan {
+      background:
+        radial-gradient(ellipse 90% 45% at 50% -5%, rgba(56, 189, 248, 0.22), transparent 68%),
+        radial-gradient(circle at 85% 90%, rgba(14, 165, 233, 0.1), transparent 50%);
+    }
+    #ambient-layer.mood-amber {
+      background:
+        radial-gradient(ellipse 90% 45% at 50% -5%, rgba(245, 158, 11, 0.22), transparent 68%),
+        radial-gradient(circle at 15% 88%, rgba(217, 119, 6, 0.11), transparent 50%);
+    }
+    #ambient-layer.mood-crimson {
+      background:
+        radial-gradient(ellipse 95% 50% at 50% -5%, rgba(239, 68, 68, 0.24), transparent 70%),
+        radial-gradient(ellipse 70% 35% at 50% 100%, rgba(185, 28, 28, 0.14), transparent 65%);
+    }
+    #ambient-layer.mood-void {
+      background: radial-gradient(ellipse 80% 40% at 50% 0%, rgba(255, 255, 255, 0.05), transparent 70%);
+    }
+
+    /* Volumetric Rolling Fog Layer */
+    #fog-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 12;
+      opacity: 0;
+      transition: opacity 2.2s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+
+    #fog-layer.active {
+      opacity: 1;
+    }
+
+    .fog-bank {
+      position: absolute;
+      width: 220%;
+      height: 55vh;
+      bottom: -14vh;
+      left: -60%;
+      filter: blur(42px);
+      border-radius: 50%;
+      will-change: transform;
+    }
+
+    .fog-bank.bank-1 {
+      background: radial-gradient(ellipse at 35% 60%, rgba(210, 218, 235, 0.14), rgba(148, 163, 184, 0.05) 55%, transparent 75%);
+      animation: fogDrift1 16s ease-in-out infinite alternate;
+    }
+
+    .fog-bank.bank-2 {
+      height: 45vh;
+      top: -12vh;
+      bottom: auto;
+      background: radial-gradient(ellipse at 65% 40%, rgba(253, 224, 171, 0.11), rgba(245, 158, 11, 0.03) 50%, transparent 72%);
+      animation: fogDrift2 19s ease-in-out infinite alternate;
+    }
+
+    #fog-layer.fog-cyan .fog-bank.bank-1 {
+      background: radial-gradient(ellipse at 35% 60%, rgba(56, 189, 248, 0.14), rgba(14, 165, 233, 0.04) 55%, transparent 75%);
+    }
+
+    #fog-layer.fog-cyan .fog-bank.bank-2 {
+      background: radial-gradient(ellipse at 65% 40%, rgba(125, 211, 252, 0.1), transparent 70%);
+    }
+
+    @keyframes fogDrift1 {
+      0% { transform: translate3d(-8%, 0, 0) scale(1); }
+      100% { transform: translate3d(14%, -4%, 0) scale(1.12); }
+    }
+
+    @keyframes fogDrift2 {
+      0% { transform: translate3d(10%, 0, 0) scale(1.06); }
+      100% { transform: translate3d(-12%, 6%, 0) scale(0.96); }
+    }
+
+    /* Passing Train Window Light Sweep */
+    #light-sweep {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      opacity: 0;
+      overflow: hidden;
+    }
+
+    #light-sweep.playing {
+      opacity: 1;
+    }
+
+    #light-sweep::before {
+      content: '';
+      position: absolute;
+      top: -20%;
+      left: -40%;
+      width: 34%;
+      height: 150%;
+      background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.14), rgba(254, 243, 199, 0.2), transparent);
+      transform: skewX(-18deg);
+      filter: blur(18px);
+    }
+
+    #light-sweep.playing::before {
+      animation: windowSweep 1.8s cubic-bezier(0.4, 0, 0.2, 1) 2;
+    }
+
+    @keyframes windowSweep {
+      0% { transform: translateX(-120%) skewX(-18deg); opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translateX(460%) skewX(-18deg); opacity: 0; }
+    }
+
+    /* Sonar Ripple Effect */
+    #sonar-stage {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 16;
       display: flex;
-      align-items: baseline;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .sonar-ring {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px var(--sonar-color, rgba(56, 189, 248, 0.55)), 0 0 32px var(--sonar-color, rgba(56, 189, 248, 0.35));
+      opacity: 0;
+      animation: sonarExpand 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes sonarExpand {
+      0% { transform: scale(0.4); opacity: 0.9; }
+      100% { transform: scale(26); opacity: 0; }
+    }
+
+    /* Particles Canvas */
+    #particles-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 1.5s ease;
+    }
+
+    #particles-canvas.active { opacity: 0.85; }
+
+    /* Screen Pulse / Blackout Overlay */
+    #fx-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0;
+    }
+
+    #fx-overlay.fx-flicker {
+      animation: powerFlicker 1.1s steps(1, end) forwards;
+    }
+
+    #fx-overlay.fx-blackout {
+      background: radial-gradient(circle at 50% 48%, transparent 18%, rgba(0, 0, 0, 0.92) 72%);
+      animation: blackoutHold 4.2s ease-in-out forwards;
+    }
+
+    @keyframes powerFlicker {
+      0% { opacity: 0; background: #000; }
+      10% { opacity: 0.95; background: #000; }
+      18% { opacity: 0.1; background: #000; }
+      30% { opacity: 0.98; background: #000; }
+      42% { opacity: 0.3; background: rgba(239, 68, 68, 0.22); }
+      55% { opacity: 0.94; background: #000; }
+      72% { opacity: 0.2; background: rgba(239, 68, 68, 0.12); }
+      100% { opacity: 0; background: transparent; }
+    }
+
+    @keyframes blackoutHold {
+      0% { opacity: 0; }
+      15% { opacity: 1; }
+      75% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    .fx-shake {
+      animation: microShake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes microShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      16% { transform: translate3d(-4px, 1px, 0); }
+      32% { transform: translate3d(4px, -2px, 0); }
+      48% { transform: translate3d(-3px, 2px, 0); }
+      68% { transform: translate3d(3px, -1px, 0); }
+      84% { transform: translate3d(-1px, 1px, 0); }
+    }
+
+    /* Hairline Progress Bar */
+    #reading-progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2.5px;
+      z-index: 60;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    #reading-progress-track.visible { opacity: 1; }
+
+    #reading-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      transition: width 0.12s linear;
+    }
+
+    /* Main Container */
+    #app {
+      position: relative;
+      z-index: 2;
+      max-width: 680px;
+      margin: 0 auto;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+
+    .view-enter {
+      animation: viewFadeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =====================================================================
+       HOME VIEW — EDITORIAL OLED CINEMA
+       ===================================================================== */
+    .home-wrap {
+      padding: calc(22px + var(--safe-top)) 18px calc(64px + var(--safe-bottom));
+    }
+
+    .home-top {
+      display: flex;
+      align-items: center;
       justify-content: space-between;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
+      padding: 0 4px;
+    }
+
+    .home-greeting {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
     }
 
     .brand-title {
-      font-family: var(--font-reading);
-      font-size: 26px;
-      font-weight: 500;
-      letter-spacing: -0.02em;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
       color: #ffffff;
+      line-height: 1.05;
     }
 
-    .brand-sub {
-      font-size: 13px;
-      color: var(--text-muted);
-      letter-spacing: 0.01em;
+    .home-pill-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      background: var(--surface-1);
+      border-radius: 99px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
     }
 
-    /* New Update Pill */
+    .live-orb {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      animation: orbBreath 2.6s ease-in-out infinite;
+    }
+
+    @keyframes orbBreath {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.75); }
+    }
+
+    /* New Content Alert Banner */
     .new-alert {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      background: var(--surface-1);
-      border-radius: 16px;
-      padding: 14px 16px;
-      margin-bottom: 18px;
       width: 100%;
+      padding: 14px 16px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(12, 12, 15, 0.96));
+      margin-bottom: 18px;
       text-align: left;
-      transition: background 0.2s ease, transform 0.2s ease;
-    }
-
-    .new-alert:hover {
-      background: var(--surface-2);
+      transition: transform 0.2s ease;
     }
 
     .new-alert-left {
@@ -275,24 +432,10 @@
       min-width: 0;
     }
 
-    .pulse-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 12px var(--accent);
-      flex-shrink: 0;
-      animation: dotPulse 2.2s infinite ease-in-out;
-    }
-
-    @keyframes dotPulse {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.82); }
-    }
-
-    .new-alert-text {
+    .new-alert-title {
       font-size: 14px;
-      color: var(--text-primary);
+      font-weight: 600;
+      color: #ffffff;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -304,244 +447,311 @@
       margin-top: 2px;
     }
 
-    /* Resume Reading Card */
-    .resume-card {
+    /* Hero Spotlight / Resume Card */
+    .hero-card {
       position: relative;
-      display: flex;
-      align-items: center;
-      gap: 16px;
       width: 100%;
-      padding: 14px;
-      border-radius: 22px;
+      min-height: 360px;
+      overflow: hidden;
       background: var(--surface-1);
       margin-bottom: 32px;
-      text-align: left;
-      overflow: hidden;
-      transition: background 0.25s ease, transform 0.2s ease;
-    }
-
-    .resume-card:hover {
-      background: var(--surface-2);
-    }
-
-    .resume-thumb {
-      width: 64px;
-      height: 64px;
-      border-radius: 14px;
-      object-fit: cover;
-      flex-shrink: 0;
-      background: #000;
-    }
-
-    .resume-body {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .resume-kicker {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.09em;
-      color: var(--accent);
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
-
-    .resume-title {
-      font-family: var(--font-reading);
-      font-size: 17px;
-      font-weight: 500;
-      color: #fff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .resume-meta {
-      font-size: 13px;
-      color: var(--text-secondary);
-      margin-top: 3px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .resume-progress-track {
-      height: 3px;
-      background: var(--surface-3);
-      border-radius: 99px;
-      margin-top: 10px;
-      overflow: hidden;
-    }
-
-    .resume-progress-fill {
-      height: 100%;
-      border-radius: 99px;
-      background: var(--accent);
-    }
-
-    .resume-arrow {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: var(--surface-2);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff;
-      flex-shrink: 0;
-    }
-
-    /* Section Label */
-    .section-label {
-      font-size: 12px;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: var(--text-muted);
-      margin-bottom: 16px;
-    }
-
-    /* Book Feed */
-    .book-feed {
       display: flex;
       flex-direction: column;
-      gap: 24px;
+      justify-content: flex-end;
+      text-align: left;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .book-card {
-      position: relative;
+    .hero-card:hover .hero-bg {
+      transform: scale(1.04);
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
       width: 100%;
-      border-radius: 24px;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(0, 0, 0, 0.18) 0%, rgba(0, 0, 0, 0.25) 35%, rgba(0, 0, 0, 0.92) 78%, #050507 100%);
+    }
+
+    .hero-glow {
+      position: absolute;
+      bottom: -30px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80%;
+      height: 120px;
+      background: radial-gradient(ellipse, var(--hero-accent, rgba(56, 189, 248, 0.32)), transparent 70%);
+      filter: blur(28px);
+      pointer-events: none;
+    }
+
+    .hero-top-row {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 3;
+    }
+
+    .glass-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 99px;
+      background: rgba(0, 0, 0, 0.56);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #f4f4f8;
+      letter-spacing: 0.02em;
+    }
+
+    .glass-pill.accent {
+      background: rgba(0, 0, 0, 0.62);
+      color: var(--hero-color, #38bdf8);
+    }
+
+    .hero-body {
+      position: relative;
+      z-index: 3;
+      padding: 22px;
+    }
+
+    .hero-title {
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .hero-desc {
+      font-size: 14px;
+      line-height: 1.5;
+      color: rgba(235, 235, 245, 0.78);
+      margin-bottom: 18px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .hero-cta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 99px;
+      background: #ffffff;
+      color: #000000;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .hero-progress-wrap {
+      flex: 1;
+      max-width: 150px;
+      text-align: right;
+    }
+
+    .hero-progress-label {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .hero-progress-bar {
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+    }
+
+    .hero-progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: var(--hero-color, #38bdf8);
+    }
+
+    /* Filter Chips */
+    .filter-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .filter-row::-webkit-scrollbar { display: none; }
+
+    .filter-chip {
+      padding: 8px 15px;
+      border-radius: 99px;
+      background: var(--surface-1);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .filter-chip.active {
+      background: #ffffff;
+      color: #000000;
+    }
+
+    /* Story Grid / Feed */
+    .story-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    @media (min-width: 520px) {
+      .story-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .book-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
       background: var(--surface-1);
       overflow: hidden;
       text-align: left;
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
     }
 
-    .book-card:hover {
+    .book-tile:hover {
       background: var(--surface-2);
     }
 
-    .book-card:active {
-      transform: scale(0.985);
-    }
-
-    .book-cover-wrap {
+    .book-tile-cover {
       position: relative;
       width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #000;
+      aspect-ratio: 16 / 10;
       overflow: hidden;
+      background: #000;
     }
 
-    .book-cover-img {
+    .book-tile-cover img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
-      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .book-card:hover .book-cover-img {
-      transform: scale(1.03);
+    .book-tile:hover .book-tile-cover img {
+      transform: scale(1.05);
     }
 
-    .book-cover-fade {
+    .book-tile-fade {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(0,0,0,0.08) 0%, rgba(11,11,12,0.18) 45%, #0b0b0c 100%);
-      pointer-events: none;
+      background: linear-gradient(180deg, transparent 25%, #0c0c0f 100%);
     }
 
-    .book-badge-row {
+    .book-tile-badges {
       position: absolute;
-      top: 14px;
-      left: 14px;
+      top: 12px;
+      left: 12px;
       display: flex;
-      gap: 8px;
-      z-index: 2;
+      gap: 6px;
     }
 
-    .pill-badge {
-      font-size: 11px;
+    .book-tile-body {
+      padding: 6px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .book-tile-genre {
+      font-size: 11.5px;
       font-weight: 500;
-      padding: 5px 10px;
-      border-radius: 99px;
-      background: rgba(0, 0, 0, 0.68);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: var(--text-primary);
-      letter-spacing: 0.02em;
+      color: var(--tile-accent, var(--text-secondary));
+      margin-bottom: 5px;
     }
 
-    .pill-badge.is-new {
-      background: rgba(56, 189, 248, 0.22);
-      color: #bae6fd;
-    }
-
-    .book-card-body {
-      padding: 6px 20px 22px;
-      position: relative;
-      z-index: 2;
-    }
-
-    .book-genre {
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin-bottom: 6px;
-    }
-
-    .book-title {
-      font-family: var(--font-reading);
-      font-size: 23px;
-      font-weight: 500;
-      line-height: 1.24;
+    .book-tile-title {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
       color: #ffffff;
-      margin-bottom: 10px;
-      letter-spacing: -0.015em;
+      margin-bottom: 8px;
     }
 
-    .book-synopsis {
-      font-size: 14.5px;
-      line-height: 1.58;
+    .book-tile-syn {
+      font-size: 13.5px;
+      line-height: 1.5;
       color: var(--text-secondary);
       margin-bottom: 16px;
       display: -webkit-box;
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
+      flex: 1;
     }
 
-    .book-footer {
+    .book-tile-foot {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--text-muted);
     }
 
-    .book-progress-mini {
+    .tile-prog {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       color: var(--text-secondary);
     }
 
-    .mini-bar {
-      width: 52px;
-      height: 3px;
+    .tile-bar {
+      width: 44px;
+      height: 3.5px;
       border-radius: 99px;
       background: var(--surface-3);
       overflow: hidden;
     }
 
-    .mini-bar-fill {
+    .tile-bar span {
+      display: block;
       height: 100%;
       border-radius: 99px;
     }
 
-    /* ================= BOOK DETAIL VIEW ================= */
+    /* =====================================================================
+       BOOK DETAIL VIEW
+       ===================================================================== */
     .book-detail-wrap {
       padding-bottom: calc(64px + var(--safe-bottom));
     }
@@ -549,8 +759,8 @@
     .book-hero {
       position: relative;
       width: 100%;
-      aspect-ratio: 16 / 10;
-      max-height: 340px;
+      aspect-ratio: 16 / 11;
+      max-height: 360px;
       overflow: hidden;
       background: #000;
     }
@@ -565,7 +775,7 @@
     .book-hero-fade {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0.12) 38%, #000000 100%);
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.08) 40%, #000000 100%);
     }
 
     .floating-back {
@@ -576,42 +786,42 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 9px 14px 9px 10px;
+      padding: 9px 15px 9px 11px;
       border-radius: 99px;
-      background: rgba(0, 0, 0, 0.62);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      font-size: 14px;
+      background: rgba(12, 12, 15, 0.68);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      font-size: 13.5px;
       font-weight: 500;
-      color: #fff;
+      color: #ffffff;
     }
 
     .book-detail-content {
-      padding: 0 22px;
-      margin-top: -28px;
+      padding: 0 20px;
+      margin-top: -34px;
       position: relative;
       z-index: 3;
     }
 
     .detail-genre {
       font-size: 12.5px;
-      color: var(--text-secondary);
+      font-weight: 500;
+      color: var(--accent);
       margin-bottom: 8px;
     }
 
     .detail-title {
-      font-family: var(--font-reading);
-      font-size: 30px;
-      font-weight: 500;
-      line-height: 1.18;
-      color: #fff;
-      letter-spacing: -0.02em;
-      margin-bottom: 14px;
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      color: #ffffff;
+      margin-bottom: 12px;
     }
 
     .detail-synopsis {
-      font-size: 15.5px;
-      line-height: 1.65;
+      font-size: 15px;
+      line-height: 1.62;
       color: var(--text-secondary);
       margin-bottom: 24px;
     }
@@ -619,21 +829,26 @@
     .primary-cta {
       width: 100%;
       padding: 16px 20px;
-      border-radius: 18px;
       background: #ffffff;
       color: #000000;
-      font-size: 15.5px;
+      font-size: 15px;
       font-weight: 600;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      margin-bottom: 36px;
+      margin-bottom: 34px;
       transition: opacity 0.2s ease, transform 0.15s ease;
     }
 
-    .primary-cta:hover {
-      opacity: 0.92;
+    .section-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      padding-left: 4px;
     }
 
     .chapter-list {
@@ -647,17 +862,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       padding: 16px 18px;
-      border-radius: 18px;
       background: var(--surface-1);
       text-align: left;
       transition: background 0.2s ease, transform 0.15s ease;
     }
 
-    .chapter-item:hover {
-      background: var(--surface-2);
-    }
+    .chapter-item:hover { background: var(--surface-2); }
 
     .chapter-item-left {
       display: flex;
@@ -666,42 +878,44 @@
       min-width: 0;
     }
 
-    .chapter-num {
+    .chapter-num-badge {
+      width: 36px;
+      height: 36px;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font-family: var(--font-mono);
       font-size: 12.5px;
-      color: var(--text-muted);
-      width: 24px;
+      font-weight: 500;
+      color: var(--text-secondary);
       flex-shrink: 0;
     }
 
-    .chapter-item.is-completed .chapter-num {
+    .chapter-item.is-completed .chapter-num-badge {
+      background: var(--accent-soft);
       color: var(--accent);
     }
 
-    .chapter-info {
-      min-width: 0;
-    }
-
     .chapter-name {
-      font-family: var(--font-reading);
-      font-size: 17px;
+      font-size: 16.5px;
+      font-weight: 500;
       color: #ffffff;
-      line-height: 1.3;
+      line-height: 1.25;
     }
 
     .chapter-sub {
       font-size: 12.5px;
       color: var(--text-secondary);
-      margin-top: 4px;
+      margin-top: 3px;
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
     .chapter-new-tag {
-      font-size: 11px;
       color: var(--accent);
-      font-weight: 500;
+      font-weight: 600;
     }
 
     .chapter-status-pill {
@@ -712,18 +926,21 @@
 
     .chapter-status-pill.reading {
       color: var(--accent);
+      font-weight: 500;
     }
 
-    /* ================= READER VIEW ================= */
+    /* =====================================================================
+       READER VIEW
+       ===================================================================== */
     .reader-topbar {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
       z-index: 40;
-      padding: calc(12px + var(--safe-top)) 16px 12px;
-      background: linear-gradient(180deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.68) 72%, transparent 100%);
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+      padding: calc(12px + var(--safe-top)) 14px 14px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.65) 70%, transparent 100%);
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s ease;
     }
 
     .reader-topbar.hidden {
@@ -733,7 +950,7 @@
     }
 
     .reader-topbar-inner {
-      max-width: 680px;
+      max-width: 660px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -744,22 +961,19 @@
     .icon-btn {
       width: 40px;
       height: 40px;
-      border-radius: 50%;
-      background: rgba(20, 20, 23, 0.8);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       display: flex;
       align-items: center;
       justify-content: center;
       color: var(--text-primary);
       flex-shrink: 0;
       font-size: 14px;
-      font-weight: 500;
+      font-weight: 600;
     }
 
-    .icon-btn:hover {
-      background: var(--surface-3);
-    }
+    .icon-btn:hover { background: var(--surface-3); }
 
     .reader-header-title {
       flex: 1;
@@ -768,7 +982,7 @@
     }
 
     .reader-header-book {
-      font-size: 11.5px;
+      font-size: 11px;
       color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
@@ -784,23 +998,20 @@
       text-overflow: ellipsis;
     }
 
-    /* Reader Settings Sheet */
+    /* Settings Bottom Sheet */
     .settings-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       z-index: 70;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s ease;
     }
 
-    .settings-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    .settings-backdrop.open { opacity: 1; pointer-events: auto; }
 
     .settings-sheet {
       position: fixed;
@@ -810,18 +1021,16 @@
       width: 100%;
       max-width: 520px;
       background: var(--surface-1);
-      border-radius: 26px 26px 0 0;
-      padding: 16px 22px calc(28px + var(--safe-bottom));
+      border-radius: 30px 30px 0 0;
+      padding: 16px 22px calc(30px + var(--safe-bottom));
       z-index: 75;
       transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .settings-sheet.open {
-      transform: translate(-50%, 0);
-    }
+    .settings-sheet.open { transform: translate(-50%, 0); }
 
     .sheet-handle {
-      width: 38px;
+      width: 40px;
       height: 4px;
       border-radius: 99px;
       background: var(--surface-3);
@@ -833,6 +1042,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 12px 0;
+      gap: 12px;
     }
 
     .setting-label {
@@ -844,14 +1054,15 @@
       display: inline-flex;
       background: var(--surface-2);
       padding: 4px;
-      border-radius: 14px;
+      border-radius: 16px;
       gap: 4px;
     }
 
     .seg-btn {
-      padding: 7px 14px;
-      border-radius: 10px;
-      font-size: 13.5px;
+      padding: 8px 13px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 500;
       color: var(--text-secondary);
       transition: background 0.2s ease, color 0.2s ease;
     }
@@ -859,47 +1070,42 @@
     .seg-btn.active {
       background: var(--surface-3);
       color: #ffffff;
-      font-weight: 500;
     }
 
     .toggle-pill {
-      width: 48px;
-      height: 28px;
+      width: 50px;
+      height: 30px;
       border-radius: 99px;
       background: var(--surface-3);
       position: relative;
       transition: background 0.25s ease;
     }
 
-    .toggle-pill.on {
-      background: var(--accent);
-    }
+    .toggle-pill.on { background: var(--accent); }
 
     .toggle-knob {
       position: absolute;
       top: 3px;
       left: 3px;
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       background: #ffffff;
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .toggle-pill.on .toggle-knob {
-      transform: translateX(20px);
-    }
+    .toggle-pill.on .toggle-knob { transform: translateX(20px); }
 
-    /* Reader Article Body */
+    /* Reader Article */
     .reader-article {
-      padding: calc(92px + var(--safe-top)) 22px calc(72px + var(--safe-bottom));
+      padding: calc(92px + var(--safe-top)) 22px calc(84px + var(--safe-bottom));
       max-width: 640px;
       margin: 0 auto;
     }
 
     .chapter-opening {
-      margin-bottom: 44px;
-      padding-top: 12px;
+      margin-bottom: 42px;
+      padding-top: 10px;
     }
 
     .chapter-opening-num {
@@ -908,16 +1114,15 @@
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--accent);
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .chapter-opening-title {
-      font-family: var(--font-reading);
-      font-size: 32px;
-      font-weight: 500;
-      line-height: 1.2;
+      font-size: 34px;
+      font-weight: 600;
+      line-height: 1.14;
       color: #ffffff;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.03em;
       margin-bottom: 12px;
     }
 
@@ -926,22 +1131,28 @@
       color: var(--text-muted);
     }
 
-    /* Story Blocks */
+    /* Reading Typography Modes */
     .story-body {
-      font-family: var(--font-reading);
+      font-family: var(--font-ui);
       font-size: var(--reader-size);
       line-height: var(--reader-line);
       color: var(--text-reading);
+      font-weight: 400;
     }
 
-    .story-body.font-sans {
-      font-family: var(--font-ui);
+    .story-body.font-serif {
+      font-family: var(--font-serif);
+    }
+
+    .story-body.font-mono {
+      font-family: var(--font-mono);
+      font-size: calc(var(--reader-size) - 2px);
     }
 
     .story-block {
       margin-bottom: 1.38em;
       opacity: 0;
-      transform: translateY(14px);
+      transform: translateY(16px);
       transition: opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1), transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
@@ -951,87 +1162,197 @@
       transform: translateY(0);
     }
 
-    .story-paragraph {
-      text-wrap: pretty;
+    .story-paragraph { text-wrap: pretty; }
+    .story-dialogue { color: #ffffff; }
+
+    /* Cinematic Dramatic Focus Quote */
+    .story-cinematic {
+      text-align: center;
+      font-size: 1.32em;
+      font-weight: 500;
+      line-height: 1.38;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      padding: 34px 10px;
+      margin: 2em 0;
+      text-shadow: 0 0 36px var(--accent-glow);
     }
 
-    .story-dialogue {
-      color: #f3f3f8;
-    }
-
+    /* Whisper Block */
     .story-whisper {
       text-align: center;
       font-style: italic;
-      font-size: 1.04em;
-      letter-spacing: 0.04em;
-      color: #a1a1b5;
-      padding: 26px 12px;
-      margin: 1.8em 0;
+      font-size: 1.02em;
+      letter-spacing: 0.03em;
+      color: #a6a7bb;
+      padding: 24px 12px;
+      margin: 1.7em 0;
     }
 
-    .story-terminal {
+    /* Live Oscilloscope / Signal Waveform Block */
+    .story-waveform {
+      background: var(--surface-1);
+      padding: 16px 18px 14px;
+      margin: 2.1em 0;
+      overflow: hidden;
+    }
+
+    .waveform-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       font-family: var(--font-mono);
-      font-size: 13.5px;
-      line-height: 1.65;
-      color: #7dd3fc;
-      background: rgba(14, 165, 233, 0.06);
-      border-radius: 16px;
-      padding: 18px 20px;
-      margin: 2em 0;
-      white-space: pre-wrap;
+      font-size: 11.5px;
+      color: var(--accent);
+      margin-bottom: 10px;
     }
 
-    .story-terminal.amber {
-      color: #fcd34d;
-      background: rgba(245, 158, 11, 0.07);
+    .waveform-canvas {
+      width: 100%;
+      height: 68px;
+      display: block;
     }
 
-    .terminal-cursor {
-      display: inline-block;
-      width: 7px;
-      height: 14px;
-      background: currentColor;
-      vertical-align: middle;
-      margin-left: 4px;
-      animation: blinkCursor 1s steps(1) infinite;
-    }
-
-    @keyframes blinkCursor {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
-    }
-
-    /* Glitch Text Beat */
-    .story-glitch {
+    .waveform-sub {
       font-family: var(--font-mono);
-      font-size: 15px;
-      letter-spacing: 0.06em;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Decrypt / Scramble Message Block */
+    .story-decrypt {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      line-height: 1.6;
+      letter-spacing: 0.05em;
       color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.035);
+      padding: 20px 18px;
+      margin: 2em 0;
       text-align: center;
-      padding: 22px 14px;
-      margin: 1.9em 0;
+    }
+
+    .decrypt-kicker {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    /* In-World Artifact Card (Telemetry / Ticket) */
+    .story-artifact {
+      background: linear-gradient(145deg, var(--surface-2), var(--surface-1));
+      padding: 20px 22px;
+      margin: 2.2em 0;
       position: relative;
+      overflow: hidden;
     }
 
-    .story-glitch.glitch-active {
-      animation: textGlitch 0.55s ease-in-out 2;
+    .story-artifact::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 90% 10%, var(--accent-soft), transparent 55%);
+      pointer-events: none;
     }
 
-    @keyframes textGlitch {
-      0%, 100% { text-shadow: none; transform: translate(0); opacity: 1; }
-      20% { text-shadow: -2px 0 rgba(56, 189, 248, 0.8), 2px 0 rgba(239, 68, 68, 0.8); transform: translate(-1px, 0); }
-      40% { text-shadow: 2px 0 rgba(56, 189, 248, 0.7), -2px 0 rgba(245, 158, 11, 0.8); transform: translate(2px, 0); opacity: 0.75; }
-      60% { text-shadow: -1px 0 rgba(239, 68, 68, 0.8), 1px 0 rgba(56, 189, 248, 0.8); transform: translate(0, 1px); }
-      80% { text-shadow: none; opacity: 0.9; }
+    .artifact-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      margin-bottom: 12px;
     }
 
+    .artifact-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px 16px;
+    }
+
+    .artifact-cell-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .artifact-cell-val {
+      font-family: var(--font-mono);
+      font-size: 14.5px;
+      font-weight: 500;
+      color: #ffffff;
+    }
+
+    .artifact-cell-val.warn {
+      color: #fbbf24;
+    }
+
+    /* Interactive Touch Moment Block */
+    .story-interact {
+      margin: 2.2em 0;
+      padding: 26px 20px;
+      background: var(--surface-1);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .interact-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 22px;
+      border-radius: 99px;
+      background: var(--accent-soft);
+      color: #ffffff;
+      font-size: 14.5px;
+      font-weight: 500;
+      transition: background 0.25s ease, transform 0.2s ease;
+    }
+
+    .interact-btn:hover {
+      background: var(--accent-glow);
+    }
+
+    .interact-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 14px var(--accent);
+      animation: orbBreath 1.8s infinite;
+    }
+
+    .interact-reveal {
+      margin-top: 16px;
+      font-size: 15.5px;
+      line-height: 1.6;
+      color: #ffffff;
+      display: none;
+      animation: viewFadeIn 0.55s ease both;
+    }
+
+    .story-interact.activated .interact-btn {
+      display: none;
+    }
+
+    .story-interact.activated .interact-reveal {
+      display: block;
+    }
+
+    /* Scene Divider */
     .story-divider {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
-      padding: 22px 0;
-      margin: 1.4em 0;
+      padding: 20px 0;
+      margin: 1.2em 0;
     }
 
     .story-divider span {
@@ -1039,35 +1360,31 @@
       height: 4px;
       border-radius: 50%;
       background: var(--text-muted);
-      opacity: 0.6;
     }
 
     /* Atmospheric Inline Illustration */
     .story-figure {
-      margin: 2.3em -22px;
+      margin: 2.4em -22px;
       position: relative;
       cursor: zoom-in;
     }
 
     @media (min-width: 680px) {
-      .story-figure {
-        margin: 2.6em -10px;
-      }
+      .story-figure { margin: 2.6em -8px; }
     }
 
     .story-figure-frame {
       position: relative;
       overflow: hidden;
       background: #000;
-      border-radius: 4px;
     }
 
     .story-figure img {
       width: 100%;
       height: auto;
       display: block;
-      transform: scale(1.04);
-      transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.1s ease;
+      transform: scale(1.05);
+      transition: transform 1.5s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .story-block.revealed .story-figure img,
@@ -1085,26 +1402,23 @@
     }
 
     .story-figcaption {
-      font-family: var(--font-ui);
-      font-size: 12.5px;
+      font-size: 12px;
       color: var(--text-muted);
       text-align: center;
       padding: 10px 24px 0;
-      letter-spacing: 0.01em;
     }
 
     /* Chapter End Navigation */
     .chapter-end-nav {
-      margin-top: 56px;
+      margin-top: 52px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 10px;
     }
 
     .next-chapter-card {
       width: 100%;
       padding: 20px 22px;
-      border-radius: 22px;
       background: var(--surface-1);
       display: flex;
       align-items: center;
@@ -1114,12 +1428,10 @@
       transition: background 0.2s ease, transform 0.15s ease;
     }
 
-    .next-chapter-card:hover {
-      background: var(--surface-2);
-    }
+    .next-chapter-card:hover { background: var(--surface-2); }
 
     .next-kicker {
-      font-size: 11.5px;
+      font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.1em;
       color: var(--accent);
@@ -1128,8 +1440,9 @@
     }
 
     .next-title {
-      font-family: var(--font-reading);
       font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
       color: #ffffff;
     }
 
@@ -1141,7 +1454,6 @@
     .ghost-btn {
       flex: 1;
       padding: 13px 16px;
-      border-radius: 16px;
       background: var(--surface-1);
       color: var(--text-secondary);
       font-size: 13.5px;
@@ -1150,22 +1462,20 @@
       transition: background 0.2s ease, color 0.2s ease;
     }
 
-    .ghost-btn:hover {
-      background: var(--surface-2);
-      color: #fff;
-    }
+    .ghost-btn:hover { background: var(--surface-2); color: #ffffff; }
 
-    /* ================= REACTIONS & COMMENTS (FIREBASE) ================= */
+    /* =====================================================================
+       EFFORTLESS COMMENTS & REACTIONS (FIREBASE RTDB)
+       ===================================================================== */
     .chapter-social {
       margin-top: 44px;
-      padding-top: 8px;
     }
 
     .reactions-row {
       display: flex;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 34px;
+      gap: 8px;
+      margin-bottom: 30px;
       flex-wrap: wrap;
     }
 
@@ -1173,16 +1483,12 @@
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 9px 14px;
+      padding: 9px 15px;
       border-radius: 99px;
       background: var(--surface-1);
-      font-size: 14px;
+      font-size: 14.5px;
       color: var(--text-secondary);
       transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
-    }
-
-    .reaction-btn:hover {
-      background: var(--surface-2);
     }
 
     .reaction-btn.active {
@@ -1195,88 +1501,117 @@
       font-size: 12.5px;
     }
 
-    .comments-header {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin-bottom: 16px;
-    }
-
-    .comments-title {
-      font-size: 15px;
-      font-weight: 500;
-      color: #ffffff;
-    }
-
-    .comments-status {
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .comment-form {
-      background: var(--surface-1);
-      border-radius: 20px;
-      padding: 14px;
-      margin-bottom: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .comment-input,
-    .comment-textarea {
-      width: 100%;
-      background: var(--surface-2);
-      border: none;
-      border-radius: 13px;
-      padding: 11px 14px;
-      color: #ffffff;
-      font-family: var(--font-ui);
-      font-size: 14.5px;
-      outline: none;
-      transition: background 0.2s ease;
-    }
-
-    .comment-input:focus,
-    .comment-textarea:focus {
-      background: var(--surface-3);
-    }
-
-    .comment-input::placeholder,
-    .comment-textarea::placeholder {
-      color: var(--text-muted);
-    }
-
-    .comment-textarea {
-      min-height: 76px;
-      resize: vertical;
-      line-height: 1.5;
-    }
-
-    .comment-form-footer {
+    .comments-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      margin-bottom: 14px;
+      padding: 0 2px;
     }
 
-    .comment-hint {
-      font-size: 12px;
+    .comments-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+
+    .author-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      padding: 5px 11px;
+      border-radius: 99px;
+      background: var(--surface-1);
+    }
+
+    .author-chip:hover {
+      background: var(--surface-2);
+      color: #ffffff;
+    }
+
+    .author-inline-edit {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .author-inline-edit.open {
+      display: flex;
+    }
+
+    .author-inline-input {
+      flex: 1;
+      background: var(--surface-1);
+      border: none;
+      border-radius: 14px;
+      padding: 10px 14px;
+      color: #ffffff;
+      font-family: var(--font-ui);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .author-inline-save {
+      padding: 10px 15px;
+      border-radius: 14px;
+      background: var(--surface-2);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    /* Single-Line Effortless Comment Bar */
+    .quick-comment-bar {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      background: var(--surface-1);
+      border-radius: 24px;
+      padding: 8px 8px 8px 18px;
+      margin-bottom: 18px;
+      transition: background 0.2s ease;
+    }
+
+    .quick-comment-bar:focus-within {
+      background: var(--surface-2);
+    }
+
+    .quick-comment-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-family: var(--font-ui);
+      font-size: 15px;
+      line-height: 1.45;
+      padding: 8px 0;
+      resize: none;
+      max-height: 120px;
+      outline: none;
+    }
+
+    .quick-comment-input::placeholder {
       color: var(--text-muted);
     }
 
-    .comment-submit {
-      padding: 10px 18px;
-      border-radius: 12px;
+    .quick-send-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
       background: #ffffff;
       color: #000000;
-      font-size: 13.5px;
-      font-weight: 600;
-      transition: opacity 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: opacity 0.2s ease, transform 0.15s ease;
     }
 
-    .comment-submit:disabled {
-      opacity: 0.4;
+    .quick-send-btn:disabled {
+      opacity: 0.28;
       cursor: not-allowed;
     }
 
@@ -1288,8 +1623,8 @@
 
     .comment-card {
       background: var(--surface-1);
-      border-radius: 18px;
       padding: 14px 16px;
+      animation: viewFadeIn 0.3s ease both;
     }
 
     .comment-meta {
@@ -1302,7 +1637,7 @@
 
     .comment-author {
       font-size: 13.5px;
-      font-weight: 500;
+      font-weight: 600;
       color: #ffffff;
     }
 
@@ -1320,18 +1655,18 @@
     .comment-delete {
       font-size: 12px;
       color: var(--text-muted);
-      padding: 2px 6px;
+      padding: 2px 7px;
       border-radius: 8px;
     }
 
     .comment-delete:hover {
       color: #f87171;
-      background: rgba(248, 113, 113, 0.1);
+      background: rgba(248, 113, 113, 0.12);
     }
 
     .comment-text {
       font-size: 14.5px;
-      line-height: 1.55;
+      line-height: 1.52;
       color: var(--text-reading);
       white-space: pre-wrap;
       word-break: break-word;
@@ -1339,12 +1674,12 @@
 
     .comments-empty {
       text-align: center;
-      padding: 22px 12px;
+      padding: 18px 12px;
       font-size: 13.5px;
       color: var(--text-muted);
     }
 
-    /* ================= LIGHTBOX ================= */
+    /* Lightbox & Toast */
     .lightbox {
       position: fixed;
       inset: 0;
@@ -1360,35 +1695,19 @@
       transition: opacity 0.25s ease;
     }
 
-    .lightbox.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
+    .lightbox.open { opacity: 1; pointer-events: auto; }
+    .lightbox img { max-width: 100%; max-height: 80vh; border-radius: 16px; object-fit: contain; }
+    .lightbox-caption { margin-top: 14px; font-size: 13px; color: var(--text-secondary); text-align: center; }
 
-    .lightbox img {
-      max-width: 100%;
-      max-height: 80vh;
-      border-radius: 12px;
-      object-fit: contain;
-    }
-
-    .lightbox-caption {
-      margin-top: 14px;
-      font-size: 13.5px;
-      color: var(--text-secondary);
-      text-align: center;
-      max-width: 520px;
-    }
-
-    /* Toast Notification */
     .toast {
       position: fixed;
       left: 50%;
       bottom: calc(24px + var(--safe-bottom));
       transform: translate(-50%, 16px);
       background: var(--surface-2);
-      color: #fff;
+      color: #ffffff;
       font-size: 13.5px;
+      font-weight: 500;
       padding: 11px 18px;
       border-radius: 99px;
       z-index: 100;
@@ -1397,50 +1716,64 @@
       transition: opacity 0.25s ease, transform 0.25s ease;
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translate(-50%, 0);
-    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
   </style>
 </head>
 <body>
+  <!-- SVG Squircle ClipPath for crisp iOS-like superellipse icon/badge geometry -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <clipPath id="squircle-clip" clipPathUnits="objectBoundingBox">
+        <path d="M 0.5,0 C 0.11,0 0,0.11 0,0.5 0,0.89 0.11,1 0.5,1 0.89,1 1,0.89 1,0.5 1,0.11 0.89,0 0.5,0 Z" />
+      </clipPath>
+    </defs>
+  </svg>
+
   <div id="ambient-layer" aria-hidden="true"></div>
   <canvas id="particles-canvas" aria-hidden="true"></canvas>
+  <div id="fog-layer" aria-hidden="true">
+    <div class="fog-bank bank-1"></div>
+    <div class="fog-bank bank-2"></div>
+  </div>
+  <div id="light-sweep" aria-hidden="true"></div>
+  <div id="sonar-stage" aria-hidden="true"></div>
   <div id="fx-overlay" aria-hidden="true"></div>
+
   <div id="reading-progress-track" aria-hidden="true">
     <div id="reading-progress-bar"></div>
   </div>
 
   <main id="app"></main>
 
-  <!-- Reader Settings Bottom Sheet -->
+  <!-- Reader Settings Sheet -->
   <div id="settings-backdrop" class="settings-backdrop"></div>
   <aside id="settings-sheet" class="settings-sheet" aria-label="Настройки чтения">
     <div class="sheet-handle"></div>
     <div class="setting-row">
-      <span class="setting-label">Размер текста</span>
+      <span class="setting-label">Размер</span>
       <div class="segmented" id="seg-size">
         <button class="seg-btn" data-size="16">A-</button>
-        <button class="seg-btn" data-size="19">A</button>
-        <button class="seg-btn" data-size="22">A+</button>
+        <button class="seg-btn" data-size="18">A</button>
+        <button class="seg-btn" data-size="21">A+</button>
       </div>
     </div>
     <div class="setting-row">
       <span class="setting-label">Шрифт</span>
       <div class="segmented" id="seg-font">
-        <button class="seg-btn" data-font="serif">Literata</button>
-        <button class="seg-btn" data-font="sans">Inter</button>
+        <button class="seg-btn" data-font="sans">Onest</button>
+        <button class="seg-btn" data-font="serif">Lora</button>
+        <button class="seg-btn" data-font="mono">Mono</button>
       </div>
     </div>
     <div class="setting-row">
-      <span class="setting-label">Эффекты и атмосфера</span>
+      <span class="setting-label">Эффекты, туман и анимации</span>
       <button id="toggle-fx" class="toggle-pill on" aria-label="Переключить эффекты">
         <span class="toggle-knob"></span>
       </button>
     </div>
   </aside>
 
-  <!-- Image Lightbox -->
+  <!-- Lightbox -->
   <div id="lightbox" class="lightbox" role="dialog" aria-modal="true">
     <img id="lightbox-img" src="" alt="" />
     <div id="lightbox-caption" class="lightbox-caption"></div>
@@ -1453,32 +1786,36 @@
     // CONFIG & FIREBASE RTDB
     // =========================================================================
     const FIREBASE_DB_URL = 'https://chitalka-47c97-default-rtdb.firebaseio.com';
-    const STORAGE_KEY = 'chitalka_state_v1';
+    const STORAGE_KEY = 'chitalka_state_v2';
 
     // =========================================================================
-    // STORIES CATALOG (Easily extendable: add books/chapters here)
-    // Supported block types:
-    //   p        — regular paragraph (optional: mood, fx, particles, dialogue)
-    //   whisper  — centered atmospheric italic line
-    //   terminal — monospace readout (optional: theme: 'cyan'|'amber')
-    //   glitch   — corrupted transmission with subtle chromatic glitch on reveal
-    //   image    — full-bleed OLED-blended illustration (src, caption, alt)
-    //   divider  — minimal three-dot scene break
-    // Effects (fx): 'pulse-cyan' | 'pulse-amber' | 'flicker' | 'shake'
-    // Moods: 'cyan' | 'amber' | 'crimson' | 'indigo' | 'void' | 'none'
-    // Particles: 'biolum' | 'mist' | 'none'
+    // STORIES CATALOG
+    // Block types:
+    //   p         — paragraph (mood, fx, fog, particles, dialogue)
+    //   cinematic — dramatic highlighted focus line
+    //   whisper   — soft italic beat
+    //   waveform  — live animated oscilloscope canvas inside the story
+    //   decrypt   — scrambles & decodes corrupted text letter-by-letter on reveal
+    //   artifact  — sleek in-world telemetry / ticket card (kicker, items: [{label, val, warn}])
+    //   interact  — tap-to-trigger interactive beat (btnText, revealText, fx, fog)
+    //   image     — OLED-blended full-bleed illustration
+    //   divider   — minimal three-dot break
+    // Effects (fx): 'sonar-cyan' | 'sonar-amber' | 'flicker' | 'blackout' | 'shake' | 'sweep'
+    // Fog (fog): 'amber' | 'cyan' | 'brief-amber' | 'brief-cyan' | 'none'
     // =========================================================================
     const STORIES = [
       {
         id: 'station-silence',
         title: 'Станция «Тишина»',
+        category: 'Фантастика',
         genre: 'Научная фантастика · Триллер',
         accent: '#38bdf8',
         accentSoft: 'rgba(56, 189, 248, 0.16)',
+        accentGlow: 'rgba(56, 189, 248, 0.34)',
         cover: 'images/station-abyss.jpg',
         publishedAt: '2026-12-08',
         synopsis:
-          'На глубине четырёх километров, где давление превращает сталь в бумагу, акустик-одиночка принимает ритмичный сигнал из пустоты. Проблема в том, что сигнал начинает отвечать раньше, чем он задаёт вопрос.',
+          'На глубине четырёх километров, где давление превращает сталь в бумагу, акустик-одиночка принимает ритмичный сигнал из пустоты. Сигнал начинает отвечать раньше, чем он задаёт вопрос.',
         chapters: [
           {
             id: 'ch-1',
@@ -1491,6 +1828,7 @@
                 type: 'p',
                 mood: 'cyan',
                 particles: 'biolum',
+                fog: 'brief-cyan',
                 text: 'На глубине четырёх тысяч метров океан не бывает тихим. Он скрипит, как старый дом на ветру: где-то далеко сползает ил, лопаются пузыри метана, а титановый корпус «Кедра-9» раз в час едва слышно вздыхает под толщей чёрной воды.'
               },
               {
@@ -1502,32 +1840,33 @@
                 text: 'В 03:14 осциллограф дёрнулся. Не резко — всего на пару миллиметров. Зелёная нить, которая неделями рисовала ровный мелкий песок, вдруг сложилась в три чистых, идеально симметричных гребня.'
               },
               {
+                type: 'waveform',
+                label: 'HYDROPHONE_04 // 432.00 Hz',
+                rightLabel: 'LIVE SIGNAL',
+                leftSub: 'БЕЗДНА · СЕКТОР СЕВЕР-0',
+                rightSub: 'ДИСТАНЦИЯ ~180 М',
+                color: '#38bdf8',
+                fx: 'sonar-cyan'
+              },
+              {
                 type: 'image',
                 src: 'images/station-abyss.jpg',
                 alt: 'Панорамное окно глубоководной станции и отражение звуковой волны',
-                caption: 'Гидрофон №4 · сектор «Север-0» · 03:14'
-              },
-              {
-                type: 'p',
-                text: 'Я потянулся к регулятору усиления, сбрасывая фильтры. Вода за панорамным стеклом оставалась непроглядной, только редкие искры планктона медленно плыли вверх, будто снег, падающий наоборот.'
-              },
-              {
-                type: 'terminal',
-                theme: 'cyan',
-                text: 'HYDROPHONE_04 // FREQ: 432.00 Hz\nPATTERN: [0.8s] — [0.8s] — [1.6s]\nDISTANCE: ~180 m (BEARING 012°)\nMATCH IN ARCHIVE: NONE'
+                caption: 'Гидрофон №4 · 03:14'
               },
               {
                 type: 'p',
                 text: 'Сто восемьдесят метров. В радиусе шестидесяти миль не было ни одного судна, ни одного автономного дрона. Даже кабель связи проходил по другому склону впадины.'
               },
               {
-                type: 'p',
-                fx: 'pulse-cyan',
-                text: 'Я нажал на тангенту и пустил в воду короткий ответный импульс — стандартный калибровочный «пинг», который обычно растворяется в бездне без следа. В ту же секунду стекло подо мной едва заметно завибрировало.'
+                type: 'interact',
+                btnText: 'Послать ответный пинг',
+                fx: 'sonar-cyan',
+                revealText: 'Импульс ушёл в чёрную воду. Через 0,2 секунды стекло подо мной тихо завибрировало — эхо вернулось слишком быстро для дна и слишком близко для чего-то живого.'
               },
               {
-                type: 'whisper',
-                text: 'Эхо пришло через 0,2 секунды. Слишком быстро для дна. Слишком близко для чего-то живого.'
+                type: 'cinematic',
+                text: 'Что-то за стеклом только что услышало меня.'
               }
             ]
           },
@@ -1549,13 +1888,15 @@
                 text: 'Ритм изменился. Теперь импульсы не повторяли мой сигнал — они подстраивались под частоту моего дыхания. Стоило мне задержать воздух, и линия вытягивалась в ровную, напряжённую струну.'
               },
               {
-                type: 'glitch',
-                text: '03:21 // ДЕКОДЕР РЕЧИ: «...НЕ ВЫКЛЮЧАЙ... СВЕТ...»'
+                type: 'decrypt',
+                kicker: '03:21 · ДЕКОДЕР РЕЧИ · ПЕРЕХВАТ',
+                text: '«...НЕ ВЫКЛЮЧАЙ СВЕТ. Я ПОЧТИ ВИЖУ ТЕБЯ...»'
               },
               {
                 type: 'p',
                 mood: 'amber',
                 particles: 'none',
+                fog: 'brief-amber',
                 text: 'Я сорвал наушники. В рубке стало оглушительно тихо — только вентиляция шуршала под потолком. А потом что-то снаружи вспыхнуло мягким янтарным светом.'
               },
               {
@@ -1566,8 +1907,8 @@
               },
               {
                 type: 'p',
-                fx: 'pulse-amber',
-                text: 'Оно не было похоже ни на прожектор, ни на биолюминесценцию. В чёрной воде висели тонкие концентрические кольца света — как рябь на поверхности пруда, только объёмная и неподвижная.'
+                fx: 'sonar-amber',
+                text: 'В чёрной воде висели тонкие концентрические кольца света — как рябь на поверхности пруда, только объёмная и неподвижная.'
               },
               {
                 type: 'p',
@@ -1575,12 +1916,8 @@
                 text: '— Кто здесь? — произнёс я вслух, хотя внешний микрофон был выключен.'
               },
               {
-                type: 'p',
-                text: 'Кольца дрогнули и мягко сжались к центру. На терминале позади меня строка декодера мигнула снова, хотя никто не касался клавиатуры.'
-              },
-              {
                 type: 'whisper',
-                text: 'Свет снаружи повторял форму моего собственного голоса.'
+                text: 'Кольца дрогнули и мягко сжались к центру, повторяя форму моего собственного голоса.'
               }
             ]
           },
@@ -1603,12 +1940,18 @@
                 text: 'Корпус качнулся. Не от удара — скорее так, будто огромное течение мягко прижало станцию к скале и тут же отпустило.'
               },
               {
-                type: 'terminal',
-                theme: 'amber',
-                text: 'BACKUP POWER: 14%\nHULL INTEGRITY: 100%\nEXTERNAL TEMP: +18.4°C  [ANOMALY]'
+                type: 'artifact',
+                kicker: 'АВАРИЙНАЯ ТЕЛЕМЕТРИЯ · КЕДР-9',
+                items: [
+                  { label: 'РЕЗЕРВ ПИТАНИЯ', val: '14%', warn: true },
+                  { label: 'ГЕРМЕТИЧНОСТЬ', val: '100%' },
+                  { label: 'ЗА БОРТОМ', val: '+18.4°C', warn: true },
+                  { label: 'НОРМА ГЛУБИНЫ', val: '+2.1°C' }
+                ]
               },
               {
                 type: 'p',
+                fx: 'blackout',
                 text: 'Плюс восемнадцать градусов. За бортом всегда было плюс два. Я подошёл к иллюминатору и осторожно приложил ладонь к стеклу — оно оказалось тёплым, как нагретый солнцем камень.'
               },
               {
@@ -1618,14 +1961,15 @@
                 type: 'p',
                 mood: 'void',
                 particles: 'biolum',
+                fog: 'brief-cyan',
                 text: 'Янтарные кольца исчезли. Вместо них в глубине медленно раскрывалась россыпь мелких бирюзовых огней — будто кто-то перевернул ночное небо и опустил его на самое дно океана.'
               },
               {
                 type: 'p',
-                text: 'Когда через три минуты вернулось основное питание, журнал записи оказался пуст. Ни одной аномалии, ни одной строки в декодере. Только на стекле, прямо напротив моей ладони, ещё минуту держалось слабое тёплое пятно конденсата.'
+                text: 'Когда через три минуты вернулось основное питание, журнал записи оказался пуст. Только на стекле, прямо напротив моей ладони, ещё минуту держалось слабое тёплое пятно конденсата.'
               },
               {
-                type: 'whisper',
+                type: 'cinematic',
                 text: 'На следующую ночь я сам выключил свет в 03:14. И стал ждать.'
               }
             ]
@@ -1635,9 +1979,11 @@
       {
         id: 'last-train-fog',
         title: 'Последний поезд в туман',
+        category: 'Нуар',
         genre: 'Городское фэнтези · Нуар',
         accent: '#f59e0b',
         accentSoft: 'rgba(245, 158, 11, 0.16)',
+        accentGlow: 'rgba(245, 158, 11, 0.34)',
         cover: 'images/train-fog.jpg',
         publishedAt: '2026-12-08',
         synopsis:
@@ -1654,6 +2000,7 @@
                 type: 'p',
                 mood: 'amber',
                 particles: 'mist',
+                fog: 'amber',
                 text: 'Дождь закончился около полуночи, оставив после себя мокрый гранит и туман такой плотности, что соседний фонарь казался не лампой, а размытым жёлтым пятном на чёрной бумаге.'
               },
               {
@@ -1672,12 +2019,15 @@
               },
               {
                 type: 'p',
+                fx: 'sweep',
                 text: 'Он выплыл из тумана почти бесшумно — один-единственный тёмный вагон, без локомотива впереди и без рекламы на бортах. Внутри горел мягкий, непривычно тёплый янтарный свет.'
               },
               {
-                type: 'p',
-                fx: 'pulse-amber',
-                text: 'Вагон остановился точно напротив меня. Дверь в тамбур плавно отъехала в сторону, выпустив тонкое облако пара с запахом сухого кедра и старых бумажных билетов.'
+                type: 'interact',
+                btnText: 'Шагнуть внутрь вагона',
+                fx: 'sonar-amber',
+                fog: 'brief-amber',
+                revealText: 'Дверь в тамбур плавно закрылась за спиной, отрезав сырой ветер. Внутри пахло сухим кедром, горячим кофе и старыми бумажными билетами.'
               },
               {
                 type: 'whisper',
@@ -1696,7 +2046,8 @@
                 type: 'p',
                 mood: 'amber',
                 particles: 'mist',
-                text: 'Внутри пахло теплом, как в пустой кофейне перед самым закрытием. Деревянные лавки блестели от лака, а в самом дальнем углу сидел человек в тёмном пальто и листал блокнот без обложки.'
+                fog: 'brief-amber',
+                text: 'Деревянные лавки блестели от лака, а в самом дальнем углу сидел человек в тёмном пальто и листал блокнот без обложки.'
               },
               {
                 type: 'p',
@@ -1710,12 +2061,23 @@
               },
               {
                 type: 'p',
-                text: 'Поезд тронулся так мягко, что я понял это только по туману, поплывшему за стеклом. Город исчез почти сразу — вместо многоэтажек и путепроводов снаружи тянулась ровная чёрная полоса, в которой изредка вспыхивали далёкие одинокие огни.'
+                fx: 'sweep',
+                text: 'Поезд тронулся так мягко, что я понял это только по туману, поплывшему за стеклом. Город исчез почти сразу — вместо многоэтажек снаружи тянулась ровная чёрная полоса, в которой изредка пролетали тёплые одинокие огни.'
               },
               {
                 type: 'p',
                 fx: 'flicker',
-                text: 'Лампы под потолком на долю секунды мигнули. Когда свет выровнялся, напротив моего сиденья уже лежал маленький картонный билет без даты.'
+                text: 'Лампы под потолком на долю секунды мигнули. Когда свет выровнялся, напротив моего сиденья уже лежал маленький картонный билет.'
+              },
+              {
+                type: 'artifact',
+                kicker: 'ПРОЕЗДНОЙ ДОКУМЕНТ · НОЧНАЯ ЛИНИЯ',
+                items: [
+                  { label: 'МАРШРУТ', val: '№ 00' },
+                  { label: 'ДАТА', val: 'БЕЗ СРОКА', warn: true },
+                  { label: 'СТАНЦИЯ', val: 'ПО ЗАПРОСУ' },
+                  { label: 'ОБРАТНЫЙ РЕЙС', val: 'ОДИН РАЗ' }
+                ]
               },
               {
                 type: 'p',
@@ -1723,8 +2085,8 @@
                 text: '— Выходите на любой, где узнаете воздух, — тихо сказал попутчик и захлопнул блокнот. — Только не забудьте: обратно этот вагон приходит ровно один раз.'
               },
               {
-                type: 'whisper',
-                text: 'За окном в темноте показалась маленькая освещённая платформа, которой не было ни на одной карте города.'
+                type: 'cinematic',
+                text: 'За окном в тумане показалась маленькая освещённая платформа, которой не было ни на одной карте города.'
               }
             ]
           }
@@ -1744,21 +2106,22 @@
         clientId: createClientId(),
         authorName: '',
         settings: {
-          size: 19,
-          font: 'serif',
+          size: 18,
+          font: 'sans',
           fx: true
         },
-        lastRead: null, // { bookId, chapterId, scrollPercent, updatedAt }
-        progress: {},   // { "bookId::chapterId": { percent, scrollY, completed } }
+        lastRead: null,
+        progress: {},
         knownBooks: [],
         knownChapters: [],
-        myReactions: {} // { "bookId::chapterId::emoji": true }
+        myReactions: {},
+        activeFilter: 'Все'
       };
     }
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('chitalka_state_v1');
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
         return {
@@ -1774,9 +2137,7 @@
     function saveState() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        // Ignore storage quota or sandbox restrictions
-      }
+      } catch (e) {}
     }
 
     const state = loadState();
@@ -1823,10 +2184,13 @@
     }
 
     // =========================================================================
-    // HELPERS & ACCENT / SETTINGS APPLICATION
+    // DOM REFS & UTILITIES
     // =========================================================================
     const appEl = document.getElementById('app');
     const ambientEl = document.getElementById('ambient-layer');
+    const fogEl = document.getElementById('fog-layer');
+    const sweepEl = document.getElementById('light-sweep');
+    const sonarStageEl = document.getElementById('sonar-stage');
     const fxOverlayEl = document.getElementById('fx-overlay');
     const progressTrackEl = document.getElementById('reading-progress-track');
     const progressBarEl = document.getElementById('reading-progress-bar');
@@ -1837,12 +2201,13 @@
       toastEl.textContent = msg;
       toastEl.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
     }
 
-    function setAccent(color, soft) {
+    function setAccent(color, soft, glow) {
       document.documentElement.style.setProperty('--accent', color || '#38bdf8');
-      document.documentElement.style.setProperty('--accent-soft', soft || 'rgba(56, 189, 248, 0.14)');
+      document.documentElement.style.setProperty('--accent-soft', soft || 'rgba(56, 189, 248, 0.16)');
+      document.documentElement.style.setProperty('--accent-glow', glow || 'rgba(56, 189, 248, 0.34)');
     }
 
     function applyReaderSettings() {
@@ -1850,13 +2215,15 @@
       document.body.classList.toggle('no-fx', !state.settings.fx);
       const body = document.querySelector('.story-body');
       if (body) {
-        body.classList.toggle('font-sans', state.settings.font === 'sans');
+        body.classList.remove('font-serif', 'font-mono');
+        if (state.settings.font === 'serif') body.classList.add('font-serif');
+        if (state.settings.font === 'mono') body.classList.add('font-mono');
       }
       if (!state.settings.fx) {
         setMood('none');
+        setFog('none');
         setParticles('none');
       }
-      // Update active controls in settings sheet
       document.querySelectorAll('#seg-size .seg-btn').forEach((btn) => {
         btn.classList.toggle('active', Number(btn.dataset.size) === state.settings.size);
       });
@@ -1879,10 +2246,17 @@
       if (!ts) return '';
       const diff = Math.max(0, Math.floor((Date.now() - ts) / 1000));
       if (diff < 60) return 'только что';
-      if (diff < 3600) return `${Math.floor(diff / 60)} мин назад`;
-      if (diff < 86400) return `${Math.floor(diff / 3600)} ч назад`;
-      const d = new Date(ts);
-      return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+      if (diff < 3600) return `${Math.floor(diff / 60)} мин`;
+      if (diff < 86400) return `${Math.floor(diff / 3600)} ч`;
+      return new Date(ts).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' });
+    }
+
+    function getGreeting() {
+      const h = new Date().getHours();
+      if (h < 5) return 'Ночное чтение';
+      if (h < 12) return 'Доброе утро';
+      if (h < 18) return 'Тихий день';
+      return 'Тихий вечер';
     }
 
     function getBook(bookId) {
@@ -1890,8 +2264,7 @@
     }
 
     function getChapter(book, chapterId) {
-      if (!book) return null;
-      return book.chapters.find((c) => c.id === chapterId) || null;
+      return book ? book.chapters.find((c) => c.id === chapterId) || null : null;
     }
 
     function getBookProgress(book) {
@@ -1905,7 +2278,7 @@
     }
 
     // =========================================================================
-    // AMBIENT MOOD, SCREEN FX & PARTICLES ENGINE
+    // CINEMATIC FX ENGINE (FOG, SONAR, SWEEP, BLACKOUT, PARTICLES, SCRAMBLE)
     // =========================================================================
     function setMood(mood) {
       ambientEl.className = '';
@@ -1913,26 +2286,144 @@
       ambientEl.classList.add('active', 'mood-' + mood);
     }
 
+    let fogHideTimer = null;
+    function setFog(mode) {
+      clearTimeout(fogHideTimer);
+      if (!state.settings.fx || !mode || mode === 'none') {
+        fogEl.className = '';
+        return;
+      }
+      const isBrief = mode.startsWith('brief-');
+      const tone = mode.includes('cyan') ? 'fog-cyan' : 'fog-amber';
+      fogEl.className = 'active ' + tone;
+      if (isBrief) {
+        fogHideTimer = setTimeout(() => {
+          fogEl.classList.remove('active');
+        }, 6200);
+      }
+    }
+
+    function triggerSonar(color) {
+      sonarStageEl.innerHTML = '';
+      for (let i = 0; i < 3; i++) {
+        const ring = document.createElement('div');
+        ring.className = 'sonar-ring';
+        ring.style.setProperty('--sonar-color', color);
+        ring.style.animationDelay = i * 0.28 + 's';
+        sonarStageEl.appendChild(ring);
+      }
+      setTimeout(() => { sonarStageEl.innerHTML = ''; }, 2900);
+    }
+
     function triggerFx(fx) {
       if (!state.settings.fx || !fx) return;
+      if (fx === 'sonar-cyan') {
+        triggerSonar('rgba(56, 189, 248, 0.55)');
+        if (navigator.vibrate) try { navigator.vibrate([18, 45, 18]); } catch (e) {}
+        return;
+      }
+      if (fx === 'sonar-amber') {
+        triggerSonar('rgba(245, 158, 11, 0.55)');
+        if (navigator.vibrate) try { navigator.vibrate([20, 40, 20]); } catch (e) {}
+        return;
+      }
+      if (fx === 'sweep') {
+        sweepEl.classList.remove('playing');
+        void sweepEl.offsetWidth;
+        sweepEl.classList.add('playing');
+        setTimeout(() => sweepEl.classList.remove('playing'), 3800);
+        return;
+      }
       if (fx === 'shake') {
         appEl.classList.remove('fx-shake');
         void appEl.offsetWidth;
         appEl.classList.add('fx-shake');
-        if (navigator.vibrate) {
-          try { navigator.vibrate([25, 30, 35]); } catch (e) {}
-        }
+        if (navigator.vibrate) try { navigator.vibrate([30, 35, 40]); } catch (e) {}
         return;
       }
       fxOverlayEl.className = '';
       void fxOverlayEl.offsetWidth;
       fxOverlayEl.classList.add('fx-' + fx);
       if (navigator.vibrate) {
-        try { navigator.vibrate(fx === 'flicker' ? [18, 40, 18] : 22); } catch (e) {}
+        try { navigator.vibrate(fx === 'flicker' ? [20, 40, 20] : 25); } catch (e) {}
       }
     }
 
-    // Subtle Canvas Particles (bioluminescence or drifting fog motes)
+    // Text Scramble / Decrypt Animation
+    function runDecryptEffect(el, finalText) {
+      if (!state.settings.fx) {
+        el.textContent = finalText;
+        return;
+      }
+      const chars = '▓▒░█01#/@*+';
+      let frame = 0;
+      const totalFrames = 26;
+      const timer = setInterval(() => {
+        frame++;
+        const progress = frame / totalFrames;
+        const lockedCount = Math.floor(progress * finalText.length);
+        let out = '';
+        for (let i = 0; i < finalText.length; i++) {
+          const ch = finalText[i];
+          if (ch === ' ' || i < lockedCount) {
+            out += ch;
+          } else {
+            out += chars[Math.floor(Math.random() * chars.length)];
+          }
+        }
+        el.textContent = out;
+        if (frame >= totalFrames) {
+          clearInterval(timer);
+          el.textContent = finalText;
+        }
+      }, 42);
+    }
+
+    // Live Oscilloscope Waveform Renderer
+    const waveformRafs = [];
+    function startWaveformCanvas(canvas, color) {
+      const ctx = canvas.getContext('2d');
+      let t = 0;
+      function draw() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = canvas.clientWidth || 320;
+        const h = canvas.clientHeight || 68;
+        if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+          canvas.width = w * dpr;
+          canvas.height = h * dpr;
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.beginPath();
+        const mid = h / 2;
+        for (let x = 0; x <= w; x += 2) {
+          const nx = x / w;
+          // Three symmetrical anomalous peaks
+          const env =
+            Math.exp(-Math.pow((nx - 0.28) * 11, 2)) +
+            Math.exp(-Math.pow((nx - 0.5) * 11, 2)) * 1.25 +
+            Math.exp(-Math.pow((nx - 0.72) * 11, 2));
+          const wave = Math.sin(x * 0.14 - t * 0.12) * (2.5 + env * 22);
+          const noise = Math.sin(x * 0.6 + t * 0.3) * 1.2;
+          const y = mid + wave + noise;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = color || '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.shadowColor = color || '#38bdf8';
+        ctx.shadowBlur = 10;
+        ctx.stroke();
+
+        t += state.settings.fx ? 1 : 0;
+        const id = requestAnimationFrame(draw);
+        waveformRafs.push(id);
+      }
+      draw();
+    }
+
+    // Floating Particles Engine
     const pCanvas = document.getElementById('particles-canvas');
     const pCtx = pCanvas.getContext('2d');
     let particleMode = 'none';
@@ -1947,14 +2438,14 @@
     resizeParticles();
 
     function spawnParticles(mode) {
-      const count = mode === 'mist' ? 22 : 28;
+      const count = mode === 'mist' ? 24 : 30;
       particles = Array.from({ length: count }, () => ({
         x: Math.random() * pCanvas.width,
         y: Math.random() * pCanvas.height,
-        r: mode === 'mist' ? 1.2 + Math.random() * 2.2 : 0.8 + Math.random() * 1.8,
-        vx: mode === 'mist' ? 0.15 + Math.random() * 0.25 : (Math.random() - 0.5) * 0.18,
-        vy: mode === 'mist' ? (Math.random() - 0.5) * 0.12 : -(0.12 + Math.random() * 0.28),
-        alpha: 0.12 + Math.random() * 0.45,
+        r: mode === 'mist' ? 1.4 + Math.random() * 2.4 : 0.9 + Math.random() * 1.9,
+        vx: mode === 'mist' ? 0.18 + Math.random() * 0.28 : (Math.random() - 0.5) * 0.2,
+        vy: mode === 'mist' ? (Math.random() - 0.5) * 0.14 : -(0.14 + Math.random() * 0.3),
+        alpha: 0.16 + Math.random() * 0.48,
         phase: Math.random() * Math.PI * 2
       }));
     }
@@ -1968,19 +2459,19 @@
       for (const p of particles) {
         p.x += p.vx;
         p.y += p.vy;
-        p.phase += 0.015;
+        p.phase += 0.016;
         if (p.y < -10) p.y = pCanvas.height + 10;
         if (p.y > pCanvas.height + 10) p.y = -10;
         if (p.x > pCanvas.width + 10) p.x = -10;
         if (p.x < -10) p.x = pCanvas.width + 10;
 
-        const a = p.alpha * (0.65 + 0.35 * Math.sin(p.phase));
+        const a = p.alpha * (0.6 + 0.4 * Math.sin(p.phase));
         pCtx.beginPath();
         pCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         pCtx.fillStyle =
           particleMode === 'biolum'
             ? `rgba(125, 211, 252, ${a.toFixed(3)})`
-            : `rgba(253, 224, 171, ${(a * 0.65).toFixed(3)})`;
+            : `rgba(253, 224, 171, ${(a * 0.7).toFixed(3)})`;
         pCtx.fill();
       }
       particleRaf = requestAnimationFrame(renderParticles);
@@ -2005,7 +2496,7 @@
     }
 
     // =========================================================================
-    // CLEANUP HOOKS BETWEEN VIEWS
+    // CLEANUP & ROUTER
     // =========================================================================
     let activeCleanup = null;
     function cleanupCurrentView() {
@@ -2013,16 +2504,16 @@
         activeCleanup();
         activeCleanup = null;
       }
+      while (waveformRafs.length) cancelAnimationFrame(waveformRafs.pop());
       progressTrackEl.classList.remove('visible');
       progressBarEl.style.width = '0%';
       setMood('none');
+      setFog('none');
       setParticles('none');
+      sweepEl.classList.remove('playing');
       closeSettings();
     }
 
-    // =========================================================================
-    // ROUTER
-    // =========================================================================
     function navigate(hash) {
       if (window.location.hash === hash) {
         renderRoute();
@@ -2038,45 +2529,36 @@
 
       if (parts[0] === 'book' && parts[1]) {
         const book = getBook(parts[1]);
-        if (book) {
-          renderBookView(book);
-          return;
-        }
+        if (book) return renderBookView(book);
       }
-
       if (parts[0] === 'read' && parts[1] && parts[2]) {
         const book = getBook(parts[1]);
         const chapter = getChapter(book, parts[2]);
-        if (book && chapter) {
-          renderReaderView(book, chapter);
-          return;
-        }
+        if (book && chapter) return renderReaderView(book, chapter);
       }
-
       renderHomeView();
     }
 
     window.addEventListener('hashchange', renderRoute);
 
     // =========================================================================
-    // VIEW 1: HOME (LIBRARY FEED)
+    // VIEW 1: HOME — EDITORIAL OLED FEED
     // =========================================================================
     function renderHomeView() {
-      setAccent('#38bdf8', 'rgba(56, 189, 248, 0.14)');
+      setAccent('#38bdf8', 'rgba(56, 189, 248, 0.16)', 'rgba(56, 189, 248, 0.34)');
       window.scrollTo(0, 0);
 
-      // Build "What's new" alert if new books or chapters appeared since last visit
+      // New chapter/book banner
       let newAlertHtml = '';
       if (newlyAddedChapters.size > 0 || newlyAddedBooks.size > 0) {
         let targetHash = '#/';
-        let alertTitle = 'Появилось обновление';
-        let alertSub = 'Нажмите, чтобы открыть';
+        let alertTitle = 'Появилась новая глава';
+        let alertSub = 'Открыть обновление';
         if (newlyAddedBooks.size > 0) {
-          const bId = Array.from(newlyAddedBooks)[0];
-          const b = getBook(bId);
+          const b = getBook(Array.from(newlyAddedBooks)[0]);
           if (b) {
             targetHash = `#/book/${b.id}`;
-            alertTitle = `Новая история: ${b.title}`;
+            alertTitle = `Новая история · ${b.title}`;
             alertSub = `${b.chapters.length} гл. · ${b.genre}`;
           }
         } else {
@@ -2085,114 +2567,168 @@
           const c = getChapter(b, cId);
           if (b && c) {
             targetHash = `#/read/${b.id}/${c.id}`;
-            alertTitle = `Новая глава: «${c.title}»`;
+            alertTitle = `Новая глава · ${c.title}`;
             alertSub = `${b.title} · Глава ${c.number}`;
           }
         }
         newAlertHtml = `
-          <button class="new-alert" data-nav="${escapeHtml(targetHash)}">
+          <button class="new-alert squircle-md" data-nav="${escapeHtml(targetHash)}">
             <div class="new-alert-left">
-              <span class="pulse-dot"></span>
+              <span class="live-orb"></span>
               <div style="min-width:0">
-                <div class="new-alert-text">${escapeHtml(alertTitle)}</div>
+                <div class="new-alert-title">${escapeHtml(alertTitle)}</div>
                 <div class="new-alert-sub">${escapeHtml(alertSub)}</div>
               </div>
             </div>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted);flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-secondary);flex-shrink:0"><path d="M9 18l6-6-6-6"/></svg>
           </button>
         `;
       }
 
-      // Build "Continue reading" quick-resume card
-      let resumeHtml = '';
+      // Hero Spotlight: either Continue Reading (if lastRead exists) OR Featured Book
+      let heroBook = STORIES[0];
+      let heroChapter = heroBook.chapters[0];
+      let isResume = false;
+      let heroPct = 0;
+
       if (state.lastRead) {
         const b = getBook(state.lastRead.bookId);
         const c = getChapter(b, state.lastRead.chapterId);
         if (b && c) {
-          const pct = Math.min(100, Math.max(0, Math.round(state.lastRead.scrollPercent || 0)));
-          resumeHtml = `
-            <button class="resume-card" data-nav="#/read/${escapeHtml(b.id)}/${escapeHtml(c.id)}" style="--accent:${b.accent}">
-              <img class="resume-thumb" src="${escapeHtml(b.cover)}" alt="${escapeHtml(b.title)}" />
-              <div class="resume-body">
-                <div class="resume-kicker">Продолжить чтение</div>
-                <div class="resume-title">${escapeHtml(b.title)}</div>
-                <div class="resume-meta">Глава ${c.number} · ${escapeHtml(c.title)} · ${pct}%</div>
-                <div class="resume-progress-track">
-                  <div class="resume-progress-fill" style="width:${Math.max(4, pct)}%;background:${b.accent}"></div>
-                </div>
-              </div>
-              <div class="resume-arrow">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-              </div>
-            </button>
-          `;
+          heroBook = b;
+          heroChapter = c;
+          isResume = true;
+          heroPct = Math.min(100, Math.max(0, Math.round(state.lastRead.scrollPercent || 0)));
         }
       }
 
-      // Book cards
-      const booksHtml = STORIES.map((book) => {
-        const prog = getBookProgress(book);
-        const hasNewBook = newlyAddedBooks.has(book.id);
-        const hasNewChapter = book.chapters.some((c) => newlyAddedChapters.has(`${book.id}::${c.id}`));
-        const totalMin = book.chapters.reduce((acc, c) => acc + (parseInt(c.readTime, 10) || 3), 0);
+      const heroTarget = isResume
+        ? `#/read/${heroBook.id}/${heroChapter.id}`
+        : `#/book/${heroBook.id}`;
 
-        return `
-          <button class="book-card" data-nav="#/book/${escapeHtml(book.id)}">
-            <div class="book-cover-wrap">
-              <img class="book-cover-img" src="${escapeHtml(book.cover)}" alt="${escapeHtml(book.title)}" loading="lazy" />
-              <div class="book-cover-fade"></div>
-              <div class="book-badge-row">
-                ${hasNewBook ? `<span class="pill-badge is-new">Новая книга</span>` : ''}
-                ${!hasNewBook && hasNewChapter ? `<span class="pill-badge is-new">Новая глава</span>` : ''}
-              </div>
+      const heroHtml = `
+        <button class="hero-card squircle-lg" data-nav="${escapeHtml(heroTarget)}" style="--hero-color:${heroBook.accent};--hero-accent:${heroBook.accentGlow}">
+          <img class="hero-bg" src="${escapeHtml(heroBook.cover)}" alt="${escapeHtml(heroBook.title)}" />
+          <div class="hero-scrim"></div>
+          <div class="hero-glow"></div>
+          <div class="hero-top-row">
+            <span class="glass-pill accent">
+              <span class="live-orb" style="background:${heroBook.accent};box-shadow:0 0 8px ${heroBook.accent}"></span>
+              ${isResume ? 'Продолжить чтение' : 'Выбор вечера'}
+            </span>
+            <span class="glass-pill">${isResume ? `Глава ${heroChapter.number}` : `${heroBook.chapters.length} гл.`}</span>
+          </div>
+          <div class="hero-body">
+            <h2 class="hero-title">${escapeHtml(heroBook.title)}</h2>
+            <p class="hero-desc">${isResume ? `Глава ${heroChapter.number} · ${escapeHtml(heroChapter.title)}` : escapeHtml(heroBook.synopsis)}</p>
+            <div class="hero-actions">
+              <span class="hero-cta-pill">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                ${isResume ? 'Продолжить' : 'Читать'}
+              </span>
+              ${
+                isResume
+                  ? `<div class="hero-progress-wrap">
+                      <div class="hero-progress-label">${heroPct}% прочитано</div>
+                      <div class="hero-progress-bar">
+                        <div class="hero-progress-fill" style="width:${Math.max(5, heroPct)}%"></div>
+                      </div>
+                    </div>`
+                  : `<span style="font-size:12.5px;color:rgba(255,255,255,0.6)">${escapeHtml(heroBook.genre)}</span>`
+              }
             </div>
-            <div class="book-card-body">
-              <div class="book-genre">${escapeHtml(book.genre)}</div>
-              <h2 class="book-title">${escapeHtml(book.title)}</h2>
-              <p class="book-synopsis">${escapeHtml(book.synopsis)}</p>
-              <div class="book-footer">
-                <span>${book.chapters.length} гл. · ~${totalMin} мин</span>
-                ${
-                  prog > 0
-                    ? `<span class="book-progress-mini">
-                        <span>${prog}%</span>
-                        <span class="mini-bar"><span class="mini-bar-fill" style="width:${prog}%;background:${book.accent}"></span></span>
-                      </span>`
-                    : `<span style="color:var(--text-secondary)">Открыть →</span>`
-                }
+          </div>
+        </button>
+      `;
+
+      // Categories filter
+      const categories = ['Все', ...Array.from(new Set(STORIES.map((b) => b.category)))];
+      const activeFilter = categories.includes(state.activeFilter) ? state.activeFilter : 'Все';
+      const filteredBooks = activeFilter === 'Все' ? STORIES : STORIES.filter((b) => b.category === activeFilter);
+
+      const filtersHtml = categories
+        .map(
+          (cat) =>
+            `<button class="filter-chip ${cat === activeFilter ? 'active' : ''}" data-filter="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`
+        )
+        .join('');
+
+      const tilesHtml = filteredBooks
+        .map((book) => {
+          const prog = getBookProgress(book);
+          const hasNewBook = newlyAddedBooks.has(book.id);
+          const hasNewCh = book.chapters.some((c) => newlyAddedChapters.has(`${book.id}::${c.id}`));
+          const totalMin = book.chapters.reduce((acc, c) => acc + (parseInt(c.readTime, 10) || 3), 0);
+
+          return `
+            <button class="book-tile squircle-lg" data-nav="#/book/${escapeHtml(book.id)}" style="--tile-accent:${book.accent}">
+              <div class="book-tile-cover">
+                <img src="${escapeHtml(book.cover)}" alt="${escapeHtml(book.title)}" loading="lazy" />
+                <div class="book-tile-fade"></div>
+                <div class="book-tile-badges">
+                  ${hasNewBook ? `<span class="glass-pill accent">Новое</span>` : ''}
+                  ${!hasNewBook && hasNewCh ? `<span class="glass-pill accent">Новая глава</span>` : ''}
+                </div>
               </div>
-            </div>
-          </button>
-        `;
-      }).join('');
+              <div class="book-tile-body">
+                <div class="book-tile-genre">${escapeHtml(book.genre)}</div>
+                <h3 class="book-tile-title">${escapeHtml(book.title)}</h3>
+                <p class="book-tile-syn">${escapeHtml(book.synopsis)}</p>
+                <div class="book-tile-foot">
+                  <span>${book.chapters.length} гл. · ~${totalMin} мин</span>
+                  ${
+                    prog > 0
+                      ? `<span class="tile-prog"><span>${prog}%</span><span class="tile-bar"><span style="width:${prog}%;background:${book.accent}"></span></span></span>`
+                      : `<span style="color:var(--text-secondary)">Открыть →</span>`
+                  }
+                </div>
+              </div>
+            </button>
+          `;
+        })
+        .join('');
 
       appEl.innerHTML = `
         <section class="home-wrap view-enter">
-          <header class="home-header">
-            <h1 class="brand-title">Читалка</h1>
-            <span class="brand-sub">${STORIES.length} истории</span>
+          <header class="home-top">
+            <div>
+              <div class="home-greeting">${escapeHtml(getGreeting())}</div>
+              <h1 class="brand-title">Читалка</h1>
+            </div>
+            <div class="home-pill-stat">
+              <span class="live-orb"></span>
+              <span>${STORIES.length} истории</span>
+            </div>
           </header>
+
           ${newAlertHtml}
-          ${resumeHtml}
-          <div class="section-label">Библиотека</div>
-          <div class="book-feed">${booksHtml}</div>
+          ${heroHtml}
+
+          <div class="filter-row">${filtersHtml}</div>
+          <div class="story-grid">${tilesHtml}</div>
         </section>
       `;
 
       appEl.querySelectorAll('[data-nav]').forEach((el) => {
         el.addEventListener('click', () => navigate(el.dataset.nav));
       });
+      appEl.querySelectorAll('[data-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeFilter = btn.dataset.filter;
+          saveState();
+          renderHomeView();
+        });
+      });
     }
 
     // =========================================================================
-    // VIEW 2: BOOK DETAIL & CHAPTER LIST
+    // VIEW 2: BOOK DETAIL
     // =========================================================================
     function renderBookView(book) {
       markBookSeen(book.id);
-      setAccent(book.accent, book.accentSoft);
+      setAccent(book.accent, book.accentSoft, book.accentGlow);
       window.scrollTo(0, 0);
 
-      // Determine primary CTA chapter (continue where left off in this book, or first unread, or ch 1)
       let targetChapter = book.chapters[0];
       let ctaLabel = `Начать · Глава ${targetChapter.number}`;
       if (state.lastRead && state.lastRead.bookId === book.id) {
@@ -2221,17 +2757,14 @@
           const pct = p ? Math.round(p.percent || 0) : 0;
 
           let statusHtml = `<span class="chapter-status-pill">${escapeHtml(ch.readTime)}</span>`;
-          if (isCompleted) {
-            statusHtml = `<span class="chapter-status-pill reading">Прочитано</span>`;
-          } else if (pct > 3) {
-            statusHtml = `<span class="chapter-status-pill reading">${pct}%</span>`;
-          }
+          if (isCompleted) statusHtml = `<span class="chapter-status-pill reading">Прочитано</span>`;
+          else if (pct > 3) statusHtml = `<span class="chapter-status-pill reading">${pct}%</span>`;
 
           return `
-            <button class="chapter-item ${isCompleted ? 'is-completed' : ''}" data-chapter="${escapeHtml(ch.id)}">
+            <button class="chapter-item squircle-md ${isCompleted ? 'is-completed' : ''}" data-chapter="${escapeHtml(ch.id)}">
               <div class="chapter-item-left">
-                <span class="chapter-num">${String(ch.number).padStart(2, '0')}</span>
-                <div class="chapter-info">
+                <span class="chapter-num-badge squircle-icon">${String(ch.number).padStart(2, '0')}</span>
+                <div style="min-width:0">
                   <div class="chapter-name">${escapeHtml(ch.title)}</div>
                   <div class="chapter-sub">
                     <span>Глава ${ch.number}</span>
@@ -2259,8 +2792,8 @@
             <div class="detail-genre">${escapeHtml(book.genre)}</div>
             <h1 class="detail-title">${escapeHtml(book.title)}</h1>
             <p class="detail-synopsis">${escapeHtml(book.synopsis)}</p>
-            <button class="primary-cta" id="btn-start-reading">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            <button class="primary-cta squircle-md" id="btn-start-reading">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
               <span>${escapeHtml(ctaLabel)}</span>
             </button>
             <div class="section-label">Главы · ${book.chapters.length}</div>
@@ -2279,13 +2812,14 @@
     }
 
     // =========================================================================
-    // VIEW 3: READER (IMMERSIVE OLED READING + FX + FIREBASE COMMENTS)
+    // VIEW 3: READER — IMMERSIVE BLOCKS, FOG/FX & EFFORTLESS COMMENTS
     // =========================================================================
     function renderBlockHtml(block, idx) {
       const attrs = [
         `data-idx="${idx}"`,
         block.mood ? `data-mood="${escapeHtml(block.mood)}"` : '',
         block.fx ? `data-fx="${escapeHtml(block.fx)}"` : '',
+        block.fog ? `data-fog="${escapeHtml(block.fog)}"` : '',
         block.particles ? `data-particles="${escapeHtml(block.particles)}"` : ''
       ]
         .filter(Boolean)
@@ -2305,17 +2839,67 @@
         `;
       }
 
+      if (block.type === 'cinematic') {
+        return `<div class="story-block story-cinematic" ${attrs}>${escapeHtml(block.text)}</div>`;
+      }
+
       if (block.type === 'whisper') {
         return `<p class="story-block story-whisper" ${attrs}>${escapeHtml(block.text)}</p>`;
       }
 
-      if (block.type === 'terminal') {
-        const themeCls = block.theme === 'amber' ? ' amber' : '';
-        return `<div class="story-block story-terminal${themeCls}" ${attrs}>${escapeHtml(block.text)}<span class="terminal-cursor"></span></div>`;
+      if (block.type === 'waveform') {
+        return `
+          <div class="story-block story-waveform squircle-md" ${attrs}>
+            <div class="waveform-top">
+              <span>${escapeHtml(block.label || 'SIGNAL')}</span>
+              <span>${escapeHtml(block.rightLabel || 'LIVE')}</span>
+            </div>
+            <canvas class="waveform-canvas" data-wave-color="${escapeHtml(block.color || '#38bdf8')}"></canvas>
+            <div class="waveform-sub">
+              <span>${escapeHtml(block.leftSub || '')}</span>
+              <span>${escapeHtml(block.rightSub || '')}</span>
+            </div>
+          </div>
+        `;
       }
 
-      if (block.type === 'glitch') {
-        return `<div class="story-block story-glitch" ${attrs}>${escapeHtml(block.text)}</div>`;
+      if (block.type === 'decrypt') {
+        return `
+          <div class="story-block story-decrypt squircle-md" ${attrs} data-decrypt-target="${escapeHtml(block.text)}">
+            ${block.kicker ? `<div class="decrypt-kicker">${escapeHtml(block.kicker)}</div>` : ''}
+            <div class="decrypt-text">▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓</div>
+          </div>
+        `;
+      }
+
+      if (block.type === 'artifact') {
+        const itemsHtml = (block.items || [])
+          .map(
+            (it) => `
+            <div>
+              <div class="artifact-cell-label">${escapeHtml(it.label)}</div>
+              <div class="artifact-cell-val ${it.warn ? 'warn' : ''}">${escapeHtml(it.val)}</div>
+            </div>`
+          )
+          .join('');
+        return `
+          <div class="story-block story-artifact squircle-md" ${attrs}>
+            <div class="artifact-kicker">${escapeHtml(block.kicker || '')}</div>
+            <div class="artifact-grid">${itemsHtml}</div>
+          </div>
+        `;
+      }
+
+      if (block.type === 'interact') {
+        return `
+          <div class="story-block story-interact squircle-md" ${attrs} data-interact-fx="${escapeHtml(block.fx || '')}" data-interact-fog="${escapeHtml(block.fog || '')}">
+            <button class="interact-btn" type="button">
+              <span class="interact-dot"></span>
+              <span>${escapeHtml(block.btnText || 'Коснуться')}</span>
+            </button>
+            <div class="interact-reveal">${escapeHtml(block.revealText || '')}</div>
+          </div>
+        `;
       }
 
       if (block.type === 'divider') {
@@ -2327,18 +2911,17 @@
 
     function renderReaderView(book, chapter) {
       markChapterSeen(book.id, chapter.id);
-      setAccent(book.accent, book.accentSoft);
+      setAccent(book.accent, book.accentSoft, book.accentGlow);
       progressTrackEl.classList.add('visible');
 
       const chapterIndex = book.chapters.findIndex((c) => c.id === chapter.id);
       const prevChapter = chapterIndex > 0 ? book.chapters[chapterIndex - 1] : null;
       const nextChapter = chapterIndex < book.chapters.length - 1 ? book.chapters[chapterIndex + 1] : null;
-
       const blocksHtml = chapter.blocks.map((b, i) => renderBlockHtml(b, i)).join('');
 
       const nextCardHtml = nextChapter
         ? `
-          <button class="next-chapter-card" id="btn-next-chapter">
+          <button class="next-chapter-card squircle-md" id="btn-next-chapter">
             <div>
               <div class="next-kicker">Следующая глава</div>
               <div class="next-title">${nextChapter.number}. ${escapeHtml(nextChapter.title)}</div>
@@ -2347,7 +2930,7 @@
           </button>
         `
         : `
-          <button class="next-chapter-card" id="btn-finish-book">
+          <button class="next-chapter-card squircle-md" id="btn-finish-book">
             <div>
               <div class="next-kicker">Конец истории</div>
               <div class="next-title">Вернуться в библиотеку</div>
@@ -2357,18 +2940,20 @@
         `;
 
       const reactionEmojis = ['🔥', '🖤', '😮', '✨'];
+      const fontCls = state.settings.font === 'serif' ? ' font-serif' : state.settings.font === 'mono' ? ' font-mono' : '';
+      const displayAuthor = state.authorName || 'Гость';
 
       appEl.innerHTML = `
         <header class="reader-topbar" id="reader-topbar">
           <div class="reader-topbar-inner">
-            <button class="icon-btn" id="btn-back-book" aria-label="К главам">
+            <button class="icon-btn squircle-icon" id="btn-back-book" aria-label="К главам">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
             </button>
             <div class="reader-header-title">
               <div class="reader-header-book">${escapeHtml(book.title)}</div>
               <div class="reader-header-chapter">Глава ${chapter.number} · ${escapeHtml(chapter.title)}</div>
             </div>
-            <button class="icon-btn" id="btn-open-settings" aria-label="Настройки текста">Aa</button>
+            <button class="icon-btn squircle-icon" id="btn-open-settings" aria-label="Настройки текста">Aa</button>
           </div>
         </header>
 
@@ -2379,15 +2964,13 @@
             <div class="chapter-opening-meta">${escapeHtml(book.title)} · ${escapeHtml(chapter.readTime)}</div>
           </div>
 
-          <div class="story-body ${state.settings.font === 'sans' ? 'font-sans' : ''}" id="story-body">
-            ${blocksHtml}
-          </div>
+          <div class="story-body${fontCls}" id="story-body">${blocksHtml}</div>
 
           <nav class="chapter-end-nav">
             ${nextCardHtml}
             <div class="chapter-end-secondary">
-              ${prevChapter ? `<button class="ghost-btn" id="btn-prev-chapter">← Глава ${prevChapter.number}</button>` : ''}
-              <button class="ghost-btn" id="btn-all-chapters">Список глав</button>
+              ${prevChapter ? `<button class="ghost-btn squircle-sm" id="btn-prev-chapter">← Глава ${prevChapter.number}</button>` : ''}
+              <button class="ghost-btn squircle-sm" id="btn-all-chapters">Список глав</button>
             </div>
           </nav>
 
@@ -2401,31 +2984,30 @@
                 .join('')}
             </div>
 
-            <div class="comments-header">
-              <h3 class="comments-title">Комментарии</h3>
-              <span class="comments-status" id="comments-status">Загрузка…</span>
+            <div class="comments-top">
+              <h3 class="comments-title">Комментарии <span id="comments-count" style="color:var(--text-muted);font-weight:400"></span></h3>
+              <button class="author-chip" id="btn-toggle-author" type="button">
+                <span id="author-chip-label">${escapeHtml(displayAuthor)}</span>
+                <span style="opacity:0.55">✎</span>
+              </button>
             </div>
 
-            <form class="comment-form" id="comment-form">
-              <input
-                type="text"
-                class="comment-input"
-                id="comment-author"
-                placeholder="Имя (можно оставить пустым)"
-                maxlength="32"
-                value="${escapeHtml(state.authorName || '')}"
-              />
+            <div class="author-inline-edit" id="author-inline-edit">
+              <input type="text" class="author-inline-input" id="author-inline-input" placeholder="Ваше имя…" maxlength="28" value="${escapeHtml(state.authorName || '')}" />
+              <button type="button" class="author-inline-save" id="author-inline-save">Готово</button>
+            </div>
+
+            <form class="quick-comment-bar" id="comment-form">
               <textarea
-                class="comment-textarea"
+                class="quick-comment-input"
                 id="comment-text"
-                placeholder="Поделитесь впечатлением от главы…"
+                rows="1"
+                placeholder="Написать мысль…"
                 maxlength="800"
-                required
               ></textarea>
-              <div class="comment-form-footer">
-                <span class="comment-hint">Сохраняется в Firebase</span>
-                <button type="submit" class="comment-submit" id="comment-submit">Отправить</button>
-              </div>
+              <button type="submit" class="quick-send-btn" id="comment-submit" disabled aria-label="Отправить">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+              </button>
             </form>
 
             <div class="comments-list" id="comments-list"></div>
@@ -2433,7 +3015,7 @@
         </article>
       `;
 
-      // Bind navigation buttons
+      // Bind navigation
       document.getElementById('btn-back-book').addEventListener('click', () => navigate(`#/book/${book.id}`));
       document.getElementById('btn-open-settings').addEventListener('click', openSettings);
       document.getElementById('btn-all-chapters').addEventListener('click', () => navigate(`#/book/${book.id}`));
@@ -2450,7 +3032,23 @@
         document.getElementById('btn-finish-book').addEventListener('click', () => navigate('#/'));
       }
 
-      // Lightbox on story illustrations
+      // Start any live waveform canvases in this chapter
+      appEl.querySelectorAll('.waveform-canvas').forEach((canvas) => {
+        startWaveformCanvas(canvas, canvas.dataset.waveColor);
+      });
+
+      // Interactive tap-reveal story moments
+      appEl.querySelectorAll('.story-interact').forEach((box) => {
+        const btn = box.querySelector('.interact-btn');
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          box.classList.add('activated');
+          if (box.dataset.interactFx) triggerFx(box.dataset.interactFx);
+          if (box.dataset.interactFog) setFog(box.dataset.interactFog);
+        });
+      });
+
+      // Lightbox on illustrations
       appEl.querySelectorAll('.story-figure').forEach((fig) => {
         fig.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -2458,7 +3056,7 @@
         });
       });
 
-      // Restore saved scroll position for this chapter if any
+      // Restore saved scroll position
       const progressKey = `${book.id}::${chapter.id}`;
       const savedProg = state.progress[progressKey];
       if (savedProg && savedProg.scrollY > 80 && !savedProg.completed) {
@@ -2469,7 +3067,6 @@
         window.scrollTo(0, 0);
       }
 
-      // Save initial lastRead immediately
       state.lastRead = {
         bookId: book.id,
         chapterId: chapter.id,
@@ -2478,7 +3075,7 @@
       };
       saveState();
 
-      // IntersectionObserver for smooth reveals, mood shifts, particles, and one-shot FX
+      // Scroll-triggered reveal + atmospheric effects
       const triggeredFx = new Set();
       const blocks = Array.from(document.querySelectorAll('.story-block'));
 
@@ -2493,9 +3090,14 @@
             if (el.dataset.particles) setParticles(el.dataset.particles);
 
             const idx = el.dataset.idx;
-            if (el.classList.contains('story-glitch') && !triggeredFx.has('g_' + idx)) {
-              triggeredFx.add('g_' + idx);
-              el.classList.add('glitch-active');
+            if (el.dataset.fog && !triggeredFx.has('fog_' + idx)) {
+              triggeredFx.add('fog_' + idx);
+              setFog(el.dataset.fog);
+            }
+            if (el.dataset.decryptTarget && !triggeredFx.has('dec_' + idx)) {
+              triggeredFx.add('dec_' + idx);
+              const targetEl = el.querySelector('.decrypt-text');
+              if (targetEl) runDecryptEffect(targetEl, el.dataset.decryptTarget);
             }
             if (el.dataset.fx && !triggeredFx.has('fx_' + idx)) {
               triggeredFx.add('fx_' + idx);
@@ -2503,12 +3105,12 @@
             }
           });
         },
-        { threshold: 0.25, rootMargin: '0px 0px -10% 0px' }
+        { threshold: 0.28, rootMargin: '0px 0px -8% 0px' }
       );
 
       blocks.forEach((b) => observer.observe(b));
 
-      // Auto-hide top bar on scroll down, show on scroll up or tap on text
+      // Auto-hide top bar on scroll down
       const topbar = document.getElementById('reader-topbar');
       const storyBody = document.getElementById('story-body');
       let lastScrollY = window.scrollY;
@@ -2540,17 +3142,14 @@
 
       function onScroll() {
         const y = window.scrollY;
-        if (y > 90 && y > lastScrollY + 8) {
-          topbar.classList.add('hidden');
-        } else if (y < lastScrollY - 8 || y < 50) {
-          topbar.classList.remove('hidden');
-        }
+        if (y > 90 && y > lastScrollY + 8) topbar.classList.add('hidden');
+        else if (y < lastScrollY - 8 || y < 50) topbar.classList.remove('hidden');
         lastScrollY = y;
         updateReadingProgress();
       }
 
       function onStoryTap(e) {
-        if (e.target.closest('button, a, input, textarea, figure')) return;
+        if (e.target.closest('button, a, input, textarea, figure, .story-interact')) return;
         topbar.classList.toggle('hidden');
       }
 
@@ -2558,7 +3157,6 @@
       storyBody.addEventListener('click', onStoryTap);
       updateReadingProgress();
 
-      // Load Firebase comments & reactions for this chapter
       let isMounted = true;
       initChapterSocial(book.id, chapter.id, () => isMounted);
 
@@ -2573,7 +3171,7 @@
     }
 
     // =========================================================================
-    // FIREBASE REALTIME DATABASE — COMMENTS & REACTIONS
+    // FIREBASE RTDB — EFFORTLESS COMMENTS & REACTIONS
     // =========================================================================
     async function fbRequest(path, options = {}) {
       const res = await fetch(`${FIREBASE_DB_URL}${path}.json`, {
@@ -2588,27 +3186,64 @@
       const commentsPath = `/comments/${bookId}/${chapterId}`;
       const reactionsPath = `/reactions/${bookId}/${chapterId}`;
 
-      const statusEl = document.getElementById('comments-status');
+      const countEl = document.getElementById('comments-count');
       const listEl = document.getElementById('comments-list');
       const formEl = document.getElementById('comment-form');
-      const authorInput = document.getElementById('comment-author');
       const textInput = document.getElementById('comment-text');
       const submitBtn = document.getElementById('comment-submit');
 
-      let reactionCounts = {};
+      const authorBtn = document.getElementById('btn-toggle-author');
+      const authorLabel = document.getElementById('author-chip-label');
+      const authorEditRow = document.getElementById('author-inline-edit');
+      const authorInput = document.getElementById('author-inline-input');
+      const authorSaveBtn = document.getElementById('author-inline-save');
 
+      // Effortless inline name edit
+      authorBtn.addEventListener('click', () => {
+        authorEditRow.classList.toggle('open');
+        if (authorEditRow.classList.contains('open')) authorInput.focus();
+      });
+
+      function saveAuthorName() {
+        const val = authorInput.value.trim();
+        state.authorName = val;
+        saveState();
+        authorLabel.textContent = val || 'Гость';
+        authorEditRow.classList.remove('open');
+      }
+      authorSaveBtn.addEventListener('click', saveAuthorName);
+      authorInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          saveAuthorName();
+        }
+      });
+
+      // Auto-grow single-line comment bar + Enter to send
+      function syncSendState() {
+        textInput.style.height = 'auto';
+        textInput.style.height = Math.min(120, textInput.scrollHeight) + 'px';
+        submitBtn.disabled = !textInput.value.trim();
+      }
+      textInput.addEventListener('input', syncSendState);
+      textInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          if (textInput.value.trim()) formEl.requestSubmit();
+        }
+      });
+
+      // Reactions
+      let reactionCounts = {};
       async function loadReactions() {
         try {
           const data = (await fbRequest(reactionsPath)) || {};
           if (!isMounted()) return;
           reactionCounts = data;
           document.querySelectorAll('[data-emoji-count]').forEach((el) => {
-            const em = el.dataset.emojiCount;
-            el.textContent = Math.max(0, Number(reactionCounts[em] || 0));
+            el.textContent = Math.max(0, Number(reactionCounts[el.dataset.emojiCount] || 0));
           });
-        } catch (e) {
-          // Silent fallback
-        }
+        } catch (e) {}
       }
 
       document.querySelectorAll('#reactions-row .reaction-btn').forEach((btn) => {
@@ -2616,16 +3251,14 @@
           const emoji = btn.dataset.emoji;
           const rKey = `${bookId}::${chapterId}::${emoji}`;
           const wasActive = !!state.myReactions[rKey];
-          const delta = wasActive ? -1 : 1;
-
           state.myReactions[rKey] = !wasActive;
           saveState();
           btn.classList.toggle('active', !wasActive);
 
-          const nextVal = Math.max(0, Number(reactionCounts[emoji] || 0) + delta);
+          const nextVal = Math.max(0, Number(reactionCounts[emoji] || 0) + (wasActive ? -1 : 1));
           reactionCounts[emoji] = nextVal;
-          const countEl = btn.querySelector('[data-emoji-count]');
-          if (countEl) countEl.textContent = nextVal;
+          const cEl = btn.querySelector('[data-emoji-count]');
+          if (cEl) cEl.textContent = nextVal;
 
           try {
             await fbRequest(reactionsPath, {
@@ -2633,64 +3266,67 @@
               body: JSON.stringify({ [emoji]: nextVal })
             });
           } catch (e) {
-            showToast('Не удалось сохранить реакцию');
+            showToast('Офлайн — реакция не сохранена');
           }
         });
       });
+
+      // Comments list with optimistic updates
+      let commentsItems = [];
+
+      function renderCommentsList() {
+        countEl.textContent = commentsItems.length ? `· ${commentsItems.length}` : '';
+        if (!commentsItems.length) {
+          listEl.innerHTML = `<div class="comments-empty">Пока тихо — напишите первую мысль</div>`;
+          return;
+        }
+        listEl.innerHTML = commentsItems
+          .map((item) => {
+            const isOwn = item.clientId && item.clientId === state.clientId;
+            return `
+              <div class="comment-card squircle-md">
+                <div class="comment-meta">
+                  <span class="comment-author">${escapeHtml(item.author || 'Гость')}</span>
+                  <div class="comment-meta-right">
+                    <span class="comment-time">${escapeHtml(formatRelativeTime(item.createdAt))}</span>
+                    ${isOwn && item.key ? `<button class="comment-delete" data-del-key="${escapeHtml(item.key)}">Удалить</button>` : ''}
+                  </div>
+                </div>
+                <div class="comment-text">${escapeHtml(item.text || '')}</div>
+              </div>
+            `;
+          })
+          .join('');
+
+        listEl.querySelectorAll('[data-del-key]').forEach((delBtn) => {
+          delBtn.addEventListener('click', async () => {
+            const key = delBtn.dataset.delKey;
+            commentsItems = commentsItems.filter((x) => x.key !== key);
+            renderCommentsList();
+            try {
+              await fbRequest(`${commentsPath}/${key}`, { method: 'DELETE' });
+              showToast('Удалено');
+            } catch (e) {
+              showToast('Ошибка удаления');
+              loadComments();
+            }
+          });
+        });
+      }
 
       async function loadComments() {
         try {
           const data = await fbRequest(commentsPath);
           if (!isMounted()) return;
-          const items = data
+          commentsItems = data
             ? Object.entries(data)
                 .map(([key, val]) => ({ key, ...val }))
                 .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
             : [];
-
-          statusEl.textContent = items.length ? `${items.length}` : 'Пока пусто';
-
-          if (!items.length) {
-            listEl.innerHTML = `<div class="comments-empty">Оставьте первую заметку к этой главе</div>`;
-            return;
-          }
-
-          listEl.innerHTML = items
-            .map((item) => {
-              const isOwn = item.clientId && item.clientId === state.clientId;
-              return `
-                <div class="comment-card">
-                  <div class="comment-meta">
-                    <span class="comment-author">${escapeHtml(item.author || 'Читатель')}</span>
-                    <div class="comment-meta-right">
-                      <span class="comment-time">${escapeHtml(formatRelativeTime(item.createdAt))}</span>
-                      ${isOwn ? `<button class="comment-delete" data-del-key="${escapeHtml(item.key)}">Удалить</button>` : ''}
-                    </div>
-                  </div>
-                  <div class="comment-text">${escapeHtml(item.text || '')}</div>
-                </div>
-              `;
-            })
-            .join('');
-
-          listEl.querySelectorAll('[data-del-key]').forEach((delBtn) => {
-            delBtn.addEventListener('click', async () => {
-              const key = delBtn.dataset.delKey;
-              delBtn.disabled = true;
-              try {
-                await fbRequest(`${commentsPath}/${key}`, { method: 'DELETE' });
-                showToast('Комментарий удалён');
-                loadComments();
-              } catch (e) {
-                showToast('Ошибка удаления');
-                delBtn.disabled = false;
-              }
-            });
-          });
+          renderCommentsList();
         } catch (e) {
           if (!isMounted()) return;
-          statusEl.textContent = 'Офлайн';
-          listEl.innerHTML = `<div class="comments-empty">Не удалось подключиться к комментариям</div>`;
+          listEl.innerHTML = `<div class="comments-empty">Комментарии временно недоступны</div>`;
         }
       }
 
@@ -2698,32 +3334,40 @@
         e.preventDefault();
         const text = textInput.value.trim();
         if (!text) return;
-        const author = authorInput.value.trim() || 'Читатель';
-        state.authorName = authorInput.value.trim();
-        saveState();
+        const author = state.authorName || 'Гость';
 
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Отправка…';
+        const tempItem = {
+          key: null,
+          author,
+          text,
+          createdAt: Date.now(),
+          clientId: state.clientId
+        };
+
+        // Optimistic instant insert
+        commentsItems = [tempItem, ...commentsItems];
+        renderCommentsList();
+        textInput.value = '';
+        syncSendState();
+
         try {
-          await fbRequest(commentsPath, {
+          const res = await fbRequest(commentsPath, {
             method: 'POST',
             body: JSON.stringify({
               author,
               text,
-              createdAt: Date.now(),
+              createdAt: tempItem.createdAt,
               clientId: state.clientId
             })
           });
-          textInput.value = '';
-          showToast('Комментарий добавлен');
-          await loadComments();
-        } catch (err) {
-          showToast('Не удалось отправить комментарий');
-        } finally {
-          if (isMounted()) {
-            submitBtn.disabled = false;
-            submitBtn.textContent = 'Отправить';
+          if (res && res.name) {
+            tempItem.key = res.name;
+            if (isMounted()) renderCommentsList();
           }
+        } catch (err) {
+          showToast('Не удалось отправить');
+          commentsItems = commentsItems.filter((x) => x !== tempItem);
+          if (isMounted()) renderCommentsList();
         }
       });
 
@@ -2732,7 +3376,7 @@
     }
 
     // =========================================================================
-    // SETTINGS SHEET & LIGHTBOX CONTROLS
+    // SETTINGS SHEET & LIGHTBOX
     // =========================================================================
     const settingsBackdrop = document.getElementById('settings-backdrop');
     const settingsSheet = document.getElementById('settings-sheet');
@@ -2773,7 +3417,6 @@
       showToast(state.settings.fx ? 'Эффекты включены' : 'Эффекты отключены');
     });
 
-    // Lightbox
     const lightboxEl = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightbox-img');
     const lightboxCap = document.getElementById('lightbox-caption');
