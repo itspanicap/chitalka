@@ -235,9 +235,9 @@
 
     .stagger {
       opacity: 0;
-      transform: translateY(18px) scale(0.985);
-      animation: springRise 0.62s var(--ease-spring) forwards;
-      animation-delay: calc(var(--i, 0) * 48ms);
+      transform: translate3d(0, 12px, 0);
+      animation: springRise 0.54s var(--ease-out-expo) forwards;
+      animation-delay: calc(var(--i, 0) * 42ms);
     }
 
     body.no-fx .stagger {
@@ -247,7 +247,7 @@
     }
 
     @keyframes springRise {
-      to { opacity: 1; transform: translateY(0) scale(1); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
     }
 
     /* =====================================================================
@@ -647,7 +647,7 @@
     .hero-card {
       position: relative;
       width: 100%;
-      min-height: 390px;
+      min-height: 465px;
       overflow: hidden;
       background: var(--surface-1);
       margin-bottom: 28px;
@@ -656,20 +656,20 @@
       justify-content: flex-end;
       text-align: left;
     }
-    .hero-card:hover .hero-bg { transform: scale(1.045); }
+    .hero-card:hover .hero-bg { transform: scale(1.035); }
     .hero-bg {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center 35%;
-      transition: transform 1s var(--ease-spring);
+      object-position: center top;
+      transition: transform 0.9s var(--ease-out-expo);
     }
     .hero-scrim {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(0, 0, 0, 0.14) 0%, rgba(0, 0, 0, 0.06) 36%, rgba(0, 0, 0, 0.85) 75%, #060608 100%);
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.16) 0%, rgba(0, 0, 0, 0.0) 28%, rgba(0, 0, 0, 0.22) 56%, rgba(0, 0, 0, 0.88) 80%, #060608 100%);
     }
     .hero-glow {
       position: absolute;
@@ -783,7 +783,7 @@
       text-align: left;
     }
     .book-tile:hover { background: var(--surface-2); transform: translateY(-3px); }
-    .book-tile-cover { position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; background: #000; }
+    .book-tile-cover { position: relative; width: 100%; aspect-ratio: 4 / 5; overflow: hidden; background: #000; }
     .book-tile-cover img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.8s var(--ease-spring); }
     .book-tile:hover .book-tile-cover img { transform: scale(1.06); }
     .book-tile-fade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 42%, #0b0b0e 100%); }
@@ -812,8 +812,8 @@
        BOOK DETAIL VIEW
        ===================================================================== */
     .book-detail-wrap { padding-bottom: calc(68px + var(--safe-bottom)); }
-    .book-hero { position: relative; width: 100%; aspect-ratio: 16 / 10; max-height: 375px; overflow: hidden; background: #000; }
-    .book-hero img { width: 100%; height: 100%; object-fit: cover; display: block; animation: heroZoomSettle 1s var(--ease-spring) both; }
+    .book-hero { position: relative; width: 100%; aspect-ratio: 4 / 5; max-height: 490px; overflow: hidden; background: #000; }
+    .book-hero img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; animation: heroZoomSettle 0.85s var(--ease-out-expo) both; }
     @keyframes heroZoomSettle { from { transform: scale(1.07); opacity: 0.7; } to { transform: scale(1); opacity: 1; } }
     .book-hero-fade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.05) 45%, #000000 100%); }
     .floating-back {
@@ -1011,38 +1011,42 @@
     .chapter-opening-title { font-size: 34px; font-weight: 600; line-height: 1.14; color: #ffffff; letter-spacing: -0.03em; margin-bottom: 12px; }
     .chapter-opening-meta { font-size: 13px; color: var(--text-muted); }
 
-    .story-body { font-family: var(--font-ui); font-size: var(--reader-size); line-height: var(--reader-line); color: var(--text-reading); font-weight: 400; }
+    .story-body {
+      font-family: var(--font-ui);
+      font-size: var(--reader-size);
+      line-height: var(--reader-line);
+      color: var(--text-reading);
+      font-weight: 400;
+      overflow-anchor: none;
+    }
     .story-body.font-serif { font-family: var(--font-serif); }
     .story-body.font-mono { font-family: var(--font-mono); font-size: calc(var(--reader-size) - 2px); }
 
     .story-block {
       margin-bottom: 1.38em;
       opacity: 0;
-      transform: translateY(18px);
-      transition: opacity 0.8s var(--ease-spring), transform 0.8s var(--ease-spring), filter 0.85s ease;
+      transform: translate3d(0, 10px, 0);
+      transition: opacity 0.65s var(--ease-out-expo), transform 0.65s var(--ease-out-expo);
     }
-    .story-block.story-cinematic, .story-block.story-whisper { filter: blur(5px); }
-    .story-block.revealed, body.no-fx .story-block { opacity: 1; transform: translateY(0); filter: blur(0); }
+    .story-block.revealed, body.no-fx .story-block { opacity: 1; transform: translate3d(0, 0, 0); }
 
     .story-paragraph { text-wrap: pretty; }
     .story-dialogue { color: #ffffff; }
 
-    /* Sentence-by-sentence staggered reveal inside paragraphs */
+    /* Sentence-by-sentence staggered reveal inside paragraphs (pure opacity = 60fps zero jitter) */
     .text-seg {
       display: inline;
       opacity: 0;
-      filter: blur(2px);
-      transition: opacity 0.62s var(--ease-spring), filter 0.62s ease;
-      transition-delay: calc(var(--si, 0) * 85ms);
+      transition: opacity 0.55s ease;
+      transition-delay: calc(var(--si, 0) * 75ms);
     }
     .story-block.revealed .text-seg,
     body.no-fx .text-seg {
       opacity: 1;
-      filter: blur(0);
     }
     .story-block:not(.revealed) .text-seg {
       transition-delay: 0ms;
-      transition-duration: 0.28s;
+      transition-duration: 0.2s;
     }
 
     /* Messenger-Style Character Chat Bubble with Generated 3D Avatar */
@@ -1408,34 +1412,34 @@
     .story-divider { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 20px 0; margin: 1.2em 0; }
     .story-divider span { width: 4px; height: 4px; border-radius: 50%; background: var(--text-muted); }
 
-    /* Inline Illustration */
-    .story-figure { margin: 2.2em 0; position: relative; cursor: zoom-in; }
+    /* Inline Illustration — seamless 4-sided OLED dissolve into #000000 */
+    .story-figure { margin: 2.2em -10px; position: relative; cursor: zoom-in; }
     .story-figure-frame {
       position: relative;
       overflow: hidden;
-      border-radius: 18px;
       background: #000000;
       isolation: isolate;
-      clip-path: inset(0 round 18px);
-      -webkit-mask-image: -webkit-radial-gradient(white, black);
     }
     .story-figure img {
+      position: relative;
+      z-index: 1;
       width: 100%;
       height: auto;
       display: block;
-      transform: scale(1.03);
-      transition: transform 1.2s var(--ease-spring);
+      transform: scale(1.015);
+      transition: transform 0.9s var(--ease-out-expo);
     }
     .story-block.revealed .story-figure img, body.no-fx .story-figure img { transform: scale(1); }
     .story-figure-vignette {
       position: absolute;
-      inset: -1px;
+      inset: -2px;
+      z-index: 2;
       pointer-events: none;
-      border-radius: 18px;
       background:
-        linear-gradient(180deg, rgba(0, 0, 0, 0.38) 0%, transparent 16%, transparent 84%, rgba(0, 0, 0, 0.45) 100%);
+        linear-gradient(180deg, #000000 0%, rgba(0, 0, 0, 0.72) 5%, transparent 18%, transparent 82%, rgba(0, 0, 0, 0.72) 95%, #000000 100%),
+        linear-gradient(90deg, #000000 0%, rgba(0, 0, 0, 0.72) 4%, transparent 15%, transparent 85%, rgba(0, 0, 0, 0.72) 96%, #000000 100%);
     }
-    .story-figcaption { font-size: 12px; color: var(--text-muted); text-align: center; padding: 10px 12px 0; }
+    .story-figcaption { font-size: 12px; color: var(--text-muted); text-align: center; padding: 10px 16px 0; }
 
     /* Chapter End Nav */
     .chapter-end-nav { margin-top: 52px; display: flex; flex-direction: column; gap: 10px; }
@@ -3724,13 +3728,13 @@
                 triggeredFx.add('fx_' + idx);
                 triggerFx(el.dataset.fx);
               }
-            } else if (state.settings.fx && entry.boundingClientRect.top > window.innerHeight * 0.82) {
-              // Bidirectional: when scrolling back UP, blocks exiting below smoothly hide again
+            } else if (state.settings.fx && entry.boundingClientRect.top > window.innerHeight + 60) {
+              // Bidirectional with strict off-screen hysteresis: never oscillates near viewport edge
               el.classList.remove('revealed');
             }
           });
         },
-        { threshold: 0.14, rootMargin: '0px 0px -6% 0px' }
+        { threshold: 0.06, rootMargin: '0px 0px -2% 0px' }
       );
       blocks.forEach((b) => observer.observe(b));
 
@@ -3771,13 +3775,19 @@
         saveScrollTimer = setTimeout(saveState, 320);
       }
 
+      let scrollTicking = false;
       function onScroll() {
-        const y = window.scrollY;
-        const delta = y - lastScrollY;
-        if (y > 80 && delta > 6) setChromeHidden(true);
-        else if (delta < -4 || y < 40) setChromeHidden(false);
-        lastScrollY = y;
-        updateReadingProgress();
+        if (scrollTicking) return;
+        scrollTicking = true;
+        requestAnimationFrame(() => {
+          scrollTicking = false;
+          const y = window.scrollY;
+          const delta = y - lastScrollY;
+          if (y > 80 && delta > 6) setChromeHidden(true);
+          else if (delta < -4 || y < 40) setChromeHidden(false);
+          lastScrollY = y;
+          updateReadingProgress();
+        });
       }
 
       function onStoryTap(e) {
