@@ -31,6 +31,8 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import java.util.HashMap;
+import java.util.Map;
 
 public class MainActivity extends Activity {
     private static final String APP_URL = "https://itspanicap.github.io/chitalka/";
@@ -72,7 +74,8 @@ public class MainActivity extends Activity {
         WebSettings ws = webView.getSettings();
         ws.setJavaScriptEnabled(true);
         ws.setDomStorageEnabled(true);
-        ws.setCacheMode(WebSettings.LOAD_DEFAULT);
+        ws.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        webView.clearCache(true);
         ws.setSupportZoom(false);
         ws.setBuiltInZoomControls(false);
         ws.setDisplayZoomControls(false);
@@ -92,7 +95,10 @@ public class MainActivity extends Activity {
         // Safety fallback: never keep splash stuck longer than 6 seconds
         root.postDelayed(this::dismissSplashSmoothly, 6000);
 
-        webView.loadUrl(APP_URL);
+        Map<String, String> noCacheHeaders = new HashMap<>();
+        noCacheHeaders.put("Cache-Control", "no-cache");
+        noCacheHeaders.put("Pragma", "no-cache");
+        webView.loadUrl(APP_URL, noCacheHeaders);
     }
 
     private FrameLayout buildSplashOverlay() {
