@@ -1419,18 +1419,33 @@
     .story-figure-frame {
       position: relative;
       overflow: hidden;
-      background: #000000;
+      aspect-ratio: 16 / 9;
+      background: #0a0a0e;
       isolation: isolate;
     }
     .story-figure img {
       position: relative;
       z-index: 1;
       width: 100%;
-      height: auto;
+      height: 100%;
+      object-fit: cover;
       display: block;
       transform: scale(1.015);
-      transition: transform 0.9s var(--ease-out-expo);
+      transition: transform 0.9s var(--ease-out-expo), opacity 0.35s ease;
     }
+    .story-figure-retry {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(10, 10, 14, 0.92);
+      color: var(--text-secondary);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .story-figure-frame.img-failed .story-figure-retry { display: flex; }
     .story-block.revealed .story-figure img, body.no-fx .story-figure img { transform: scale(1); }
     .story-figure-vignette {
       position: absolute;
@@ -3805,8 +3820,9 @@
           <div class="story-block" ${attrs}>
             <figure class="story-figure" data-lightbox-src="${escapeHtml(block.src)}" data-lightbox-caption="${escapeHtml(block.caption || '')}">
               <div class="story-figure-frame">
-                <img src="${escapeHtml(block.src)}" alt="${escapeHtml(block.alt || '')}" loading="lazy" />
+                <img src="${escapeHtml(block.src)}" alt="${escapeHtml(block.alt || '')}" loading="eager" decoding="async" />
                 <div class="story-figure-vignette"></div>
+                <div class="story-figure-retry">Нет сети · нажмите, чтобы загрузить</div>
               </div>
               ${block.caption ? `<figcaption class="story-figcaption">${escapeHtml(block.caption)}</figcaption>` : ''}
             </figure>
@@ -4204,37 +4220,112 @@
       const triggeredFx = new Set();
       const blocks = Array.from(document.querySelectorAll('.story-block'));
 
+      function handleBlockEnter(el) {
+        if (el.dataset.mood) setMood(el.dataset.mood);
+        if (el.dataset.particles) setParticles(el.dataset.particles);
+        const idx = el.dataset.idx;
+        if (el.dataset.fog && !triggeredFx.has('fog_' + idx)) {
+          triggeredFx.add('fog_' + idx);
+          setFog(el.dataset.fog);
+        }
+        if (el.dataset.decryptTarget && !triggeredFx.has('dec_' + idx)) {
+          triggeredFx.add('dec_' + idx);
+          const targetEl = el.querySelector('.decrypt-text');
+          if (targetEl) runDecryptEffect(targetEl, el.dataset.decryptTarget);
+        }
+        if (el.dataset.fx && !triggeredFx.has('fx_' + idx)) {
+          triggeredFx.add('fx_' + idx);
+          triggerFx(el.dataset.fx);
+        }
+      }
+
+      // Guaranteed reveal sweep: fast scrolling can NEVER leave passed or visible blocks invisible
+      function revealVisibleBlocks() {
+        const vh = window.innerHeight;
+        for (let i = 0; i < blocks.length; i++) {
+          const el = blocks[i];
+          const top = el.getBoundingClientRect().top;
+          if (top < vh * 0.98) {
+            if (!el.classList.contains('revealed')) {
+              el.classList.add('revealed');
+              handleBlockEnter(el);
+            }
+          } else if (state.settings.fx && top > vh + 80) {
+            el.classList.remove('revealed');
+          }
+        }
+      }
+
       const observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             const el = entry.target;
-            if (entry.isIntersecting) {
-              el.classList.add('revealed');
-              if (el.dataset.mood) setMood(el.dataset.mood);
-              if (el.dataset.particles) setParticles(el.dataset.particles);
-              const idx = el.dataset.idx;
-              if (el.dataset.fog && !triggeredFx.has('fog_' + idx)) {
-                triggeredFx.add('fog_' + idx);
-                setFog(el.dataset.fog);
+            if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight * 0.96) {
+              if (!el.classList.contains('revealed')) {
+                el.classList.add('revealed');
+                handleBlockEnter(el);
               }
-              if (el.dataset.decryptTarget && !triggeredFx.has('dec_' + idx)) {
-                triggeredFx.add('dec_' + idx);
-                const targetEl = el.querySelector('.decrypt-text');
-                if (targetEl) runDecryptEffect(targetEl, el.dataset.decryptTarget);
-              }
-              if (el.dataset.fx && !triggeredFx.has('fx_' + idx)) {
-                triggeredFx.add('fx_' + idx);
-                triggerFx(el.dataset.fx);
-              }
-            } else if (state.settings.fx && entry.boundingClientRect.top > window.innerHeight + 60) {
-              // Bidirectional with strict off-screen hysteresis: never oscillates near viewport edge
+            } else if (state.settings.fx && entry.boundingClientRect.top > window.innerHeight + 80) {
               el.classList.remove('revealed');
             }
           });
         },
-        { threshold: 0.06, rootMargin: '0px 0px -2% 0px' }
+        { threshold: 0.01, rootMargin: '0px 0px 4% 0px' }
       );
       blocks.forEach((b) => observer.observe(b));
+
+      // Resilient image loader: auto-retries on flaky mobile internet + tap-to-retry fallback
+      const retryTimers = [];
+      function bindResilientImages() {
+        appEl.querySelectorAll('img').forEach((img) => {
+          const origSrc = img.getAttribute('src') || '';
+          if (!origSrc || origSrc.startsWith('data:')) return;
+          let tries = 0;
+          const frame = img.closest('.story-figure-frame');
+          const retryEl = frame ? frame.querySelector('.story-figure-retry') : null;
+
+          const reloadImg = () => {
+            const sep = origSrc.includes('?') ? '&' : '?';
+            img.src = `${origSrc}${sep}r=${Date.now()}`;
+          };
+
+          img.addEventListener('load', () => {
+            if (frame) frame.classList.remove('img-failed');
+          });
+          img.addEventListener('error', () => {
+            if (tries < 3) {
+              tries++;
+              const delay = tries === 1 ? 1500 : tries === 2 ? 3500 : 7000;
+              const t = setTimeout(reloadImg, delay);
+              retryTimers.push(t);
+            } else if (frame) {
+              frame.classList.add('img-failed');
+            }
+          });
+          if (retryEl) {
+            retryEl.addEventListener('click', (e) => {
+              e.stopPropagation();
+              tries = 0;
+              frame.classList.remove('img-failed');
+              reloadImg();
+            });
+          }
+        });
+      }
+      bindResilientImages();
+
+      const onOnlineReload = () => {
+        appEl.querySelectorAll('.story-figure-frame.img-failed img, img').forEach((img) => {
+          const origSrc = img.getAttribute('src') || '';
+          if (!origSrc || origSrc.startsWith('data:')) return;
+          if (!img.complete || img.naturalWidth === 0) {
+            const base = origSrc.split('&r=')[0].split('?r=')[0];
+            const sep = base.includes('?') ? '&' : '?';
+            img.src = `${base}${sep}r=${Date.now()}`;
+          }
+        });
+      };
+      window.addEventListener('online', onOnlineReload);
 
       const topbar = document.getElementById('reader-topbar');
       const dock = document.getElementById('reader-dock');
@@ -4242,6 +4333,7 @@
       const storyBody = document.getElementById('story-body');
       let lastScrollY = window.scrollY;
       let saveScrollTimer = null;
+      let revealSettleTimer = null;
 
       function setChromeHidden(hidden) {
         topbar.classList.toggle('hidden', hidden);
@@ -4284,9 +4376,14 @@
           if (y > 80 && delta > 6) setChromeHidden(true);
           else if (delta < -4 || y < 40) setChromeHidden(false);
           lastScrollY = y;
+          revealVisibleBlocks();
           updateReadingProgress();
+          clearTimeout(revealSettleTimer);
+          revealSettleTimer = setTimeout(revealVisibleBlocks, 160);
         });
       }
+      requestAnimationFrame(revealVisibleBlocks);
+      setTimeout(revealVisibleBlocks, 140);
 
       function onStoryTap(e) {
         if (e.target.closest('button, a, input, textarea, figure, .story-interact, .story-ticket, .story-waveform, .story-decrypt, .story-artifact, .secret-word')) return;
@@ -4303,6 +4400,9 @@
       activeCleanup = () => {
         isMounted = false;
         observer.disconnect();
+        retryTimers.forEach((t) => clearTimeout(t));
+        clearTimeout(revealSettleTimer);
+        window.removeEventListener('online', onOnlineReload);
         window.removeEventListener('scroll', onScroll);
         storyBody.removeEventListener('click', onStoryTap);
         clearTimeout(saveScrollTimer);
