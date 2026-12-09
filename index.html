@@ -84,11 +84,14 @@
 
     html.view-home,
     body.view-home {
-      scrollbar-color: transparent transparent;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
-    html.view-home::-webkit-scrollbar-thumb,
-    body.view-home::-webkit-scrollbar-thumb {
-      background: transparent;
+    html.view-home::-webkit-scrollbar,
+    body.view-home::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
     }
 
     body {
@@ -819,18 +822,19 @@
     @keyframes heroZoomSettle { from { opacity: 0.5; } to { opacity: 1; } }
     .book-hero-fade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0.05) 45%, #000000 100%); }
     .floating-back {
-      position: absolute;
+      position: fixed;
       top: calc(16px + var(--safe-top));
-      left: 16px;
-      z-index: 10;
+      left: max(16px, calc((100vw - 680px) / 2 + 16px));
+      z-index: 45;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       padding: 9px 15px 9px 11px;
       border-radius: 99px;
-      background: rgba(12, 12, 15, 0.72);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(14, 14, 18, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
       font-size: 13.5px;
       font-weight: 500;
       color: #ffffff;
@@ -1870,15 +1874,21 @@
     .cm-reactions-bar {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 2px;
-      padding: 4px 2px 10px;
+      justify-content: flex-start;
+      gap: 4px;
+      padding: 4px 2px 12px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      margin-bottom: 8px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x;
     }
+    .cm-reactions-bar::-webkit-scrollbar { display: none; height: 0; }
     .cm-emoji-btn {
-      width: 40px;
-      height: 40px;
+      flex: 0 0 42px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       display: inline-flex;
       align-items: center;
@@ -1887,26 +1897,26 @@
       transition: transform 0.2s var(--ease-bounce), background 0.18s ease;
     }
     .cm-emoji-btn .twemoji { width: 23px; height: 23px; }
-    .cm-emoji-btn:hover { background: var(--surface-3); transform: scale(1.18); }
+    .cm-emoji-btn:hover { background: var(--surface-3); transform: scale(1.16); }
     .cm-emoji-btn.active { background: var(--accent-soft); }
 
     .cm-actions-row {
       display: flex;
-      align-items: center;
-      gap: 8px;
+      flex-direction: column;
+      gap: 6px;
     }
     .cm-action-btn {
-      flex: 1;
-      display: inline-flex;
+      width: 100%;
+      display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 7px;
-      padding: 12px 10px;
+      justify-content: flex-start;
+      gap: 12px;
+      padding: 12px 15px;
       border-radius: var(--squircle-sm);
       corner-shape: squircle;
       background: var(--surface-2);
       color: #ffffff;
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 500;
       white-space: nowrap;
     }
@@ -2127,7 +2137,15 @@
       { key: 'wow', emoji: '😮', code: '1f62e' },
       { key: 'thumb', emoji: '👍', code: '1f44d' },
       { key: 'eyes', emoji: '👀', code: '1f440' },
-      { key: 'skull', emoji: '💀', code: '1f480' }
+      { key: 'skull', emoji: '💀', code: '1f480' },
+      { key: 'cry', emoji: '😭', code: '1f62d' },
+      { key: 'think', emoji: '🤔', code: '1f914' },
+      { key: 'clap', emoji: '👏', code: '1f44f' },
+      { key: 'party', emoji: '🎉', code: '1f389' },
+      { key: 'devil', emoji: '😈', code: '1f608' },
+      { key: 'clown', emoji: '🤡', code: '1f921' },
+      { key: 'zap', emoji: '⚡', code: '26a1' },
+      { key: 'broken', emoji: '💔', code: '1f494' }
     ];
 
     function twemojiImg(code, alt, small) {
@@ -3779,7 +3797,6 @@
           <div class="book-hero">
             <img src="${escapeHtml(book.cover)}" alt="${escapeHtml(book.title)}" />
             <div class="book-hero-fade"></div>
-            <button class="floating-back" id="btn-back-home">${ICONS.back}Библиотека</button>
           </div>
           <div class="book-detail-content">
             <div class="detail-genre stagger" style="--i:0">${escapeHtml(book.genre)}</div>
@@ -3794,6 +3811,10 @@
         </section>
       `;
 
+      const chromeEl = document.getElementById('reader-chrome');
+      if (chromeEl) {
+        chromeEl.innerHTML = `<button class="floating-back" id="btn-back-home" type="button">${ICONS.back}В библиотеку</button>`;
+      }
       document.getElementById('btn-back-home').addEventListener('click', () => navigate('#/'));
       document.getElementById('btn-start-reading').addEventListener('click', () => navigate(`#/read/${book.id}/${targetChapter.id}`));
       appEl.querySelectorAll('[data-chapter]').forEach((el) => {
